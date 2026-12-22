@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 — 2026-12-22
+
+- feat(portfolio): add client work, FantaD and how I work (#20) (c11397b)
+- fix(portfolio): remove the case studies label (#22) (c343c2a)
+
 ## 2.0.4 — 2026-11-19
 
 - fix: publish only merged website versions (00a5f71)

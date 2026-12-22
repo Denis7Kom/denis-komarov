@@ -2917,6 +2917,14 @@
     .case-block-label { margin: 26px 0 0; }
     .case-block-label + .grid-3 { margin-top: 16px; }
     .case-card { min-height: auto; }
+    .case-card .project-preview { height: auto; aspect-ratio: 2 / 1; }
+    .learning-applied { margin-top: 18px; }
+
+    /* how I work */
+    .process-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .process-number { display: block; margin-bottom: 14px; color: var(--accent-3); font: 800 0.95rem var(--mono); }
+    @media (max-width: 1040px) { .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .process-grid { grid-template-columns: 1fr; } }
     .contact-meta { margin-top: 12px; font-size: 0.92rem; color: var(--muted); }
     .visually-hidden {
       position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -2995,10 +3003,10 @@
           </div>
 
           <div class="eyebrow"><span class="status-dot"></span> Available for web projects</div>
-          <h1>I build <span class="gradient-text">clean web and software projects</span> with structure, precision, and purpose.</h1>
+          <h1>I build <span class="gradient-text">websites and web apps</span> with documentation and tests.</h1>
           <p class="hero-text">
-            I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.
-            I combine practical development, structured thinking, and a long-term direction toward cybersecurity.
+            <span>I’m Denis Komarov, a Computer Science student and web developer. I build client websites, web apps with accounts and databases, mobile app features, bots, and interactive 3D.</span>
+            <span>I combine practical development, structured thinking, and a long-term direction toward cybersecurity.</span>
           </p>
 
           <div class="hero-actions">
@@ -3016,8 +3024,8 @@
         </div>
 
         <aside class="hero-visual reveal" aria-label="Developer dashboard visual">
-          <span class="floating-chip chip-a">⚡ Responsive UI</span>
-          <span class="floating-chip chip-b">🧠 Systems thinking</span>
+          <span class="floating-chip chip-a">⚡ <span>Responsive UI</span></span>
+          <span class="floating-chip chip-b">🧠 <span>Systems thinking</span></span>
 
           <div class="product-card">
             <div class="browser">
@@ -3159,8 +3167,8 @@
 
     <div class="marquee-wrap" aria-hidden="true">
       <div class="marquee">
-        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Responsive Design</span><span>Landing Pages</span><span>Portfolio Websites</span><span>Clean UI</span><span>VATSIM</span><span>IFR Mindset</span>
-        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Responsive Design</span><span>Landing Pages</span><span>Portfolio Websites</span><span>Clean UI</span><span>VATSIM</span><span>IFR Mindset</span>
+        <span>TypeScript</span><span>JavaScript</span><span>Astro</span><span>React Native</span><span>Three.js</span><span>Supabase</span><span>Playwright</span><span>VATSIM</span><span>IFR Mindset</span>
+        <span>TypeScript</span><span>JavaScript</span><span>Astro</span><span>React Native</span><span>Three.js</span><span>Supabase</span><span>Playwright</span><span>VATSIM</span><span>IFR Mindset</span>
       </div>
     </div>
 
@@ -3179,8 +3187,8 @@
         <div class="grid-3">
           <article class="card reveal">
             <div class="icon">🚀</div>
-            <h3>Websites & landing pages</h3>
-            <p>Personal portfolios, landing pages, responsive layouts, and clean UI structure.</p>
+            <h3>Websites & web apps</h3>
+            <p>Multilingual client websites, installable web apps, request forms, and admin panels connected to a database.</p>
           </article>
 
           <article class="card reveal">
@@ -3195,6 +3203,43 @@
             <p>Simple games, interface concepts, and programming projects for practice and learning.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">How I work</div>
+            <h2>Documents first, code second.</h2>
+          </div>
+          <p class="section-desc">
+            A traceability matrix links every requirement to its test and its code, so it is clear what is checked and what is not.
+          </p>
+        </div>
+
+        <ol class="process-grid">
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">1</span>
+            <h3>Scenario</h3>
+            <p>One concrete story of one user, with names and values.</p>
+          </li>
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">2</span>
+            <h3>Use case</h3>
+            <p>The scenario turned into general behaviour, including what happens when something goes wrong.</p>
+          </li>
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">3</span>
+            <h3>Test case</h3>
+            <p>The expected result, written down before the code exists.</p>
+          </li>
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">4</span>
+            <h3>Code &amp; release</h3>
+            <p>A pull request with automated checks, then the release.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -3217,8 +3262,10 @@
             <p>I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.</p>
 
             <div class="stack-groups">
-              <div class="stack-group"><strong>Used in projects</strong><span>HTML, CSS, JavaScript, Python, Java, JSP, Node.js, Firebase, Cloudflare Workers, GitHub Actions, Microsoft Access, Firestore</span></div>
-              <div class="stack-group"><strong>Basics</strong><span>C, C++, PHP, Kotlin, Ruby, Swift</span></div>
+              <div class="stack-group"><strong>Know well</strong><span>Python, Java, C, PHP, HTML, CSS</span></div>
+              <div class="stack-group"><strong>Also use</strong><span>JavaScript, TypeScript, Astro, React Native (Expo), Node.js, Three.js, WebGL, GSAP, JSP, C++</span></div>
+              <div class="stack-group"><strong>Data & services</strong><span>Supabase (PostgreSQL), Firebase, Firestore, Cloudflare Workers, Microsoft Access</span></div>
+              <div class="stack-group"><strong>Tests & releases</strong><span>Playwright, Jest, Node.js test runner, Firestore emulator, GitHub Actions</span></div>
             </div>
           </div>
 
@@ -3232,13 +3279,10 @@
               <span class="learning-item">Networking</span>
               <span class="learning-item">Web Security</span>
               <span class="learning-item">AppSec</span>
-              <span class="learning-item">GitHub</span>
               <span class="learning-item">DevOps</span>
-              <span class="learning-item">Java</span>
-              <span class="learning-item">JavaScript</span>
-              <span class="learning-item">Databases</span>
               <span class="learning-item">Compliance</span>
             </div>
+            <p class="learning-applied">Already applied in my projects: database access rules tested with attempts to open other people’s data, row-level security, bot protection on forms, and dependency audits.</p>
           </div>
         </div>
       </div>
@@ -3252,25 +3296,116 @@
             <h2>Projects with proof.</h2>
           </div>
           <p class="section-desc">
-            Real projects across web development, Python games, chatbots, automation, and information tools.
+            Client websites, a team mobile app, my own products, games, and bots.
           </p>
         </div>
 
         <div class="section-kicker case-block-label reveal">Engineering case studies</div>
-        <div class="grid-3 case-grid">
+        <div class="grid-2 case-grid">
           <article class="card project-card case-card reveal">
             <div>
+              <div class="project-preview">
+                <img src="./assets/projects/best-sound.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
               <div class="project-top">
                 <div>
-                  <h3>Aviation portfolio: denis-aviation</h3>
-                  <p><strong>Task:</strong> Show virtual-aviation experience interactively, with a request form that needs real accounts and access control.</p>
-                  <div class="project-role"><strong>Built:</strong> Six procedural 3D aircraft in a custom WebGL renderer, an interactive flight network, a flight log, a flight-control demo, a request page on Firebase Authentication and Cloud Firestore, and a separate Cloudflare Worker for Telegram notifications.</div>
-                  <div class="project-role"><strong>Proof:</strong> Automated Node.js tests (mesh validity, rendering, flight-game rules, request interface); Firestore rules tested on a local emulator in CI, including attempts to read another user’s request; a dependency audit of the request service; a manual QA checklist; 250+ commits.</div>
+                  <h3>BEST SOUND: concert agency</h3>
+                  <p><strong>Task:</strong> Present a concert agency and its artists in three languages, and let the organiser update the site without a developer.</p>
+                  <div class="project-role"><strong>Built:</strong> A website with upcoming concerts, artists, a searchable tour archive, and stage light drawn by the graphics card; a request form with bot protection; an organiser’s panel for tours, artists, photos, and texts.</div>
+                  <div class="project-role"><strong>Proof:</strong> 370 browser checks on desktop and phone run before each release; separate SQL tests cover who may read and change the data; requirements, decisions, and test cases are documented.</div>
                 </div>
               </div>
             </div>
             <div>
               <div class="project-tags">
+                <span class="mini-tag">Client work</span>
+                <span class="mini-tag">TypeScript</span>
+                <span class="mini-tag">Astro</span>
+                <span class="mini-tag">Three.js</span>
+                <span class="mini-tag">Supabase</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://tcfb-foundation.github.io/best-sound/" target="_blank" rel="noopener noreferrer">Live site ↗<span class="visually-hidden"> — BEST SOUND</span></a>
+                <a class="project-link" href="https://github.com/TCFB-Foundation/best-sound" target="_blank" rel="noopener noreferrer">Code ↗<span class="visually-hidden"> — BEST SOUND</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="./assets/projects/taxilux.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>TaxiLux: transfers from Turin Airport</h3>
+                  <p><strong>Task:</strong> Show fixed fares and the fleet at a glance, and make requesting a car quick on a phone.</p>
+                  <div class="project-role"><strong>Built:</strong> A route map with fares, a catalogue of 34 car models, a price calculator, a three-step request by phone, WhatsApp, or email, and an installable app that opens saved pages offline. Italian and English.</div>
+                  <div class="project-role"><strong>Proof:</strong> Automated tests of fares, requests, the fleet, and matching Italian and English pages run on every pull request in two environments, Node.js and Deno; the code has no npm dependencies.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Client work</span>
+                <span class="mini-tag">JavaScript</span>
+                <span class="mini-tag">PWA</span>
+                <span class="mini-tag">WebGPU</span>
+                <span class="mini-tag">GSAP</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://tcfb-foundation.github.io/taxilux/" target="_blank" rel="noopener noreferrer">Live site ↗<span class="visually-hidden"> — TaxiLux</span></a>
+                <a class="project-link" href="https://github.com/TCFB-Foundation/taxilux" target="_blank" rel="noopener noreferrer">Code ↗<span class="visually-hidden"> — TaxiLux</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="./assets/projects/fantad.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>FantaD: fantasy football for Serie D</h3>
+                  <p><strong>Task:</strong> Bring young people closer to local football: friends create a league, fill in a card for real Serie D matches, and compete each matchday.</p>
+                  <div class="project-role"><strong>Built:</strong> An app for Android and iOS on React Native (Expo) with a PostgreSQL database on Supabase: leagues with their own rules, invitations, match cards, scoring, and standings.</div>
+                  <div class="project-role"><strong>My role:</strong> one of eight in the team. I built registration, sign-in and password recovery, profile editing, league invitations and join requests, and participant removal, and co-wrote the requirements.</div>
+                  <div class="project-role"><strong>Proof:</strong> Code style, types, and tests are checked on every pull request, and a teammate reviews it before merging; the database has its own set of tests.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Team project</span>
+                <span class="mini-tag">TypeScript</span>
+                <span class="mini-tag">React Native</span>
+                <span class="mini-tag">Expo</span>
+                <span class="mini-tag">Supabase</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://github.com/fonzorandy03/Fanta_D" target="_blank" rel="noopener noreferrer">Code ↗<span class="visually-hidden"> — FantaD</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="./assets/projects/denis-aviation.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>Aviation portfolio: denis-aviation</h3>
+                  <p><strong>Task:</strong> Turn my virtual flights into a service: visitors follow a live flight and book a seat on it.</p>
+                  <div class="project-role"><strong>Built:</strong> Live flight data from the VATSIM network, cabin maps with seat selection and simulator tickets, a passenger account, six 3D aircraft in a custom WebGL renderer, and a separate booking service on Cloudflare Workers.</div>
+                  <div class="project-role"><strong>Proof:</strong> Automated tests on every push; database rules tested in an emulator, including attempts to read another user’s request; a written security review; automatic versioned releases; 470+ commits.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Personal project</span>
                 <span class="mini-tag">JavaScript</span>
                 <span class="mini-tag">WebGL</span>
                 <span class="mini-tag">Firebase</span>
@@ -3282,16 +3417,23 @@
               </footer>
             </div>
           </article>
+        </div>
 
-          <article class="card project-card case-card reveal">
+        <div class="section-kicker case-block-label reveal">More projects</div>
+
+        <div class="grid-3">
+          <article class="card project-card reveal">
             <div>
+              <div class="project-preview">
+                <img src="./assets/projects/squad-command.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
               <div class="project-top">
                 <div>
                   <h3>SQUAD COMMAND (unofficial community project)</h3>
                   <p><strong>Task:</strong> Show team structure, ranks and responsibilities for the game’s community and prototype a tactical match.</p>
                   <div class="project-role"><strong>Built:</strong> A static PWA with three structure views, team-size and command-slot checks, local review and candidacy forms, bilingual printable rules and a local tactical battle simulator (against the computer or two players, with a JSON report).</div>
-                  <div class="project-role"><strong>Proof:</strong> Battle engine and interface tests run in GitHub Actions on every push to main; 11 numbered project documents (requirements, architecture, risks, backup and recovery). The README states that data is local, examples are fictional and browser checks are not security. A first Supabase migration (profiles, teams, row-level security) exists but is not yet connected to the site.</div>
                 </div>
+                <span class="project-number">01</span>
               </div>
             </div>
             <div>
@@ -3307,15 +3449,18 @@
             </div>
           </article>
 
-          <article class="card project-card case-card reveal">
+          <article class="card project-card reveal">
             <div>
+              <div class="project-preview">
+                <img src="./assets/projects/binario.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
               <div class="project-top">
                 <div>
                   <h3>BINARIO: guide to Italian trains</h3>
                   <p><strong>Task:</strong> Publish a guide to Italian trains in three languages without a build step, straight from the repository.</p>
                   <div class="project-role"><strong>Built:</strong> Three standalone pages (RU, EN, IT) with embedded data, SVG cards and an interactive Three.js station with train models; an SVG illustration replaces the 3D scene when WebGL is unavailable.</div>
-                  <div class="project-role"><strong>Proof:</strong> On every push and pull request, GitHub Actions compares each page with recorded fingerprints (markup, text, SVG, JavaScript syntax tree, normalized CSS) and runs a 3D-viewer lifecycle test; 60+ commits.</div>
                 </div>
+                <span class="project-number">02</span>
               </div>
             </div>
             <div>
@@ -3331,11 +3476,7 @@
               </footer>
             </div>
           </article>
-        </div>
 
-        <div class="section-kicker case-block-label reveal">More projects</div>
-
-        <div class="grid-3">
           <article class="card project-card reveal">
             <div>
               <div class="project-preview">
@@ -3347,7 +3488,7 @@
                   <p>Concerts, artists, merch, registration/login pages, and user-facing views.</p>
                   <div class="project-role"><strong>My role:</strong> registration and login pages, layout fixes, HTML/CSS/JSP work, and Microsoft Access DB connection.</div>
                 </div>
-                <span class="project-number">01</span>
+                <span class="project-number">03</span>
               </div>
             </div>
             <div>
@@ -3373,7 +3514,7 @@
                   <p>A Windows 2D Battleship game built in Python as a final exam project.</p>
                   <div class="project-role"><strong>My role:</strong> full implementation, window rendering, game logic, sound design, and effects.</div>
                 </div>
-                <span class="project-number">02</span>
+                <span class="project-number">04</span>
               </div>
             </div>
             <div>
@@ -3399,7 +3540,7 @@
                   <p>A game-style VK chat bot built around RPG-like mechanics, player actions, economy, bonuses, and timed events.</p>
                   <div class="project-role"><strong>My role:</strong> Python-based bot logic, chat actions, economy system, timed events, bonuses, and referral links.</div>
                 </div>
-                <span class="project-number">03</span>
+                <span class="project-number">05</span>
               </div>
             </div>
             <div>
@@ -3425,7 +3566,7 @@
                   <p>An informational Telegram bot that summarizes health-related content from public sources and provides concise reference-style answers. It is not a medical diagnostic tool.</p>
                   <div class="project-role"><strong>My role:</strong> full Python implementation, parser logic, source scanning, summarization flow, and chatbot behavior.</div>
                 </div>
-                <span class="project-number">04</span>
+                <span class="project-number">06</span>
               </div>
             </div>
             <div>
@@ -3451,7 +3592,7 @@
                   <p>A Discord bot for Airline Manager players that helps find the most profitable routes, so players can grow their airline faster and make better economic decisions.</p>
                   <div class="project-role"><strong>My role:</strong> route-search logic, economic usefulness, command flow, and player-oriented automation.</div>
                 </div>
-                <span class="project-number">05</span>
+                <span class="project-number">07</span>
               </div>
             </div>
             <div>
@@ -3708,9 +3849,6 @@
             "Build with me →": "Связаться →",
             "Available for web projects": "Открыт для веб-проектов",
             "I build": "Я создаю",
-            "clean web and software projects": "чистые веб- и software-проекты",
-            "with structure, precision, and purpose.": "со структурой, точностью и понятной целью.",
-            "I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.": "Я Денис Комаров, студент Computer Science и веб-разработчик. Я работаю над сайтами, лендингами, адаптивными интерфейсами, ботами, скриптами и небольшими интерактивными проектами.",
             "I combine practical development, structured thinking, and a long-term direction toward cybersecurity.": "Я объединяю практическую разработку, структурное мышление и долгосрочное движение в сторону кибербезопасности.",
             "View selected work →": "Смотреть работы →",
             "What I build": "Что я создаю",
@@ -3757,8 +3895,6 @@
             "Long-term direction: AppSec, DevOps, Compliance, and possible Cloud Security.": "Долгосрочное направление: AppSec, DevOps, Compliance и возможное Cloud Security.",
             "Practical things I can create.": "Практичные вещи, которые я могу создавать.",
             "A compact view of what I build across web development, bots, scripts, and small software projects.": "Краткий обзор того, что я создаю в веб-разработке, ботах, скриптах и небольших software-проектах.",
-            "Websites & landing pages": "Сайты и лендинги",
-            "Personal portfolios, landing pages, responsive layouts, and clean UI structure.": "Персональные портфолио, лендинги, адаптивная вёрстка и чистая UI-структура.",
             "Small games & prototypes": "Небольшие игры и прототипы",
             "Simple games, interface concepts, and programming projects for practice and learning.": "Простые игры, интерфейсные концепты и программные проекты для практики и обучения.",
             "Stack & direction": "Стек и направление",
@@ -3768,7 +3904,6 @@
             "I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.": "Я работаю с вебом, программированием, ботами и небольшими software-проектами, используя GitHub как основной workflow для кода.",
             "Web": "Web",
             "Programming": "Программирование",
-            "Basics": "Основы",
             "Tools": "Инструменты",
             "GitHub, databases, development workflow": "GitHub, базы данных, workflow разработки",
             "Currently learning": "Сейчас изучаю",
@@ -3785,7 +3920,6 @@
             "Compliance": "Compliance",
             "Selected work": "Избранные работы",
             "Projects with proof.": "Проекты с доказательствами.",
-            "Real projects across web development, Python games, chatbots, automation, and information tools.": "Реальные проекты в веб-разработке, Python-играх, чат-ботах, автоматизации и информационных инструментах.",
             "Website «VibeShop»": "Website «VibeShop»",
             "Concerts, artists, merch, registration/login pages, and user-facing views.": "Концерты, артисты, мерч, страницы регистрации/логина и пользовательские представления.",
             "My role:": "Моя роль:",
@@ -3849,9 +3983,6 @@
             "Build with me →": "Collaboriamo →",
             "Available for web projects": "Disponibile per progetti web",
             "I build": "Creo",
-            "clean web and software projects": "progetti web e software puliti",
-            "with structure, precision, and purpose.": "con struttura, precisione e obiettivo chiaro.",
-            "I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.": "Sono Denis Komarov, studente di Computer Science e web developer. Mi occupo di siti web, landing page, layout responsive, bot, script e piccoli progetti interattivi.",
             "I combine practical development, structured thinking, and a long-term direction toward cybersecurity.": "Unisco sviluppo pratico, pensiero strutturato e una direzione a lungo termine verso la cybersecurity.",
             "View selected work →": "Vedi progetti →",
             "What I build": "Cosa creo",
@@ -3891,8 +4022,6 @@
             "Long-term direction: AppSec, DevOps, Compliance, and possible Cloud Security.": "Direzione a lungo termine: AppSec, DevOps, Compliance e possibile Cloud Security.",
             "Practical things I can create.": "Cose pratiche che posso creare.",
             "A compact view of what I build across web development, bots, scripts, and small software projects.": "Una panoramica compatta di ciò che creo tra web development, bot, script e piccoli progetti software.",
-            "Websites & landing pages": "Siti e landing page",
-            "Personal portfolios, landing pages, responsive layouts, and clean UI structure.": "Portfolio personali, landing page, layout responsive e struttura UI pulita.",
             "Small games & prototypes": "Piccoli giochi e prototipi",
             "Simple games, interface concepts, and programming projects for practice and learning.": "Giochi semplici, concept di interfaccia e progetti di programmazione per pratica e apprendimento.",
             "Stack & direction": "Stack e direzione",
@@ -3901,7 +4030,6 @@
             "Technical stack": "Stack tecnico",
             "I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.": "Lavoro su web, programmazione, bot e piccoli progetti software, usando GitHub come workflow principale per il codice.",
             "Programming": "Programmazione",
-            "Basics": "Basi",
             "Tools": "Strumenti",
             "GitHub, databases, development workflow": "GitHub, database, workflow di sviluppo",
             "Currently learning": "Sto studiando",
@@ -3912,7 +4040,6 @@
             "Selected work": "Progetti selezionati",
     "Website «VibeShop»": "Sito web «VibeShop»",
             "Projects with proof.": "Progetti concreti.",
-            "Real projects across web development, Python games, chatbots, automation, and information tools.": "Progetti reali tra web development, giochi Python, chatbot, automazione e strumenti informativi.",
             "Concerts, artists, merch, registration/login pages, and user-facing views.": "Concerti, artisti, merch, pagine di registrazione/login e viste utente.",
             "My role:": "Il mio ruolo:",
             "registration and login pages, layout fixes, HTML/CSS/JSP work, and Microsoft Access DB connection.": "pagine di registrazione e login, correzioni layout, lavoro HTML/CSS/JSP e collegamento a Microsoft Access DB.",
@@ -3965,9 +4092,6 @@
             "Build with me →": "Zusammen arbeiten →",
             "Available for web projects": "Verfügbar für Webprojekte",
             "I build": "Ich baue",
-            "clean web and software projects": "saubere Web- und Softwareprojekte",
-            "with structure, precision, and purpose.": "mit Struktur, Präzision und klarem Zweck.",
-            "I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.": "Ich bin Denis Komarov, Computer-Science-Student und Webentwickler. Ich arbeite an Websites, Landingpages, responsiven Layouts, Bots, Skripten und kleinen interaktiven Projekten.",
             "I combine practical development, structured thinking, and a long-term direction toward cybersecurity.": "Ich verbinde praktische Entwicklung, strukturiertes Denken und eine langfristige Richtung in die Cybersecurity.",
             "View selected work →": "Projekte ansehen →",
             "What I build": "Was ich baue",
@@ -4007,8 +4131,6 @@
             "Long-term direction: AppSec, DevOps, Compliance, and possible Cloud Security.": "Langfristige Richtung: AppSec, DevOps, Compliance und mögliche Cloud Security.",
             "Practical things I can create.": "Praktische Dinge, die ich bauen kann.",
             "A compact view of what I build across web development, bots, scripts, and small software projects.": "Ein kompakter Überblick über das, was ich in Webentwicklung, Bots, Skripten und kleinen Softwareprojekten baue.",
-            "Websites & landing pages": "Websites & Landingpages",
-            "Personal portfolios, landing pages, responsive layouts, and clean UI structure.": "Persönliche Portfolios, Landingpages, responsive Layouts und saubere UI-Struktur.",
             "Small games & prototypes": "Kleine Spiele & Prototypen",
             "Simple games, interface concepts, and programming projects for practice and learning.": "Einfache Spiele, Interface-Konzepte und Programmierprojekte zum Üben und Lernen.",
             "Stack & direction": "Stack & Richtung",
@@ -4017,7 +4139,6 @@
             "Technical stack": "Technischer Stack",
             "I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.": "Ich arbeite in Web, Programmierung, Bots und kleinen Softwareprojekten, mit GitHub als wichtigstem Workflow zum Teilen von Code.",
             "Programming": "Programmierung",
-            "Basics": "Grundlagen",
             "Tools": "Tools",
             "GitHub, databases, development workflow": "GitHub, Datenbanken, Entwicklungsworkflow",
             "Currently learning": "Aktuell lerne ich",
@@ -4028,7 +4149,6 @@
             "Selected work": "Ausgewählte Projekte",
     "Website «VibeShop»": "Website «VibeShop»",
             "Projects with proof.": "Projekte mit Nachweis.",
-            "Real projects across web development, Python games, chatbots, automation, and information tools.": "Reale Projekte in Webentwicklung, Python-Spielen, Chatbots, Automatisierung und Informationstools.",
             "Concerts, artists, merch, registration/login pages, and user-facing views.": "Konzerte, Künstler, Merch, Registrierungs-/Login-Seiten und nutzerorientierte Views.",
             "My role:": "Meine Rolle:",
             "registration and login pages, layout fixes, HTML/CSS/JSP work, and Microsoft Access DB connection.": "Registrierungs- und Login-Seiten, Layout-Korrekturen, HTML/CSS/JSP-Arbeit und Microsoft-Access-DB-Anbindung.",
@@ -4076,6 +4196,47 @@
 
     const translationOverrides = {
       "ru": {
+            "Know well": "Знаю хорошо",
+            "Also use": "Также использую",
+            "websites and web apps": "сайты и веб-приложения",
+            "with documentation and tests.": "с тестами и документацией.",
+            "I’m Denis Komarov, a Computer Science student and web developer. I build client websites, web apps with accounts and databases, mobile app features, bots, and interactive 3D.": "Я Денис Комаров, студент Computer Science и веб-разработчик. Делаю сайты для клиентов, веб-приложения с аккаунтами и базами данных, функции мобильных приложений, ботов и интерактивное 3D.",
+            "Websites & web apps": "Сайты и веб-приложения",
+            "Multilingual client websites, installable web apps, request forms, and admin panels connected to a database.": "Многоязычные сайты для клиентов, устанавливаемые веб-приложения, формы заявок и кабинеты управления с базой данных.",
+            "Scenario": "Сценарий",
+            "One concrete story of one user, with names and values.": "Конкретная история одного пользователя, с именами и значениями.",
+            "Use case": "Use case",
+            "The scenario turned into general behaviour, including what happens when something goes wrong.": "Общее поведение, выведенное из сценария, включая случаи, когда что-то идёт не так.",
+            "Test case": "Тест-кейс",
+            "The expected result, written down before the code exists.": "Ожидаемый результат, записанный до появления кода.",
+            "Code & release": "Код и релиз",
+            "A pull request with automated checks, then the release.": "Pull request с автоматическими проверками, затем релиз.",
+            "How I work": "Как я работаю",
+            "Documents first, code second.": "Сначала документы, потом код.",
+            "A traceability matrix links every requirement to its test and its code, so it is clear what is checked and what is not.": "Матрица трассируемости связывает каждое требование с тестом и кодом, поэтому видно, что проверено, а что нет.",
+            "Data & services": "Данные и сервисы",
+            "Tests & releases": "Тесты и релизы",
+            "Already applied in my projects: database access rules tested with attempts to open other people’s data, row-level security, bot protection on forms, and dependency audits.": "Уже применяю в проектах: правила доступа к базе, проверенные попытками открыть чужие данные, row-level security, защиту форм от ботов и аудит зависимостей.",
+            "Client websites, a team mobile app, my own products, games, and bots.": "Сайты для клиентов, командное мобильное приложение, собственные продукты, игры и боты.",
+            "Client work": "Работа для клиента",
+            "Team project": "Командный проект",
+            "Personal project": "Личный проект",
+            "BEST SOUND: concert agency": "BEST SOUND: концертное агентство",
+            "Present a concert agency and its artists in three languages, and let the organiser update the site without a developer.": "Показать концертное агентство и его артистов на трёх языках и дать организатору обновлять сайт без разработчика.",
+            "A website with upcoming concerts, artists, a searchable tour archive, and stage light drawn by the graphics card; a request form with bot protection; an organiser’s panel for tours, artists, photos, and texts.": "Сайт с ближайшими концертами, артистами, архивом туров с поиском и сценическим светом, который рисует видеокарта; форма заявки с защитой от ботов; кабинет организатора для туров, артистов, фото и текстов.",
+            "370 browser checks on desktop and phone run before each release; separate SQL tests cover who may read and change the data; requirements, decisions, and test cases are documented.": "370 браузерных проверок для компьютера и телефона запускаются перед каждой публикацией; отдельные SQL-тесты проверяют, кто может читать и менять данные; требования, решения и тест-кейсы описаны в документации.",
+            "TaxiLux: transfers from Turin Airport": "TaxiLux: трансферы из аэропорта Турина",
+            "Show fixed fares and the fleet at a glance, and make requesting a car quick on a phone.": "Сразу показать фиксированные цены и машины и сделать заказ с телефона быстрым.",
+            "A route map with fares, a catalogue of 34 car models, a price calculator, a three-step request by phone, WhatsApp, or email, and an installable app that opens saved pages offline. Italian and English.": "Карта маршрутов с ценами, каталог из 34 моделей машин, расчёт цены, заявка в три шага по телефону, WhatsApp или почте и устанавливаемое приложение, которое открывает сохранённые страницы без сети. Итальянский и английский.",
+            "Automated tests of fares, requests, the fleet, and matching Italian and English pages run on every pull request in two environments, Node.js and Deno; the code has no npm dependencies.": "Автотесты цен, заявок, каталога машин и совпадения итальянской и английской страниц запускаются на каждом pull request в двух средах, Node.js и Deno; в коде нет npm-зависимостей.",
+            "Turn my virtual flights into a service: visitors follow a live flight and book a seat on it.": "Превратить мои виртуальные рейсы в сервис: посетитель следит за рейсом в реальном времени и бронирует на нём место.",
+            "Live flight data from the VATSIM network, cabin maps with seat selection and simulator tickets, a passenger account, six 3D aircraft in a custom WebGL renderer, and a separate booking service on Cloudflare Workers.": "Данные рейса в реальном времени из сети VATSIM, схемы салонов с выбором места и билеты симулятора, кабинет пассажира, шесть 3D-самолётов на собственном WebGL-рендерере и отдельный сервис бронирования на Cloudflare Workers.",
+            "Automated tests on every push; database rules tested in an emulator, including attempts to read another user’s request; a written security review; automatic versioned releases; 470+ commits.": "Автотесты при каждом push; правила базы проверяются в эмуляторе, включая попытки прочитать чужую заявку; письменный обзор безопасности; автоматический выпуск версий; более 470 коммитов.",
+            "FantaD: fantasy football for Serie D": "FantaD: фэнтези-футбол по Серии D",
+            "An app for Android and iOS on React Native (Expo) with a PostgreSQL database on Supabase: leagues with their own rules, invitations, match cards, scoring, and standings.": "Приложение для Android и iOS на React Native (Expo) с базой PostgreSQL в Supabase: лиги со своими правилами, приглашения, карточки матчей, подсчёт очков и таблица.",
+            "Code style, types, and tests are checked on every pull request, and a teammate reviews it before merging; the database has its own set of tests.": "Стиль кода, типы и тесты проверяются на каждом pull request, а перед слиянием его смотрит коллега по команде; у базы данных есть собственный набор тестов.",
+            "one of eight in the team. I built registration, sign-in and password recovery, profile editing, league invitations and join requests, and participant removal, and co-wrote the requirements.": "один из восьми в команде. Я сделал регистрацию, вход и восстановление пароля, редактирование профиля, приглашения в лигу и заявки на вступление, удаление участников и вместе с командой писал требования.",
+            "Bring young people closer to local football: friends create a league, fill in a card for real Serie D matches, and compete each matchday.": "Приблизить молодёжь к местному футболу: друзья создают лигу, заполняют карточку на реальные матчи Серии D и соревнуются в каждом туре.",
             "Engineering case studies": "Инженерные кейсы",
             "More projects": "Другие проекты",
             "Task:": "Задача:",
@@ -4084,18 +4245,12 @@
             "Live site ↗": "Сайт ↗",
             "Code ↗": "Код ↗",
             "Aviation portfolio: denis-aviation": "Авиационный сайт: denis-aviation",
-            "Show virtual-aviation experience interactively, with a request form that needs real accounts and access control.": "Наглядно показать опыт в виртуальной авиации и добавить форму заявок с настоящими аккаунтами и разграничением доступа.",
-            "Six procedural 3D aircraft in a custom WebGL renderer, an interactive flight network, a flight log, a flight-control demo, a request page on Firebase Authentication and Cloud Firestore, and a separate Cloudflare Worker for Telegram notifications.": "Шесть процедурных 3D-самолётов на собственном WebGL-рендерере, интерактивная сеть рейсов, журнал полётов, демо управления, страница заявок на Firebase Authentication и Cloud Firestore и отдельный Cloudflare Worker для уведомлений в Telegram.",
-            "Automated Node.js tests (mesh validity, rendering, flight-game rules, request interface); Firestore rules tested on a local emulator in CI, including attempts to read another user’s request; a dependency audit of the request service; a manual QA checklist; 250+ commits.": "Автотесты на Node.js (корректность мешей, отрисовка, правила игры, интерфейс заявок); правила Firestore проверяются на локальном эмуляторе в CI, включая попытки прочитать чужую заявку; аудит зависимостей сервиса заявок; ручной QA-чеклист; более 250 коммитов.",
             "SQUAD COMMAND (unofficial community project)": "SQUAD COMMAND (неофициальный проект сообщества)",
             "Show team structure, ranks and responsibilities for the game’s community and prototype a tactical match.": "Наглядно показать структуру команд, звания и ответственность для сообщества игры и сделать прототип тактического матча.",
             "A static PWA with three structure views, team-size and command-slot checks, local review and candidacy forms, bilingual printable rules and a local tactical battle simulator (against the computer or two players, with a JSON report).": "Статический PWA с тремя видами структуры, проверками размера команды и командных мест, локальными формами отзывов и кандидатур, двуязычными правилами для печати и локальным тактическим симулятором боя (против компьютера или вдвоём, с JSON-отчётом).",
-            "Battle engine and interface tests run in GitHub Actions on every push to main; 11 numbered project documents (requirements, architecture, risks, backup and recovery). The README states that data is local, examples are fictional and browser checks are not security. A first Supabase migration (profiles, teams, row-level security) exists but is not yet connected to the site.": "Тесты боевого движка и интерфейса запускаются в GitHub Actions при каждом push в main; 11 нумерованных документов проекта (требования, архитектура, риски, резервное копирование и восстановление). В README прямо сказано, что данные локальные, примеры вымышленные, а проверки в браузере не защита. Первая миграция Supabase (профили, команды, row-level security) написана, но к сайту пока не подключена.",
             "BINARIO: guide to Italian trains": "BINARIO: гид по поездам Италии",
             "Publish a guide to Italian trains in three languages without a build step, straight from the repository.": "Опубликовать гид по поездам Италии на трёх языках без этапа сборки, прямо из репозитория.",
             "Three standalone pages (RU, EN, IT) with embedded data, SVG cards and an interactive Three.js station with train models; an SVG illustration replaces the 3D scene when WebGL is unavailable.": "Три самостоятельные страницы (RU, EN, IT) со встроенными данными, SVG-карточками и интерактивной станцией на Three.js с моделями поездов; без WebGL вместо 3D-сцены показывается SVG-иллюстрация.",
-            "On every push and pull request, GitHub Actions compares each page with recorded fingerprints (markup, text, SVG, JavaScript syntax tree, normalized CSS) and runs a 3D-viewer lifecycle test; 60+ commits.": "При каждом push и pull request GitHub Actions сверяет страницы с записанными отпечатками (разметка, текст, SVG, синтаксическое дерево JavaScript, нормализованный CSS) и запускает тест жизненного цикла 3D-просмотрщика; более 60 коммитов.",
-            "Used in projects": "Использую в проектах",
             "Community profile ↗": "Профиль сообщества ↗",
             "Aviation site ↗": "Авиасайт ↗",
             "(callsign DENISKOM). I control Tower and Ground and share realism suggestions with the simulator community.": "(позывной DENISKOM). Работаю на позициях Tower и Ground и предлагаю улучшения реализма сообществу симулятора.",
@@ -4105,9 +4260,6 @@
             "Build with me →": "Связаться →",
             "Available for web projects": "Открыт для веб-проектов",
             "I build": "Я создаю",
-            "clean web and software projects": "чистые веб- и software-проекты",
-            "with structure, precision, and purpose.": "со структурой, точностью и понятной целью.",
-            "I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.": "Я Денис Комаров, студент Computer Science и веб-разработчик. Я занимаюсь сайтами, лендингами, адаптивной вёрсткой, ботами, скриптами и небольшими интерактивными проектами.",
             "I combine practical development, structured thinking, and a long-term direction toward cybersecurity.": "Я совмещаю практическую разработку, структурное мышление и долгосрочное движение в сторону кибербезопасности.",
             "View selected work →": "Смотреть проекты →",
             "What I build": "Что я создаю",
@@ -4151,8 +4303,6 @@
             "Long-term direction: AppSec, DevOps, Compliance, and possible Cloud Security.": "Долгосрочное направление: AppSec, DevOps, Compliance и возможное Cloud Security.",
             "Practical things I can create.": "Практичные вещи, которые я могу создавать.",
             "A compact view of what I build across web development, bots, scripts, and small software projects.": "Краткий обзор того, что я создаю в веб-разработке, ботах, скриптах и небольших software-проектах.",
-            "Websites & landing pages": "Сайты и лендинги",
-            "Personal portfolios, landing pages, responsive layouts, and clean UI structure.": "Персональные портфолио, лендинги, адаптивная вёрстка и чистая UI-структура.",
             "Simple automation scripts, Telegram/Discord bots, and game-like bot logic.": "Простые скрипты автоматизации, Telegram/Discord-боты и игровая логика для чат-ботов.",
             "Small games & prototypes": "Небольшие игры и прототипы",
             "Simple games, interface concepts, and programming projects for practice and learning.": "Простые игры, интерфейсные концепты и программные проекты для практики и обучения.",
@@ -4162,7 +4312,6 @@
             "Technical stack": "Технический стек",
             "I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.": "Я работаю с вебом, программированием, ботами и небольшими software-проектами, используя GitHub как основной workflow для кода.",
             "Programming": "Программирование",
-            "Basics": "Основы",
             "Tools": "Инструменты",
             "GitHub, databases, development workflow": "GitHub, базы данных, workflow разработки",
             "Currently learning": "Сейчас изучаю",
@@ -4172,7 +4321,6 @@
             "Selected work": "Избранные проекты",
     "Website «VibeShop»": "Веб-сайт «VibeShop»",
             "Projects with proof.": "Проекты с доказательствами.",
-            "Real projects across web development, Python games, chatbots, automation, and information tools.": "Реальные проекты в веб-разработке, Python-играх, чат-ботах, автоматизации и информационных инструментах.",
             "Concerts, artists, merch, registration/login pages, and user-facing views.": "Концерты, артисты, мерч, страницы регистрации/логина и пользовательские представления.",
             "My role:": "Моя роль:",
             "registration and login pages, layout fixes, HTML/CSS/JSP work, and Microsoft Access DB connection.": "страницы регистрации и логина, правки вёрстки, работа с HTML/CSS/JSP и подключение Microsoft Access DB.",
@@ -4215,6 +4363,47 @@
             "→ shipping clean, responsive experiences": "→ создаю чистый адаптивный опыт"
       },
       "it": {
+            "Know well": "Conosco bene",
+            "Also use": "Uso anche",
+            "websites and web apps": "siti e applicazioni web",
+            "with documentation and tests.": "con documentazione e test.",
+            "I’m Denis Komarov, a Computer Science student and web developer. I build client websites, web apps with accounts and databases, mobile app features, bots, and interactive 3D.": "Sono Denis Komarov, studente di Computer Science e web developer. Realizzo siti per clienti, applicazioni web con account e database, funzioni per app mobili, bot e 3D interattivo.",
+            "Websites & web apps": "Siti e applicazioni web",
+            "Multilingual client websites, installable web apps, request forms, and admin panels connected to a database.": "Siti multilingue per clienti, web app installabili, moduli di richiesta e pannelli di gestione collegati a un database.",
+            "Scenario": "Scenario",
+            "One concrete story of one user, with names and values.": "La storia concreta di un utente, con nomi e valori.",
+            "Use case": "Caso d’uso",
+            "The scenario turned into general behaviour, including what happens when something goes wrong.": "Il comportamento generale ricavato dallo scenario, compreso ciò che accade quando qualcosa va storto.",
+            "Test case": "Caso di test",
+            "The expected result, written down before the code exists.": "Il risultato atteso, scritto prima che esista il codice.",
+            "Code & release": "Codice e rilascio",
+            "A pull request with automated checks, then the release.": "Una pull request con controlli automatici, poi il rilascio.",
+            "How I work": "Come lavoro",
+            "Documents first, code second.": "Prima i documenti, poi il codice.",
+            "A traceability matrix links every requirement to its test and its code, so it is clear what is checked and what is not.": "Una matrice di tracciabilità collega ogni requisito al suo test e al suo codice: si vede subito che cosa è verificato e che cosa no.",
+            "Data & services": "Dati e servizi",
+            "Tests & releases": "Test e rilasci",
+            "Already applied in my projects: database access rules tested with attempts to open other people’s data, row-level security, bot protection on forms, and dependency audits.": "Già applicato nei miei progetti: regole di accesso al database verificate con tentativi di aprire dati altrui, row-level security, protezione dei moduli dai bot e audit delle dipendenze.",
+            "Client websites, a team mobile app, my own products, games, and bots.": "Siti per clienti, un’app mobile di squadra, prodotti miei, giochi e bot.",
+            "Client work": "Lavoro per un cliente",
+            "Team project": "Progetto di squadra",
+            "Personal project": "Progetto personale",
+            "BEST SOUND: concert agency": "BEST SOUND: agenzia di concerti",
+            "Present a concert agency and its artists in three languages, and let the organiser update the site without a developer.": "Presentare un’agenzia di concerti e i suoi artisti in tre lingue e permettere all’organizzatore di aggiornare il sito senza uno sviluppatore.",
+            "A website with upcoming concerts, artists, a searchable tour archive, and stage light drawn by the graphics card; a request form with bot protection; an organiser’s panel for tours, artists, photos, and texts.": "Un sito con i prossimi concerti, gli artisti, un archivio dei tour con ricerca e luci di scena disegnate dalla scheda grafica; un modulo di richiesta protetto dai bot; un pannello dell’organizzatore per tour, artisti, foto e testi.",
+            "370 browser checks on desktop and phone run before each release; separate SQL tests cover who may read and change the data; requirements, decisions, and test cases are documented.": "370 controlli nel browser, su desktop e telefono, vengono eseguiti prima di ogni pubblicazione; test SQL separati verificano chi può leggere e modificare i dati; requisiti, decisioni e casi di test sono documentati.",
+            "TaxiLux: transfers from Turin Airport": "TaxiLux: transfer dall’aeroporto di Torino",
+            "Show fixed fares and the fleet at a glance, and make requesting a car quick on a phone.": "Mostrare subito tariffe fisse e flotta e rendere rapida la richiesta di un’auto dal telefono.",
+            "A route map with fares, a catalogue of 34 car models, a price calculator, a three-step request by phone, WhatsApp, or email, and an installable app that opens saved pages offline. Italian and English.": "Una mappa dei percorsi con le tariffe, un catalogo di 34 modelli di auto, il calcolo del prezzo, una richiesta in tre passi via telefono, WhatsApp o email e un’app installabile che apre le pagine salvate anche senza rete. Italiano e inglese.",
+            "Automated tests of fares, requests, the fleet, and matching Italian and English pages run on every pull request in two environments, Node.js and Deno; the code has no npm dependencies.": "I test automatici su tariffe, richieste, flotta e corrispondenza tra pagine italiane e inglesi girano a ogni pull request in due ambienti, Node.js e Deno; il codice non ha dipendenze npm.",
+            "Turn my virtual flights into a service: visitors follow a live flight and book a seat on it.": "Trasformare i miei voli virtuali in un servizio: il visitatore segue un volo in tempo reale e vi prenota un posto.",
+            "Live flight data from the VATSIM network, cabin maps with seat selection and simulator tickets, a passenger account, six 3D aircraft in a custom WebGL renderer, and a separate booking service on Cloudflare Workers.": "Dati di volo in tempo reale dalla rete VATSIM, mappe delle cabine con scelta del posto e biglietti del simulatore, un account passeggero, sei aerei 3D con un renderer WebGL personalizzato e un servizio di prenotazione separato su Cloudflare Workers.",
+            "Automated tests on every push; database rules tested in an emulator, including attempts to read another user’s request; a written security review; automatic versioned releases; 470+ commits.": "Test automatici a ogni push; regole del database verificate in un emulatore, inclusi i tentativi di leggere la richiesta di un altro utente; una revisione di sicurezza scritta; rilasci automatici con versione; oltre 470 commit.",
+            "FantaD: fantasy football for Serie D": "FantaD: fantacalcio per la Serie D",
+            "An app for Android and iOS on React Native (Expo) with a PostgreSQL database on Supabase: leagues with their own rules, invitations, match cards, scoring, and standings.": "Un’app per Android e iOS in React Native (Expo) con database PostgreSQL su Supabase: leghe con regole proprie, inviti, schede delle partite, punteggi e classifica.",
+            "Code style, types, and tests are checked on every pull request, and a teammate reviews it before merging; the database has its own set of tests.": "Stile del codice, tipi e test vengono controllati a ogni pull request, che un compagno di squadra rivede prima dell’unione; il database ha una propria serie di test.",
+            "one of eight in the team. I built registration, sign-in and password recovery, profile editing, league invitations and join requests, and participant removal, and co-wrote the requirements.": "uno degli otto membri del team. Ho realizzato registrazione, accesso e recupero password, modifica del profilo, inviti alla lega e richieste di adesione, rimozione dei partecipanti, e ho scritto i requisiti insieme al team.",
+            "Bring young people closer to local football: friends create a league, fill in a card for real Serie D matches, and compete each matchday.": "Avvicinare i giovani al calcio locale: gli amici creano una lega, compilano la scheda sulle partite reali di Serie D e si sfidano a ogni giornata.",
             "Engineering case studies": "Casi di studio tecnici",
             "More projects": "Altri progetti",
             "Task:": "Obiettivo:",
@@ -4223,18 +4412,12 @@
             "Live site ↗": "Sito ↗",
             "Code ↗": "Codice ↗",
             "Aviation portfolio: denis-aviation": "Sito di aviazione: denis-aviation",
-            "Show virtual-aviation experience interactively, with a request form that needs real accounts and access control.": "Presentare in modo interattivo l’esperienza nell’aviazione virtuale, con un modulo di richiesta che richiede account reali e controllo degli accessi.",
-            "Six procedural 3D aircraft in a custom WebGL renderer, an interactive flight network, a flight log, a flight-control demo, a request page on Firebase Authentication and Cloud Firestore, and a separate Cloudflare Worker for Telegram notifications.": "Sei aerei 3D procedurali con un renderer WebGL personalizzato, una rete di voli interattiva, un registro dei voli, una demo di controllo del volo, una pagina di richieste su Firebase Authentication e Cloud Firestore e un Cloudflare Worker separato per le notifiche Telegram.",
-            "Automated Node.js tests (mesh validity, rendering, flight-game rules, request interface); Firestore rules tested on a local emulator in CI, including attempts to read another user’s request; a dependency audit of the request service; a manual QA checklist; 250+ commits.": "Test automatici in Node.js (validità delle mesh, rendering, regole del gioco di volo, interfaccia delle richieste); regole Firestore verificate su un emulatore locale in CI, inclusi i tentativi di leggere la richiesta di un altro utente; audit delle dipendenze del servizio richieste; checklist QA manuale; oltre 250 commit.",
             "SQUAD COMMAND (unofficial community project)": "SQUAD COMMAND (progetto non ufficiale della community)",
             "Show team structure, ranks and responsibilities for the game’s community and prototype a tactical match.": "Mostrare struttura delle squadre, gradi e responsabilità alla community del gioco e creare il prototipo di una partita tattica.",
             "A static PWA with three structure views, team-size and command-slot checks, local review and candidacy forms, bilingual printable rules and a local tactical battle simulator (against the computer or two players, with a JSON report).": "Una PWA statica con tre viste della struttura, controlli sulla dimensione della squadra e sui posti di comando, moduli locali di valutazione e candidatura, regole bilingui stampabili e un simulatore tattico locale (contro il computer o in due, con report JSON).",
-            "Battle engine and interface tests run in GitHub Actions on every push to main; 11 numbered project documents (requirements, architecture, risks, backup and recovery). The README states that data is local, examples are fictional and browser checks are not security. A first Supabase migration (profiles, teams, row-level security) exists but is not yet connected to the site.": "I test del motore di battaglia e dell’interfaccia girano in GitHub Actions a ogni push su main; 11 documenti di progetto numerati (requisiti, architettura, rischi, backup e ripristino). Il README dichiara che i dati sono locali, gli esempi fittizi e i controlli nel browser non sono sicurezza. Una prima migrazione Supabase (profili, squadre, row-level security) esiste ma non è ancora collegata al sito.",
             "BINARIO: guide to Italian trains": "BINARIO: guida ai treni italiani",
             "Publish a guide to Italian trains in three languages without a build step, straight from the repository.": "Pubblicare una guida ai treni italiani in tre lingue, senza fase di build, direttamente dal repository.",
             "Three standalone pages (RU, EN, IT) with embedded data, SVG cards and an interactive Three.js station with train models; an SVG illustration replaces the 3D scene when WebGL is unavailable.": "Tre pagine autonome (RU, EN, IT) con dati incorporati, schede SVG e una stazione interattiva in Three.js con modelli di treni; senza WebGL la scena 3D è sostituita da un’illustrazione SVG.",
-            "On every push and pull request, GitHub Actions compares each page with recorded fingerprints (markup, text, SVG, JavaScript syntax tree, normalized CSS) and runs a 3D-viewer lifecycle test; 60+ commits.": "A ogni push e pull request, GitHub Actions confronta ogni pagina con le impronte registrate (markup, testo, SVG, albero sintattico JavaScript, CSS normalizzato) ed esegue un test del ciclo di vita del visualizzatore 3D; oltre 60 commit.",
-            "Used in projects": "Uso nei progetti",
             "Community profile ↗": "Profilo nella community ↗",
             "Aviation site ↗": "Sito di aviazione ↗",
             "(callsign DENISKOM). I control Tower and Ground and share realism suggestions with the simulator community.": "(nominativo DENISKOM). Opero nelle posizioni Tower e Ground e propongo miglioramenti di realismo alla community del simulatore.",
@@ -4244,9 +4427,6 @@
             "Build with me →": "Collaboriamo →",
             "Available for web projects": "Disponibile per progetti web",
             "I build": "Creo",
-            "clean web and software projects": "progetti web e software puliti",
-            "with structure, precision, and purpose.": "con struttura, precisione e uno scopo chiaro.",
-            "I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.": "Sono Denis Komarov, studente di Computer Science e web developer. Mi occupo di siti web, landing page, layout responsive, bot, script e piccoli progetti interattivi.",
             "I combine practical development, structured thinking, and a long-term direction toward cybersecurity.": "Unisco sviluppo pratico, pensiero strutturato e una direzione a lungo termine verso la cybersecurity.",
             "View selected work →": "Vedi i progetti →",
             "What I build": "Cosa creo",
@@ -4290,8 +4470,6 @@
             "Long-term direction: AppSec, DevOps, Compliance, and possible Cloud Security.": "Direzione a lungo termine: AppSec, DevOps, Compliance e possibile Cloud Security.",
             "Practical things I can create.": "Cose pratiche che posso creare.",
             "A compact view of what I build across web development, bots, scripts, and small software projects.": "Una panoramica compatta di ciò che creo tra web development, bot, script e piccoli progetti software.",
-            "Websites & landing pages": "Siti e landing page",
-            "Personal portfolios, landing pages, responsive layouts, and clean UI structure.": "Portfolio personali, landing page, layout responsive e struttura UI pulita.",
             "Simple automation scripts, Telegram/Discord bots, and game-like bot logic.": "Semplici script di automazione, bot Telegram/Discord e logiche da chatbot in stile gioco.",
             "Small games & prototypes": "Piccoli giochi e prototipi",
             "Simple games, interface concepts, and programming projects for practice and learning.": "Giochi semplici, concept di interfaccia e progetti di programmazione per pratica e apprendimento.",
@@ -4301,7 +4479,6 @@
             "Technical stack": "Stack tecnico",
             "I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.": "Lavoro su web, programmazione, bot e piccoli progetti software, usando GitHub come workflow principale per condividere codice.",
             "Programming": "Programmazione",
-            "Basics": "Basi",
             "Tools": "Strumenti",
             "GitHub, databases, development workflow": "GitHub, database, workflow di sviluppo",
             "Currently learning": "Sto studiando",
@@ -4310,7 +4487,6 @@
             "Databases": "Database",
             "Selected work": "Progetti selezionati",
             "Projects with proof.": "Progetti concreti.",
-            "Real projects across web development, Python games, chatbots, automation, and information tools.": "Progetti reali tra web development, giochi Python, chatbot, automazione e strumenti informativi.",
             "Concerts, artists, merch, registration/login pages, and user-facing views.": "Concerti, artisti, merch, pagine di registrazione/login e viste utente.",
             "My role:": "Il mio ruolo:",
             "registration and login pages, layout fixes, HTML/CSS/JSP work, and Microsoft Access DB connection.": "pagine di registrazione e login, correzioni di layout, lavoro HTML/CSS/JSP e collegamento a Microsoft Access DB.",
@@ -4352,6 +4528,47 @@
             "→ shipping clean, responsive experiences": "→ creo esperienze pulite e responsive"
       },
       "de": {
+            "Know well": "Beherrsche ich gut",
+            "Also use": "Nutze ich auch",
+            "websites and web apps": "Websites und Web-Apps",
+            "with documentation and tests.": "mit Dokumentation und Tests.",
+            "I’m Denis Komarov, a Computer Science student and web developer. I build client websites, web apps with accounts and databases, mobile app features, bots, and interactive 3D.": "Ich bin Denis Komarov, Computer-Science-Student und Webentwickler. Ich entwickle Kundenwebsites, Webanwendungen mit Konten und Datenbanken, Funktionen für mobile Apps, Bots und interaktives 3D.",
+            "Websites & web apps": "Websites & Webanwendungen",
+            "Multilingual client websites, installable web apps, request forms, and admin panels connected to a database.": "Mehrsprachige Kundenwebsites, installierbare Web-Apps, Anfrageformulare und Verwaltungsbereiche mit Datenbank.",
+            "Scenario": "Szenario",
+            "One concrete story of one user, with names and values.": "Die konkrete Geschichte eines Nutzers, mit Namen und Werten.",
+            "Use case": "Anwendungsfall",
+            "The scenario turned into general behaviour, including what happens when something goes wrong.": "Das allgemeine Verhalten aus dem Szenario, auch für den Fall, dass etwas schiefgeht.",
+            "Test case": "Testfall",
+            "The expected result, written down before the code exists.": "Das erwartete Ergebnis, festgelegt, bevor der Code existiert.",
+            "Code & release": "Code & Release",
+            "A pull request with automated checks, then the release.": "Ein Pull Request mit automatischen Prüfungen, danach das Release.",
+            "How I work": "So arbeite ich",
+            "Documents first, code second.": "Erst die Dokumente, dann der Code.",
+            "A traceability matrix links every requirement to its test and its code, so it is clear what is checked and what is not.": "Eine Traceability-Matrix verbindet jede Anforderung mit Test und Code. So ist klar, was geprüft ist und was nicht.",
+            "Data & services": "Daten & Dienste",
+            "Tests & releases": "Tests & Releases",
+            "Already applied in my projects: database access rules tested with attempts to open other people’s data, row-level security, bot protection on forms, and dependency audits.": "Bereits in meinen Projekten im Einsatz: Datenbank-Zugriffsregeln, geprüft mit Versuchen, fremde Daten zu öffnen, Row-Level-Security, Bot-Schutz für Formulare und Abhängigkeitsprüfungen.",
+            "Client websites, a team mobile app, my own products, games, and bots.": "Kundenwebsites, eine mobile App im Team, eigene Produkte, Spiele und Bots.",
+            "Client work": "Kundenprojekt",
+            "Team project": "Teamprojekt",
+            "Personal project": "Eigenes Projekt",
+            "BEST SOUND: concert agency": "BEST SOUND: Konzertagentur",
+            "Present a concert agency and its artists in three languages, and let the organiser update the site without a developer.": "Eine Konzertagentur und ihre Künstler in drei Sprachen vorstellen; der Veranstalter soll die Website ohne Entwickler pflegen können.",
+            "A website with upcoming concerts, artists, a searchable tour archive, and stage light drawn by the graphics card; a request form with bot protection; an organiser’s panel for tours, artists, photos, and texts.": "Eine Website mit kommenden Konzerten, Künstlern, durchsuchbarem Tourarchiv und Bühnenlicht aus der Grafikkarte; ein Anfrageformular mit Bot-Schutz; ein Veranstalterbereich für Touren, Künstler, Fotos und Texte.",
+            "370 browser checks on desktop and phone run before each release; separate SQL tests cover who may read and change the data; requirements, decisions, and test cases are documented.": "370 Browser-Prüfungen für Desktop und Smartphone laufen vor jeder Veröffentlichung; eigene SQL-Tests prüfen, wer Daten lesen und ändern darf; Anforderungen, Entscheidungen und Testfälle sind dokumentiert.",
+            "TaxiLux: transfers from Turin Airport": "TaxiLux: Transfers ab Flughafen Turin",
+            "Show fixed fares and the fleet at a glance, and make requesting a car quick on a phone.": "Festpreise und Flotte auf einen Blick zeigen und die Anfrage am Smartphone schnell machen.",
+            "A route map with fares, a catalogue of 34 car models, a price calculator, a three-step request by phone, WhatsApp, or email, and an installable app that opens saved pages offline. Italian and English.": "Eine Streckenkarte mit Preisen, ein Katalog mit 34 Fahrzeugmodellen, ein Preisrechner, eine Anfrage in drei Schritten per Telefon, WhatsApp oder E-Mail und eine installierbare App, die gespeicherte Seiten offline öffnet. Italienisch und Englisch.",
+            "Automated tests of fares, requests, the fleet, and matching Italian and English pages run on every pull request in two environments, Node.js and Deno; the code has no npm dependencies.": "Automatische Tests für Preise, Anfragen, Flotte und die Übereinstimmung der italienischen und englischen Seiten laufen bei jedem Pull Request in zwei Umgebungen, Node.js und Deno; der Code hat keine npm-Abhängigkeiten.",
+            "Turn my virtual flights into a service: visitors follow a live flight and book a seat on it.": "Meine virtuellen Flüge zu einem Dienst machen: Besucher verfolgen einen Flug live und buchen darauf einen Platz.",
+            "Live flight data from the VATSIM network, cabin maps with seat selection and simulator tickets, a passenger account, six 3D aircraft in a custom WebGL renderer, and a separate booking service on Cloudflare Workers.": "Live-Flugdaten aus dem VATSIM-Netzwerk, Kabinenpläne mit Sitzplatzwahl und Simulator-Tickets, ein Passagierkonto, sechs 3D-Flugzeuge in einem eigenen WebGL-Renderer und ein separater Buchungsdienst auf Cloudflare Workers.",
+            "Automated tests on every push; database rules tested in an emulator, including attempts to read another user’s request; a written security review; automatic versioned releases; 470+ commits.": "Automatische Tests bei jedem Push; Datenbankregeln im Emulator geprüft, einschließlich Versuchen, die Anfrage eines anderen Nutzers zu lesen; eine schriftliche Sicherheitsprüfung; automatische versionierte Releases; über 470 Commits.",
+            "FantaD: fantasy football for Serie D": "FantaD: Fantasy-Fußball für die Serie D",
+            "An app for Android and iOS on React Native (Expo) with a PostgreSQL database on Supabase: leagues with their own rules, invitations, match cards, scoring, and standings.": "Eine App für Android und iOS mit React Native (Expo) und PostgreSQL-Datenbank auf Supabase: Ligen mit eigenen Regeln, Einladungen, Spielscheine, Punkteberechnung und Tabelle.",
+            "Code style, types, and tests are checked on every pull request, and a teammate reviews it before merging; the database has its own set of tests.": "Codestil, Typen und Tests werden bei jedem Pull Request geprüft, und ein Teammitglied sieht ihn vor dem Zusammenführen durch; die Datenbank hat eigene Tests.",
+            "one of eight in the team. I built registration, sign-in and password recovery, profile editing, league invitations and join requests, and participant removal, and co-wrote the requirements.": "einer von acht im Team. Ich habe Registrierung, Anmeldung und Passwort-Wiederherstellung, Profilbearbeitung, Liga-Einladungen und Beitrittsanfragen sowie das Entfernen von Teilnehmern umgesetzt und die Anforderungen mitgeschrieben.",
+            "Bring young people closer to local football: friends create a league, fill in a card for real Serie D matches, and compete each matchday.": "Junge Leute dem lokalen Fußball näherbringen: Freunde gründen eine Liga, füllen einen Schein zu echten Serie-D-Spielen aus und treten an jedem Spieltag gegeneinander an.",
             "Engineering case studies": "Technische Fallstudien",
             "More projects": "Weitere Projekte",
             "Task:": "Aufgabe:",
@@ -4360,18 +4577,12 @@
             "Live site ↗": "Website ↗",
             "Code ↗": "Code ↗",
             "Aviation portfolio: denis-aviation": "Luftfahrt-Website: denis-aviation",
-            "Show virtual-aviation experience interactively, with a request form that needs real accounts and access control.": "Erfahrung in der virtuellen Luftfahrt interaktiv zeigen, mit einem Anfrageformular, das echte Konten und Zugriffskontrolle braucht.",
-            "Six procedural 3D aircraft in a custom WebGL renderer, an interactive flight network, a flight log, a flight-control demo, a request page on Firebase Authentication and Cloud Firestore, and a separate Cloudflare Worker for Telegram notifications.": "Sechs prozedurale 3D-Flugzeuge in einem eigenen WebGL-Renderer, ein interaktives Flugnetz, ein Flugbuch, eine Flugsteuerungs-Demo, eine Anfrageseite mit Firebase Authentication und Cloud Firestore sowie ein separater Cloudflare Worker für Telegram-Benachrichtigungen.",
-            "Automated Node.js tests (mesh validity, rendering, flight-game rules, request interface); Firestore rules tested on a local emulator in CI, including attempts to read another user’s request; a dependency audit of the request service; a manual QA checklist; 250+ commits.": "Automatische Node.js-Tests (Mesh-Gültigkeit, Rendering, Spielregeln, Anfrage-Oberfläche); Firestore-Regeln auf einem lokalen Emulator in der CI getestet, einschließlich Versuchen, die Anfrage eines anderen Nutzers zu lesen; Abhängigkeitsprüfung des Anfrage-Dienstes; manuelle QA-Checkliste; über 250 Commits.",
             "SQUAD COMMAND (unofficial community project)": "SQUAD COMMAND (inoffizielles Community-Projekt)",
             "Show team structure, ranks and responsibilities for the game’s community and prototype a tactical match.": "Teamstruktur, Ränge und Verantwortlichkeiten für die Spiele-Community darstellen und ein taktisches Match als Prototyp entwickeln.",
             "A static PWA with three structure views, team-size and command-slot checks, local review and candidacy forms, bilingual printable rules and a local tactical battle simulator (against the computer or two players, with a JSON report).": "Eine statische PWA mit drei Strukturansichten, Prüfungen von Teamgröße und Kommandoplätzen, lokalen Bewertungs- und Kandidaturformularen, zweisprachigen druckbaren Regeln und einem lokalen taktischen Gefechtssimulator (gegen den Computer oder zu zweit, mit JSON-Bericht).",
-            "Battle engine and interface tests run in GitHub Actions on every push to main; 11 numbered project documents (requirements, architecture, risks, backup and recovery). The README states that data is local, examples are fictional and browser checks are not security. A first Supabase migration (profiles, teams, row-level security) exists but is not yet connected to the site.": "Tests für Gefechtsengine und Oberfläche laufen in GitHub Actions bei jedem Push auf main; 11 nummerierte Projektdokumente (Anforderungen, Architektur, Risiken, Backup und Wiederherstellung). Das README hält fest, dass die Daten lokal sind, die Beispiele erfunden und Browser-Prüfungen keine Sicherheit. Eine erste Supabase-Migration (Profile, Teams, Row-Level-Security) existiert, ist aber noch nicht mit der Seite verbunden.",
             "BINARIO: guide to Italian trains": "BINARIO: Guide zu italienischen Zügen",
             "Publish a guide to Italian trains in three languages without a build step, straight from the repository.": "Einen Guide zu italienischen Zügen in drei Sprachen ohne Build-Schritt direkt aus dem Repository veröffentlichen.",
             "Three standalone pages (RU, EN, IT) with embedded data, SVG cards and an interactive Three.js station with train models; an SVG illustration replaces the 3D scene when WebGL is unavailable.": "Drei eigenständige Seiten (RU, EN, IT) mit eingebetteten Daten, SVG-Karten und einem interaktiven Three.js-Bahnhof mit Zugmodellen; ohne WebGL ersetzt eine SVG-Illustration die 3D-Szene.",
-            "On every push and pull request, GitHub Actions compares each page with recorded fingerprints (markup, text, SVG, JavaScript syntax tree, normalized CSS) and runs a 3D-viewer lifecycle test; 60+ commits.": "Bei jedem Push und Pull Request vergleicht GitHub Actions jede Seite mit gespeicherten Fingerabdrücken (Markup, Text, SVG, JavaScript-Syntaxbaum, normalisiertes CSS) und führt einen Lebenszyklus-Test des 3D-Viewers aus; über 60 Commits.",
-            "Used in projects": "In Projekten im Einsatz",
             "Community profile ↗": "Community-Profil ↗",
             "Aviation site ↗": "Luftfahrt-Website ↗",
             "(callsign DENISKOM). I control Tower and Ground and share realism suggestions with the simulator community.": "(Rufzeichen DENISKOM). Ich besetze die Positionen Tower und Ground und mache Realismus-Vorschläge an die Simulator-Community.",
@@ -4381,9 +4592,6 @@
             "Build with me →": "Kontakt aufnehmen →",
             "Available for web projects": "Verfügbar für Webprojekte",
             "I build": "Ich entwickle",
-            "clean web and software projects": "saubere Web- und Softwareprojekte",
-            "with structure, precision, and purpose.": "mit Struktur, Präzision und klarem Zweck.",
-            "I’m Denis Komarov, a Computer Science student and web developer focused on websites, landing pages, responsive layouts, bots, scripts, and small interactive projects.": "Ich bin Denis Komarov, Computer-Science-Student und Webentwickler. Ich arbeite an Websites, Landingpages, responsiven Layouts, Bots, Skripten und kleinen interaktiven Projekten.",
             "I combine practical development, structured thinking, and a long-term direction toward cybersecurity.": "Ich verbinde praktische Entwicklung, strukturiertes Denken und eine langfristige Ausrichtung auf Cybersecurity.",
             "View selected work →": "Projekte ansehen →",
             "What I build": "Was ich baue",
@@ -4428,8 +4636,6 @@
             "Long-term direction: AppSec, DevOps, Compliance, and possible Cloud Security.": "Langfristige Richtung: AppSec, DevOps, Compliance und mögliche Cloud Security.",
             "Practical things I can create.": "Praktische Dinge, die ich entwickeln kann.",
             "A compact view of what I build across web development, bots, scripts, and small software projects.": "Ein kompakter Überblick über das, was ich in Webentwicklung, Bots, Skripten und kleinen Softwareprojekten entwickle.",
-            "Websites & landing pages": "Websites & Landingpages",
-            "Personal portfolios, landing pages, responsive layouts, and clean UI structure.": "Persönliche Portfolios, Landingpages, responsive Layouts und saubere UI-Struktur.",
             "Simple automation scripts, Telegram/Discord bots, and game-like bot logic.": "Einfache Automatisierungsskripte, Telegram-/Discord-Bots und spielähnliche Bot-Logik.",
             "Small games & prototypes": "Kleine Spiele & Prototypen",
             "Simple games, interface concepts, and programming projects for practice and learning.": "Einfache Spiele, Interface-Konzepte und Programmierprojekte zum Üben und Lernen.",
@@ -4439,7 +4645,6 @@
             "Technical stack": "Technischer Stack",
             "I work across web, programming, bots, and small software projects, with GitHub as my main code-sharing workflow.": "Ich arbeite in Web, Programmierung, Bots und kleinen Softwareprojekten, mit GitHub als wichtigstem Workflow zum Teilen von Code.",
             "Programming": "Programmierung",
-            "Basics": "Grundlagen",
             "Tools": "Tools",
             "GitHub, databases, development workflow": "GitHub, Datenbanken, Entwicklungsworkflow",
             "Currently learning": "Aktuell lerne ich",
@@ -4448,7 +4653,6 @@
             "Databases": "Datenbanken",
             "Selected work": "Ausgewählte Projekte",
             "Projects with proof.": "Projekte mit Nachweis.",
-            "Real projects across web development, Python games, chatbots, automation, and information tools.": "Reale Projekte in Webentwicklung, Python-Spielen, Chatbots, Automatisierung und Informationstools.",
             "Concerts, artists, merch, registration/login pages, and user-facing views.": "Konzerte, Künstler, Merch, Registrierungs-/Login-Seiten und nutzerorientierte Views.",
             "My role:": "Meine Rolle:",
             "registration and login pages, layout fixes, HTML/CSS/JSP work, and Microsoft Access DB connection.": "Registrierungs- und Login-Seiten, Layout-Korrekturen, HTML/CSS/JSP-Arbeit und Microsoft-Access-DB-Anbindung.",

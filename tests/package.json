@@ -1,0 +1,14 @@
+{
+  "name": "denis-komarov-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test site.test.mjs",
+    "speed": "node speed.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "lighthouse": "13.9.1",
+    "playwright-core": "1.66.1"
+  }
+}

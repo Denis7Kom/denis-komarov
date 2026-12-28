@@ -32,7 +32,24 @@ Based on SC-DK-02. Actor: visitor.
 
 An endless animation runs only while its block is on the screen, and it moves blocks without a new layout of the page.
 
+The first screen shows no invented measurements: no «live» marks, no percent bars and no imitation of a running release. Its small terminal names the four steps of Denis's work.
+
 Alternatives: the system setting «reduce motion» stops the animations without the button; when scripts do not run, all English content is visible; when the browser blocks storage, the choices last until the page is closed.
+
+## SC-DK-07 — A visitor looks for one thing on a long page
+
+Oleg remembers that Denis worked with Supabase. He presses Ctrl+K, types `supabase` and sees the technology and the three projects that use it, each result with its kind. He goes down with the arrow, presses Enter and is at the project at once: the page does not fly past half-empty screens. After reading he is far from the header, so he presses the small search button at the bottom of the screen and types `security`. In the terminal he types `go`, completes it with Tab and gets to the contacts with `goto contact`.
+
+## UC-DK-07 — Find a place on the page and get there
+
+Based on SC-DK-07. Actor: visitor.
+
+1. The visitor opens the search with the button in the header, with Ctrl+K or, far from the header, with the button beside «Back to top».
+2. The visitor types a word. The results are sections, projects, technologies and projects of a direction (frontend, backend, security, graphics, testing); each result names its kind. The number of results is announced.
+3. The visitor chooses with the mouse or with the arrows and Enter; Escape closes the search and returns the focus.
+4. The page shows the chosen place. A place farther than one and a half screens opens at once, a near one with a smooth movement. Text of the place is visible on arrival. A compact project opens its text, a technology is picked on the map.
+
+Alternatives: nothing is found, and a message says so; without scripts the menu links work, and everything that the search and the terminal show is also ordinary text of the page.
 
 ## SC-DK-04 — A client finds Denis in her own language
 
@@ -59,11 +76,11 @@ Jonas chooses a contractor and opens the German page on a laptop. In the project
 
 Based on SC-DK-05. Actor: visitor.
 
-1. The visitor looks over the project grid. Large tiles hold three real screens of the project: a mouse moved across the tile, or a swipe, shows the others. FantaD has no public website and shows its logo.
+1. The visitor looks over the project grid. Large tiles hold three real screens of the project: a mouse moved across the tile, a swipe, or the button with the dots, shows the others. The button works with a mouse, a finger and the keyboard and says which screen is shown. FantaD has no public website and shows its logo.
 2. The visitor presses a large tile and gets to the detailed story of that project; a compact tile opens its text in place.
-3. While the visitor scrolls the story, the text moves as usual and the screen beside it stays and changes with the paragraph being read.
-4. On the technology map the visitor points at a technology, a group or a project; its links stand out and a line under the map names them.
-5. In the terminal the visitor types a command or presses a ready one: `help`, `projects`, `open <number>`, `skills`, `about`, `contacts`, `clear`. An unknown command points to `help`.
+3. While the visitor scrolls the story, the text moves as usual and the screen beside it stays and changes with the paragraph being read. The paragraphs stand close to each other, without empty space between them. A button on the screen opens it larger; there the visitor leafs through with buttons, arrows or a swipe, and Escape returns to the story.
+4. On the technology map the visitor points at a technology, a group or a project; its links stand out and a line under the map names them. With the keyboard Tab enters the map, arrows move, Enter or Space keeps the choice, Escape clears it; a click or a tap keeps it too. The line under a kept project links to its story. A list «project: its technologies» gives the same in words.
+5. In the terminal the visitor types a command or presses a ready one: `help`, `projects`, `open <number>`, `goto <section>`, `skills`, `about`, `contacts`, `clear`. Tab completes a command that has been started; in an empty line it moves on as usual. An unknown command points to `help`.
 
 Alternatives:
 
@@ -107,6 +124,8 @@ Based on SC-DK-03. Actor: Denis (maintainer).
 2. «Page check» compares the page with the rules: no embedded pictures, inline styles or files from other sites; the content security policy matches the page.
 3. Denis fixes what the check lists, or runs `python3 scripts/check_assets.py --write` after editing a style or a script.
 
+4. «Browser check» opens the pages in Chrome: layout in four languages, search, terminal, map, pictures, accessibility rules (axe) and speed (Lighthouse, middle of three runs). A failure stops the pull request.
+
 Limit: GitHub Pages does not let the site set response headers, so protection from being shown inside a frame of another site is not available.
 
 ## Test cases
@@ -133,3 +152,11 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-18 | UC-DK-06, alternatives | Open `/` in a tab without scrolling, switch the network off, reload | The page opens; project pictures were not downloaded in advance |
 | TC-DK-19 | UC-DK-06, 5 | After a visit change a page on the server and reload; change `sw.js` and reload | The new page is seen at once; old copies of this site are deleted, copies of other sites at the same address stay |
 | TC-DK-20 | UC-DK-02, 1 | On a phone, a tablet and a computer scroll to «About» and wait; return to the top | No endless animation runs and the typed line stands still while the first screen is away; both go on after the return; the page looks the same as before |
+| TC-DK-21 | UC-DK-07, 3–4 | At 1363 and 390 px go from the first screen to «Stack» and «Contact», back to «Work» and to the top: with the menu, the search, `goto` and «Back to top» | The place is reached at once, no screen without text on the way, the heading is not under the edge; the browser button «Back» returns |
+| TC-DK-22 | UC-DK-07, 1–3 | In every language search for the name of a section, `supabase`, `fantad`, the word for security, `zzz`; choose with arrows and Enter; press Escape | Sections, projects and technologies with their kind; `zzz` gives a message; the focus returns to the button after Escape |
+| TC-DK-23 | UC-DK-05, 4 | At 1440 px enter the map with Tab, press arrows, Enter on TaxiLux, Tab, then Escape in the map; click a technology and move the mouse away | The focused label has a clear frame, the line names the links and is announced; after Enter the choice stays and a link to the story appears; Escape clears it |
+| TC-DK-24 | UC-DK-05, 1 and 3 | With the keyboard and with a finger press the button with dots on a large tile; open a screen of a story, leaf through, press Escape | The next screen appears and the name of the button says its number; the larger picture opens, Escape closes it and the focus returns |
+| TC-DK-25 | UC-DK-05, 3 | Compare the length of «Work» at 1363×936 with version 2.7.1 (6537 px) | Shorter, no text removed, the screens still change while reading |
+| TC-DK-26 | UC-DK-05, 5 | Type `go` and Tab, `goto contact`, `goto abc`, Tab in an empty line | The command is completed; the page goes to «Contact»; an unknown section gets the list of sections; the focus leaves the field |
+| TC-DK-27 | UC-DK-02, 1; UC-DK-04, 2 | Read the first screen and press «Email me» in every language | No «LIVE», percent bars or invented address; the letter is prepared in the language of the page |
+| TC-DK-28 | UC-DK-03, 2 | Open a pull request | «Page check» and «Browser check» pass |

@@ -3,35 +3,59 @@ const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const wide = matchMedia('(min-width: 1000px)');
 const isStill = () => reduced.matches || root.classList.contains('motion-off');
+const words = {
+  en: { screen: 'Next screen, now', larger: 'Enlarge', back: 'Previous screen', next: 'Next screen', close: 'Close' },
+  ru: { screen: 'Следующий экран, сейчас', larger: 'Увеличить', back: 'Предыдущий экран', next: 'Следующий экран', close: 'Закрыть' },
+  it: { screen: 'Schermata successiva, ora', larger: 'Ingrandisci', back: 'Schermata precedente', next: 'Schermata successiva', close: 'Chiudi' },
+  de: { screen: 'Nächste Ansicht, jetzt', larger: 'Vergrößern', back: 'Vorherige Ansicht', next: 'Nächste Ansicht', close: 'Schließen' },
+};
+const say = words[root.lang] ?? words.en;
+const makeButton = (className, text, label) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = text;
+  if (label) button.setAttribute('aria-label', label);
+  return button;
+};
 
 for (const tile of document.querySelectorAll('.tile-big')) {
   const row = tile.querySelector('.shots');
   const count = row.children.length;
   if (count < 2) continue;
-  const dots = document.createElement('span');
-  dots.className = 'shot-dots';
-  dots.setAttribute('aria-hidden', 'true');
+  const dots = makeButton('shot-dots', '');
   for (let i = 0; i < count; i++) dots.append(document.createElement('i'));
   tile.append(dots);
   const mark = () => {
     const now = Math.round(row.scrollLeft / row.clientWidth);
     [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === now));
+    dots.setAttribute('aria-label', `${tile.dataset.name}. ${say.screen} ${now + 1} / ${count}`);
   };
   row.addEventListener('scroll', mark, { passive: true });
   mark();
 
   let shown = 0;
+  // after a press the mouse no longer changes the screen, until it leaves the tile
+  let chosen = false;
   const show = (index) => {
     if (index === shown) return;
     shown = index;
     row.scrollTo({ left: index * row.clientWidth, behavior: isStill() ? 'auto' : 'smooth' });
   };
   tile.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || chosen || dots.contains(event.target)) return;
     const box = tile.getBoundingClientRect();
     show(Math.min(count - 1, Math.max(0, Math.floor((event.clientX - box.left) / box.width * count))));
   }, { passive: true });
-  tile.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') show(0); });
+  tile.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !chosen) show(0);
+    chosen = false;
+  });
+  dots.addEventListener('click', () => {
+    chosen = true;
+    shown = Math.round(row.scrollLeft / row.clientWidth);
+    show((shown + 1) % count);
+  });
 }
 
 for (const details of document.querySelectorAll('.tile-more')) {
@@ -49,6 +73,69 @@ for (const details of document.querySelectorAll('.tile-more')) {
 window.addEventListener('pagereveal', (event) => { if (isStill()) event.viewTransition?.skipTransition(); });
 
 const showcase = document.querySelector('.showcase');
+
+// the larger screens of a story; the pictures are the same files, nothing more is downloaded
+const viewer = document.createElement('dialog');
+viewer.className = 'viewer';
+const viewerRow = document.createElement('div');
+viewerRow.className = 'viewer-row';
+viewerRow.tabIndex = 0;
+const place = document.createElement('span');
+place.setAttribute('role', 'status');
+const backButton = makeButton('', '←', say.back);
+const nextButton = makeButton('', '→', say.next);
+const closeButton = makeButton('', '✕', say.close);
+const viewerBar = document.createElement('div');
+viewerBar.className = 'viewer-bar';
+viewerBar.append(backButton, place, nextButton, closeButton);
+viewer.append(viewerRow, viewerBar);
+document.body.append(viewer);
+let current = 0;
+
+function turn(index, behavior = isStill() ? 'auto' : 'smooth') {
+  const all = viewerRow.children;
+  current = (index + all.length) % all.length;
+  viewerRow.scrollTo({ left: all[current].offsetLeft, behavior });
+  place.textContent = `${current + 1} / ${all.length}`;
+}
+viewerRow.addEventListener('scrollend', () => {
+  const all = [...viewerRow.children];
+  const middle = viewerRow.scrollLeft + viewerRow.clientWidth / 2;
+  const seen = all.findIndex((picture) => middle < picture.offsetLeft + picture.offsetWidth);
+  if (seen >= 0) current = seen;
+  place.textContent = `${current + 1} / ${all.length}`;
+});
+backButton.addEventListener('click', () => turn(current - 1));
+nextButton.addEventListener('click', () => turn(current + 1));
+closeButton.addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', (event) => { if (event.target === viewer) viewer.close(); });
+viewer.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  turn(current + (event.key === 'ArrowRight' ? 1 : -1));
+});
+
+for (const story of showcase.querySelectorAll('.case')) {
+  const pictures = [...story.querySelectorAll('.shots img')];
+  if (pictures.length < 2) continue;
+  const name = story.querySelector('h3').textContent.trim();
+  const larger = makeButton('shot-larger', say.larger, `${say.larger}: ${name}`);
+  story.querySelector('.case-media').append(larger);
+  larger.addEventListener('click', () => {
+    const row = story.querySelector('.shots');
+    const read = [...story.querySelectorAll('.beat')].findLastIndex((beat) => beat.classList.contains('is-read'));
+    const from = showcase.classList.contains('is-cinema') ? Math.max(0, read) : Math.round(row.scrollLeft / row.clientWidth);
+    viewer.setAttribute('aria-label', name);
+    viewerRow.replaceChildren(...pictures.map((picture, i) => {
+      const copy = new Image(picture.width, picture.height);
+      copy.src = picture.currentSrc || picture.src;
+      copy.alt = `${name}, ${i + 1} / ${pictures.length}`;
+      return copy;
+    }));
+    viewer.showModal();
+    turn(Math.min(from, pictures.length - 1), 'instant');
+  });
+}
 const rows = showcase.querySelectorAll('.shots');
 let scene = null;
 let near = false;

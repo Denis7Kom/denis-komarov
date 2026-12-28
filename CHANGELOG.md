@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 — 2026-12-28
+
+- feat(portfolio): give RU, IT and DE pages their own addresses (#31) (083cb5b)
+
 ## 2.3.0 — 2026-12-28
 
 - feat(portfolio): show the projects right after the first screen (#29) (5e01ed7)

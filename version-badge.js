@@ -25,6 +25,13 @@ const invitations = new Set([
 ]);
 
 function placeVersion() {
+  const line = document.querySelector(".footer-line");
+  if (line) {
+    badge.style.marginTop = "0";
+    line.append(badge);
+    observer.disconnect();
+    return;
+  }
   const matches = [...document.body.querySelectorAll("p, span, div, h2, h3, h4, small, a")]
     .filter((element) => invitations.has(normalize(element.textContent)))
     .filter((element) => ![...element.children].some(

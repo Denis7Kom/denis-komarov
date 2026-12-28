@@ -19,7 +19,7 @@ Alternatives: smaller projects are compact tiles in the project grid, and their 
 
 ## SC-DK-02 — A client with little signal and no mouse
 
-Luca opens the site on the train with a slow connection. He has a tremor, so he moves around with the keyboard, and moving pictures distract him. The text appears at once, project pictures load when he reaches them. He opens the language list in the header and switches the page to Italian, stops the animations with the small «Stop animations» button in the footer and reads the contacts. Next time the page is Italian and still from the start.
+Luca opens the site on the train with a slow connection. He has a tremor, so he moves around with the keyboard, and moving pictures distract him. The text appears at once, project pictures load when he reaches them. His phone is old: while he reads a long text, nothing off the screen keeps moving, so the page does not drain the battery. He opens the language list in the header and switches the page to Italian, stops the animations with the small «Stop animations» button in the footer and reads the contacts. Next time the page is Italian and still from the start.
 
 ## UC-DK-02 — Read the site on a slow device or with assistive technology
 
@@ -29,6 +29,8 @@ Based on SC-DK-02. Actor: visitor.
 2. The visitor moves with Tab; the focused element is visible.
 3. The visitor stops or turns on the animations with a small, quiet button in the footer, on one line with the version and to the left of it. Its visible label says what a press does. The choice is remembered.
 4. The visitor opens the language list in the header and changes the language; a screen reader announces the chosen one and the page opens in that language with a translated title.
+
+An endless animation runs only while its block is on the screen, and it moves blocks without a new layout of the page.
 
 Alternatives: the system setting «reduce motion» stops the animations without the button; when scripts do not run, all English content is visible; when the browser blocks storage, the choices last until the page is closed.
 
@@ -130,3 +132,4 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-17 | UC-DK-06, 3–4 | Open `/ru/` in the installed window, wait, switch the network off, open all four languages and scroll to the end | Pages, styles, all pictures, the map and the terminal work; no error in the console |
 | TC-DK-18 | UC-DK-06, alternatives | Open `/` in a tab without scrolling, switch the network off, reload | The page opens; project pictures were not downloaded in advance |
 | TC-DK-19 | UC-DK-06, 5 | After a visit change a page on the server and reload; change `sw.js` and reload | The new page is seen at once; old copies of this site are deleted, copies of other sites at the same address stay |
+| TC-DK-20 | UC-DK-02, 1 | On a phone, a tablet and a computer scroll to «About» and wait; return to the top | No endless animation runs and the typed line stands still while the first screen is away; both go on after the return; the page looks the same as before |

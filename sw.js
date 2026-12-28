@@ -1,15 +1,15 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = 'f5b1054480b4';
+const VERSION = '2c711a007485';
 const CORE = [
   './',
   './ru/',
   './it/',
   './de/',
-  './assets/css/site.css?v=b2d71222',
+  './assets/css/site.css?v=ef35b3d1',
   './assets/css/explore.css?v=387e3ff6',
-  './assets/js/site.js?v=6c15361c',
+  './assets/js/site.js?v=771c4b98',
   './assets/js/projects.js?v=1472d5d0',
   './assets/js/tech-map.js?v=170384ec',
   './assets/js/terminal.js?v=43463efa',
@@ -61,6 +61,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name)));
+    // the page is asked for while this file is still starting
+    await self.registration.navigationPreload?.enable();
     await self.clients.claim();
   })());
 });
@@ -85,7 +87,7 @@ async function save(request, response) {
 
 async function fromNetwork(event, key) {
   try {
-    const response = await fetch(event.request);
+    const response = await event.preloadResponse || await fetch(event.request);
     event.waitUntil(save(key, response.clone()));
     return response;
   } catch (error) {

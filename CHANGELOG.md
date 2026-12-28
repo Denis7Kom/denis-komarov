@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.1 — 2026-12-28
+
+- fix(footer): animation button beside the version (#37) (ce2ba3c)
+
 ## 2.6.0 — 2026-12-28
 
 - feat(portfolio): project grid, stories on scroll, technology map and terminal (#35) (e3e4c69)

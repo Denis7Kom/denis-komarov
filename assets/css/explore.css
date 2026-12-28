@@ -52,7 +52,6 @@
 }
 @keyframes tile-edge { to { --edge:360deg; } }
 
-.tile-small { height:300px; }
 .tile-cover { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 20%; }
 /* the button stands under the labels on a phone and beside them on wider screens */
 .tile-small .tile-text { padding-bottom:68px; }

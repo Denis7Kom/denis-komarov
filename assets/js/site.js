@@ -46,10 +46,12 @@ onScroll(() => {
 
 // a ride over many screens shows places where nothing has appeared yet, so a far place opens at once
 function prepareJump(target) {
+  document.dispatchEvent(new Event('pagejump'));
   const distance = target ? Math.abs(target.getBoundingClientRect().top) : window.scrollY;
   if (distance >= window.innerHeight * 1.5) jump();
 }
 function jump() {
+  document.dispatchEvent(new Event('pagejump'));
   root.classList.add('is-jumping');
   setTimeout(() => root.classList.remove('is-jumping'), 400);
 }
@@ -122,21 +124,6 @@ const stage = new IntersectionObserver((entries) => {
 }, { rootMargin: '80px' });
 document.querySelectorAll('.site-header, .hero-content, .hero-visual, .marquee-wrap').forEach((block) => stage.observe(block));
 
-const magneticItems = document.querySelectorAll('.magnetic');
-magneticItems.forEach((item) => {
-  item.addEventListener('mousemove', (event) => {
-    const rect = item.getBoundingClientRect();
-    if (isStill()) return;
-    const x = event.clientX - rect.left - rect.width / 2;
-    const y = event.clientY - rect.top - rect.height / 2;
-    item.style.transform = `translate(${x * 0.08}px, ${y * 0.12}px)`;
-  });
-
-  item.addEventListener('mouseleave', () => {
-    item.style.transform = '';
-  });
-});
-
 let currentSection = '';
 
 onScroll(() => {
@@ -159,7 +146,6 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
 
   /* portfolio-refresh-v2: navigation, search and subtle effects */
 (() => {
-  const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
   const header = document.querySelector('.site-header');
   const details = document.querySelector('.quick-menu');
   const menus = [details, document.querySelector('.lang-menu')];
@@ -339,15 +325,6 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     scrollTo({top:0,behavior:root.classList.contains('is-jumping')||isStill()?'instant':'smooth'});
   });
   updateMotionLabel();
-  if(finePointer.matches&&!isStill()){
-    document.querySelectorAll('.card').forEach(card=>{
-      card.addEventListener('pointermove',e=>{
-        const rect=card.getBoundingClientRect();
-        card.style.setProperty('--spot-x',(e.clientX-rect.left)+'px');
-        card.style.setProperty('--spot-y',(e.clientY-rect.top)+'px');
-      },{passive:true});
-    });
-  }
 })();
 
 // the saved copy for reading without a network (UC-DK-06); sw.js lies next to the English page

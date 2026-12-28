@@ -11,8 +11,8 @@ Personal website of Denis Komarov.
 - After editing the page, a translation, a style or a script run `python3 scripts/check_assets.py --write`.
 - `tests/`: the browser check, also run on every pull request: `cd tests && npm ci && npm test && npm run speed` (set `CHROME_PATH` if Chrome is not installed in the usual place).
 - `docs/EXPLORER_RESEARCH.md`: ideas that were studied, with decisions.
-- Font: the system font of the device; no font files.
-- Libraries, kept in `assets/vendor/`: GSAP with ScrollTrigger 3.15.1 ([standard licence](https://gsap.com/standard-license)) and D3 force modules (ISC). They load only near the blocks that use them. `gsap-scrolltrigger.js` is the npm package `gsap` bundled with `esbuild --bundle --minify --format=esm`.
+- Font: the system font of the device. Only the terminal has its own, the variable JetBrains Mono (OFL) in `assets/fonts/`, loaded near the terminal.
+- Libraries, kept in `assets/vendor/`: GSAP with ScrollTrigger 3.15.1 ([standard licence](https://gsap.com/standard-license)), D3 force modules (ISC) and Lenis 1.3.32 (MIT, smooth wheel, only with a mouse). GSAP and D3 load only near the blocks that use them, Lenis after the page. `gsap-scrolltrigger.js` is the npm package `gsap` bundled with `esbuild --bundle --minify --format=esm`.
 
 ## Usage restrictions
 

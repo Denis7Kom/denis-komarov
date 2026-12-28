@@ -36,9 +36,9 @@ def worker_lists(html, pages):
     core += ["./version-badge.js"]
     rest = sorted(
         f"./{path.relative_to(ROOT).as_posix()}"
-        for folder in ("projects", "vendor", "icons")
+        for folder in ("projects", "vendor", "icons", "fonts")
         for path in (ROOT / "assets" / folder).rglob("*")
-        if path.suffix in {".webp", ".png", ".js"}
+        if path.suffix in {".webp", ".png", ".js", ".woff2"}
     )
     digest = hashlib.sha256("".join([html, *pages.values()]).replace("\r\n", "\n").encode())
     for path in rest:

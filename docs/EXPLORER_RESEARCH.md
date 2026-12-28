@@ -17,12 +17,12 @@ Research of 28.12.2026 on version 2.7.1 and the change that closes issues #41–
 
 | Feature | Decision |
 | --- | --- |
-| Container queries | Not now: each block has one place on the page, so the width of the window is enough |
-| Subgrid | Not now: cards have no rows that must line up with each other |
+| Container queries | Used since 2.9.0: a compact tile has three different widths at one width of the window |
+| Subgrid | Used since 2.9.0: headings and texts of the cards of a row start on one line |
 | Web Animations API | Already used where it is shorter than a library: the lines of the map |
-| oklch | Not now: the palette is fixed, a change of notation would give the same colours |
+| oklch, `color-mix()` | Used since 2.9.0 for the new lights, mixed from the colours of the palette; the palette itself is unchanged |
 | Page Visibility | Used: the typed line stops in a hidden tab. CSS animations and drawing by frames are stopped by the browser itself |
-| `content-visibility` | No: estimated heights would move the target of a jump to a section and the ScrollTrigger marks |
+| `content-visibility` | Used since 2.9.0 only for the large tiles, whose height is known. Not for sections: estimated heights would move the target of a jump and the ScrollTrigger marks |
 | `srcset` | No: 1120 px pictures are right for phones and dense screens, all of a page weighs about 0.5 MB and loads by need; a second set would help only ordinary screens |
 
 ## Prototype: one requirement from end to end
@@ -42,3 +42,12 @@ Accept it when:
 - a check in the pull request fails when an identifier is no longer in the file;
 - the row works with the keyboard, without scripts and without animations, in four languages;
 - «Work» does not get longer than it was in 2.7.1, and the score of «Browser check» does not fall.
+
+## Libraries asked for on 28.12.2026
+
+| Library | Decision |
+| --- | --- |
+| Lenis 1.3.32 | Used on devices with a mouse, loaded after the page, off with «Stop animations» |
+| Variable font | JetBrains Mono (OFL) in the terminal only. The page keeps the system font, as Denis decided |
+| Xterm.js 6.0.0 | No. Checked: the content security policy of the page blocks the styles that it writes into the page, so the policy would have to be weakened. It also weighs 88 KB compressed; the present terminal takes answers from the page and works with a screen reader and on a phone |
+| MapLibre GL JS 6 | No. 1.5 MB of code against about 0.5 MB for the whole page, and there is no geography here. The live map of flights belongs to denis-aviation |

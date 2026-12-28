@@ -310,3 +310,105 @@ test('TC-DK-17: the pages open without a network', async () => {
   }
   await page.context().close();
 });
+
+test('TC-DK-11: an open project has no scroll bar', { concurrency: 2 }, async (t) => {
+  const parts = [];
+  for (const width of [1440, 1024, 820, 390]) {
+    parts.push(t.test(String(width), async () => {
+      for (const language of LANGUAGES) {
+        const page = await open(language, width, 900, { reducedMotion: 'reduce' });
+        const found = await page.evaluate(() => {
+          const grid = document.querySelector('.bento');
+          const before = grid.offsetHeight;
+          const wrong = [];
+          for (const more of document.querySelectorAll('.tile-more')) {
+            more.open = true;
+            const tile = more.closest('.tile');
+            const panel = more.querySelector('.tile-panel');
+            const last = panel.lastElementChild.getBoundingClientRect();
+            const button = more.querySelector('summary').getBoundingClientRect();
+            const row = [...grid.children].filter((other) => other.offsetTop === tile.offsetTop);
+            if (tile.scrollHeight > tile.clientHeight + 1 || panel.scrollHeight > panel.clientHeight + 1) wrong.push(`${tile.id}: scrolls`);
+            if (last.bottom > button.top && last.right > button.left) wrong.push(`${tile.id}: the button covers the text`);
+            if (new Set(row.map((other) => other.offsetHeight)).size > 1) wrong.push(`${tile.id}: uneven row`);
+            more.open = false;
+          }
+          return { wrong, change: grid.offsetHeight - before };
+        });
+        assert.deepEqual(found, { wrong: [], change: 0 }, language || 'en');
+        await finish(page);
+      }
+    }));
+  }
+  await Promise.all(parts);
+});
+
+test('TC-DK-29, TC-DK-34: headings and rows of cards', async () => {
+  await Promise.all(LANGUAGES.map(async (language) => {
+    const page = await open(language, 1440);
+    await walk(page);
+    await page.waitForFunction(() => [...document.querySelectorAll('.word')].every((word) => getComputedStyle(word).translate === 'none'), null, { timeout: 8000 });
+    const found = await page.evaluate(() => ({
+      words: document.querySelectorAll('.word').length > 20,
+      spaces: [...document.querySelectorAll('.section-head h2')].every((h) => h.textContent === [...h.children].map((w) => w.textContent).join(' ')),
+      uneven: [...document.querySelectorAll('.grid-3, .process-grid, .education-grid, .creative-grid')].flatMap((group) => ['h3', 'h3 + p'].filter((part) => new Set([...group.querySelectorAll('.card, .education-card')].map((card) => Math.round(card.querySelector(part).getBoundingClientRect().top))).size > 1).map((part) => `${group.className} ${part}`)),
+      line: new DOMMatrix(getComputedStyle(document.querySelector('.process-number'), '::after').transform).a,
+    }));
+    assert.deepEqual(found, { words: true, spaces: true, uneven: [], line: 1 }, language || 'en');
+    await finish(page);
+  }));
+});
+
+test('TC-DK-30, TC-DK-31: mouse and wheel', async () => {
+  const page = await open('ru/', 1440);
+  await page.waitForFunction(() => window.lenis);
+  await page.mouse.move(700, 450);
+  await page.mouse.wheel(0, 600);
+  const steps = await page.evaluate(async () => {
+    const seen = new Set();
+    for (let i = 0; i < 60; i += 1) { await new Promise(requestAnimationFrame); seen.add(Math.round(scrollY)); }
+    return { frames: seen.size, end: scrollY };
+  });
+  assert.ok(steps.frames > 4, JSON.stringify(steps));
+  assert.ok(Math.abs(steps.end - 600) < 5, JSON.stringify(steps));
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(50);
+  await page.evaluate(() => document.querySelector('.nav-links a[href="#stack"]').click());
+  await page.waitForTimeout(900);
+  const top = await page.evaluate(() => Math.round(document.querySelector('#stack').getBoundingClientRect().top));
+  assert.ok(top >= 0 && top <= 130, `stack at ${top}`);
+
+  await page.evaluate(() => document.querySelector('#services').scrollIntoView({ behavior: 'instant' }));
+  await page.waitForTimeout(900);
+  const card = await page.locator('#services .card').first().boundingBox();
+  await page.mouse.move(card.x + card.width - 12, card.y + 60);
+  await page.waitForTimeout(600);
+  const light = await page.evaluate(() => [...document.querySelectorAll('#services .card')].map((c) => [getComputedStyle(c, '::after').opacity, parseFloat(c.style.getPropertyValue('--spot-x'))]));
+  assert.equal(light[1][0], '1');
+  assert.ok(light[0][1] > 0 && light[1][1] < 0, JSON.stringify(light));
+
+  await page.evaluate(() => { document.querySelector('.console').scrollIntoView({ block: 'center', behavior: 'instant' }); document.querySelectorAll('.console-keys button').forEach((b, i) => { if (i === 1 || i === 4) b.click(); }); document.querySelector('.console-log').scrollTop = 0; });
+  await page.waitForTimeout(300);
+  await page.locator('.console-log').hover();
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 60);
+  await page.waitForTimeout(500);
+  assert.ok(await page.evaluate(() => document.querySelector('.console-log').scrollTop) > 0);
+  assert.equal(await page.evaluate(() => scrollY), before);
+  await finish(page);
+});
+
+test('TC-DK-33, TC-DK-35: the font and still pages', async () => {
+  const page = await open('ru/', 1440);
+  const fonts = () => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.woff2')).length);
+  await page.waitForTimeout(700);
+  assert.equal(await fonts(), 0);
+  await page.evaluate(() => document.querySelector('.console').scrollIntoView({ behavior: 'instant' }));
+  await page.waitForTimeout(700);
+  assert.equal(await fonts(), 2);
+  await finish(page);
+  const still = await open('ru/', 1440, 900, { reducedMotion: 'reduce' });
+  await walk(still);
+  assert.deepEqual(await still.evaluate(() => [Boolean(window.lenis), new DOMMatrix(getComputedStyle(document.querySelector('.process-number'), '::after').transform).a]), [false, 1]);
+  await finish(still);
+});

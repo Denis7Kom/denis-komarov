@@ -77,7 +77,7 @@ Jonas chooses a contractor and opens the German page on a laptop. In the project
 Based on SC-DK-05. Actor: visitor.
 
 1. The visitor looks over the project grid. Large tiles hold three real screens of the project: a mouse moved across the tile, a swipe, or the button with the dots, shows the others. The button works with a mouse, a finger and the keyboard and says which screen is shown. FantaD has no public website and shows its logo.
-2. The visitor presses a large tile and gets to the detailed story of that project; a compact tile opens its text in place.
+2. The visitor presses a large tile and gets to the detailed story of that project; a compact tile opens its text in place. The open tile grows to the length of its text, so it never gets a scroll bar of its own; its neighbours in the row grow with it.
 3. While the visitor scrolls the story, the text moves as usual and the screen beside it stays and changes with the paragraph being read. The paragraphs stand close to each other, without empty space between them. A button on the screen opens it larger; there the visitor leafs through with buttons, arrows or a swipe, and Escape returns to the story.
 4. On the technology map the visitor points at a technology, a group or a project; its links stand out and a line under the map names them. With the keyboard Tab enters the map, arrows move, Enter or Space keeps the choice, Escape clears it; a click or a tap keeps it too. The line under a kept project links to its story. A list «project: its technologies» gives the same in words.
 5. In the terminal the visitor types a command or presses a ready one: `help`, `projects`, `open <number>`, `goto <section>`, `skills`, `about`, `contacts`, `clear`. Tab completes a command that has been started; in an empty line it moves on as usual. An unknown command points to `help`.
@@ -112,6 +112,25 @@ Alternatives:
 
 Limits: links to other sites need a network. Only files of this site are saved; other sites of Denis at the same address keep their own copies.
 
+## SC-DK-08 — A client judges the taste of the developer
+
+Elena compares three developers and opens the page on a laptop with a mouse. The headings of the sections rise word by word when she gets to them, a soft light follows the mouse over the cards and catches the edges of the cards beside it, the contact buttons lean a little towards the mouse. She turns the wheel and the page moves smoothly, but a press on the menu still brings her to the place at once. She opens the details of a project: the text appears whole, without a grey scroll bar. Her father opens the same page on a phone with «reduce motion» and sees the same page, only still.
+
+## UC-DK-08 — See the page answer to the mouse and the scroll
+
+Based on SC-DK-08. Actor: visitor.
+
+1. The visitor scrolls to a section. The words of its heading rise from under a mask, once. A line runs along the four steps of «How I work» in their order.
+2. The visitor moves the mouse over a group of cards. A light follows it inside the card, and the edges of the neighbouring cards near the mouse light up. The buttons of the header, the first screen and «Contact» lean towards the mouse and return.
+3. The visitor turns the wheel; the page moves smoothly. The wheel inside a block with its own scroll moves that block. A jump to a section, «Back», the keyboard and a finger work as without this.
+4. The visitor opens the search or a larger screen; the window appears and disappears softly.
+5. The visitor types a command in the terminal; it is set in the terminal's own font and becomes heavier when it is sent. A light runs along the frame of the terminal while the field is active.
+6. Cards of one row have their headings and texts on the same lines. The scroll bars that remain are thin and in the colours of the page.
+
+Alternatives: animations stopped or «reduce motion»: everything is in its final place, the wheel works as usual; a finger or no mouse: no light and no leaning; an older browser: the same content without the effect.
+
+Limits: no effect hides text from a screen reader or from a page without scripts. The font of the page is the system one; only the terminal has a font file, and it loads when the terminal is near.
+
 ## SC-DK-03 — Someone tries to run foreign code on the page
 
 Denis makes a mistake in a later change and text from outside reaches the page as HTML with a script. The browser refuses to run it, because the page allows only its own files.
@@ -142,7 +161,7 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-08 | UC-DK-03 | Add a script and HTML text to the open page from the console; run the page check | The browser blocks both; the check passes |
 | TC-DK-09 | UC-DK-04, 1–2 | Open `/`, `/ru/`, `/it/`, `/de/` with scripts off; run `python3 scripts/check_assets.py` | Each page shows its language, with its own `lang`, title, description, canonical address and links to the other three (`hreflang`). The check passes; it fails when a text has no translation or a page was not rebuilt |
 | TC-DK-10 | UC-DK-04, 3–4 | On `/it/` scroll to the projects and press RU; open `/`; press EN; reload; open `/de/` | `/ru/#work` in Russian; `/` leads to `/ru/`; EN opens `/` in English and it stays English after the reload; `/de/` stays German |
-| TC-DK-11 | UC-DK-05, 1–2 | Move the mouse across a large tile; press it; open and close a compact tile with the mouse and with the keyboard | Other screens of the project appear; the page goes to the story of the same project; the text opens inside the tile, fits it or scrolls, and the size of the grid does not change |
+| TC-DK-11 | UC-DK-05, 1–2 | Move the mouse across a large tile; press it; open and close a compact tile with the mouse and with the keyboard | Other screens of the project appear; the page goes to the story of the same project; the text opens inside the tile, the tile grows to its text and has no scroll bar at 1440, 1024, 820 and 390 px in four languages; tiles of the row stay equally high; after closing the grid has its former size |
 | TC-DK-12 | UC-DK-05, 3 | At 1440 px scroll through a story; stop the animations; repeat at 390 px | The screen stays beside the text and changes 1 → 2 → 3 and back; with animations stopped and on a phone the screens are a row that can be swiped; no text is hidden |
 | TC-DK-13 | UC-DK-05, 4 | At 1440 px point at «Supabase», then at TaxiLux; open the page at 390 px | BEST SOUND, FantaD and SQUAD COMMAND stand out; for TaxiLux its technologies; labels do not overlap; on the phone there is a list |
 | TC-DK-14 | UC-DK-05, 5 | In every language run `help`, `projects`, `open 1`, `skills`, `about`, `contacts`, `clear`, `abc` and `<b>x</b>` | Answers are in the language of the page; `open 1` opens BEST SOUND; contacts are the same as in «Contact»; unknown text is shown as text and points to `help` |
@@ -160,3 +179,10 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-26 | UC-DK-05, 5 | Type `go` and Tab, `goto contact`, `goto abc`, Tab in an empty line | The command is completed; the page goes to «Contact»; an unknown section gets the list of sections; the focus leaves the field |
 | TC-DK-27 | UC-DK-02, 1; UC-DK-04, 2 | Read the first screen and press «Email me» in every language | No «LIVE», percent bars or invented address; the letter is prepared in the language of the page |
 | TC-DK-28 | UC-DK-03, 2 | Open a pull request | «Page check» and «Browser check» pass |
+| TC-DK-29 | UC-DK-08, 1 | At 1440 px in every language scroll to each section; read the headings with a screen reader or `textContent` | The words rise and end in place, no letter is cut; the text of the heading is unchanged; the line of «How I work» is full at the end |
+| TC-DK-30 | UC-DK-08, 2 | At 1440 px move the mouse over «What I build» and «Contact» | The light is under the mouse, the edge of the neighbour is lit; the button leans and returns; no block becomes wider |
+| TC-DK-31 | UC-DK-08, 3 | Turn the wheel over the page and over the terminal; press a menu link while the page is still moving | The page moves over several frames; the terminal scrolls alone; the menu link wins and the place stays |
+| TC-DK-32 | UC-DK-08, 4 | Open and close the search and a larger screen, also with Escape | The windows appear and disappear, the focus returns, nothing stays over the page |
+| TC-DK-33 | UC-DK-08, 5 | Open the page and do not scroll; then scroll to the terminal and run `help` | The font file is loaded only near the terminal; Russian letters are in the same font |
+| TC-DK-34 | UC-DK-08, 6 | At 1440 and 820 px compare the cards of a row in «What I build», «How I work», «About», «Aviation» | Headings start on one line, texts start on one line |
+| TC-DK-35 | UC-DK-08, alternatives | Repeat TC-DK-29…31 with «reduce motion» and with animations stopped | Everything is in its final place, Lenis is not loaded |

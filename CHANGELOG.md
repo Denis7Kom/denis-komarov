@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0 — 2026-12-28
+
+- feat(portfolio): show the projects right after the first screen (#29) (5e01ed7)
+
 ## 2.2.0 — 2026-12-28
 
 - feat(portfolio): make the page light, accessible and protected by a CSP (#26) (4ef3f88)

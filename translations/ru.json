@@ -73,7 +73,6 @@
   "Live flight data from the VATSIM network, cabin maps with seat selection and simulator tickets, a passenger account, six 3D aircraft in a custom WebGL renderer, and a separate booking service on Cloudflare Workers.": "Данные рейса в реальном времени из сети VATSIM, схемы салонов с выбором места и билеты симулятора, кабинет пассажира, шесть 3D-самолётов на собственном WebGL-рендерере и отдельный сервис бронирования на Cloudflare Workers.",
   "Automated tests on every push; database rules tested in an emulator, including attempts to read another user’s request; a written security review; automatic versioned releases; 470+ commits.": "Автотесты при каждом push; правила базы проверяются в эмуляторе, включая попытки прочитать чужую заявку; письменный обзор безопасности; автоматический выпуск версий; более 470 коммитов.",
   "Personal project": "Личный проект",
-  "More projects": "Другие проекты",
   "SQUAD COMMAND (unofficial community project)": "SQUAD COMMAND (неофициальный проект сообщества)",
   "Show team structure, ranks and responsibilities for the game’s community and prototype a tactical match.": "Наглядно показать структуру команд, звания и ответственность для сообщества игры и сделать прототип тактического матча.",
   "A static PWA with three structure views, team-size and command-slot checks, local review and candidacy forms, bilingual printable rules and a local tactical battle simulator (against the computer or two players, with a JSON report).": "Статический PWA с тремя видами структуры, проверками размера команды и командных мест, локальными формами отзывов и кандидатур, двуязычными правилами для печати и локальным тактическим симулятором боя (против компьютера или вдвоём, с JSON-отчётом).",
@@ -182,5 +181,14 @@
   "Find a section…": "Найти раздел…",
   "Find a section": "Найти раздел",
   "Close": "Закрыть",
-  "Enter to open · Esc to close": "Enter — открыть · Esc — закрыть"
+  "Enter to open · Esc to close": "Enter — открыть · Esc — закрыть",
+  "Details": "Подробнее",
+  "Four projects in detail": "Четыре проекта подробно",
+  "Show as a list": "Показать списком",
+  "Ask the site directly.": "Спроси прямо у сайта.",
+  "Type a command or press a ready one. Everything here is taken from this page.": "Введи команду или нажми готовую. Все ответы взяты с этой страницы.",
+  "Terminal": "Терминал",
+  "Terminal output": "Вывод терминала",
+  "Command": "Команда",
+  "Project screens": "Экраны проекта"
 }

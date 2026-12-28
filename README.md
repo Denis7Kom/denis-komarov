@@ -9,7 +9,8 @@ Personal website of Denis Komarov.
 - `ru/`, `it/`, `de/`: built pages, do not edit them by hand.
 - `docs/PORTFOLIO_CONTENT.md`: requirements and test cases; change it before the code.
 - After editing the page, a translation, a style or a script run `python3 scripts/check_assets.py --write`.
-- Font: Inter, SIL Open Font License, see `assets/fonts/LICENSE-Inter.txt`.
+- Font: the system font of the device; no font files.
+- Libraries, kept in `assets/vendor/`: GSAP with ScrollTrigger 3.15.1 ([standard licence](https://gsap.com/standard-license)) and D3 force modules (ISC). They load only near the blocks that use them. `gsap-scrolltrigger.js` is the npm package `gsap` bundled with `esbuild --bundle --minify --format=esm`.
 
 ## Usage restrictions
 

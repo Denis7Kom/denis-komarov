@@ -17,7 +17,6 @@ LOCALES = {"ru": "ru_RU", "it": "it_IT", "de": "de_DE"}
 MARKUP = re.compile(r"(<!--.*?-->|<script\b.*?</script>|<[^>]+>)", re.S)
 ATTRIBUTE = re.compile(r'(\s(?:aria-label|title|alt|placeholder|data-play|data-pause)=")([^"]+)(")')
 META = re.compile(r'(<meta (?:name|property)="(?:description|(?:og|twitter):(?:title|description|image:alt))" content=")([^"]+)(")')
-CYRILLIC_FONT = "./assets/fonts/inter-cyrillic.woff2"
 
 
 def rewrite(page, translate):
@@ -62,9 +61,6 @@ def translate_page(page, lang, words):
     page, hashes = re.subn(r" 'sha256-[^']+'", "", page)
     if (scripts, hashes) != (1, 1):
         raise ValueError("Expected one inline script and one CSP hash in index.html")
-    if lang == "ru":
-        preload = re.search(r'[ \t]*<link rel="preload" href="\./assets/fonts/[^\n]*\n', page)[0]
-        page = page.replace(preload, preload + re.sub(r"\./assets/fonts/[\w-]+\.woff2", CYRILLIC_FONT, preload))
     return re.sub(r'((?:src|href)=")\./', r"\1../", page)
 
 

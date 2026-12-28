@@ -15,11 +15,11 @@ Based on SC-DK-01. Actor: visitor.
 3. The visitor reads «How I work»: scenario, use case, test case, code and release.
 4. The visitor opens the live site or the code of a project.
 
-Alternatives: smaller projects are under «More projects»; FantaD has no public website, so it links to the code only. Contact details and the education section are unchanged.
+Alternatives: smaller projects are compact tiles in the project grid, and their text opens inside the tile; FantaD has no public website, so it links to the code only. Contact details and the education section are unchanged.
 
 ## SC-DK-02 — A client with little signal and no mouse
 
-Luca opens the site on the train with a slow connection. He has a tremor, so he moves around with the keyboard, and moving pictures distract him. The text appears at once, project pictures load when he reaches them. He opens the language list in the header and switches the page to Italian, stops the animations with the «Stop animations» button at the end of the page and reads the contacts. Next time the page is Italian and still from the start.
+Luca opens the site on the train with a slow connection. He has a tremor, so he moves around with the keyboard, and moving pictures distract him. The text appears at once, project pictures load when he reaches them. He opens the language list in the header and switches the page to Italian, stops the animations with the small «Stop animations» button in the footer and reads the contacts. Next time the page is Italian and still from the start.
 
 ## UC-DK-02 — Read the site on a slow device or with assistive technology
 
@@ -27,7 +27,7 @@ Based on SC-DK-02. Actor: visitor.
 
 1. The visitor opens the page; the text does not wait for the pictures.
 2. The visitor moves with Tab; the focused element is visible.
-3. The visitor stops or turns on the animations with the button at the end of the page, on the right above the footer. Its visible label says what a press does. The choice is remembered.
+3. The visitor stops or turns on the animations with a small, quiet button in the footer. Its visible label says what a press does. The choice is remembered.
 4. The visitor opens the language list in the header and changes the language; a screen reader announces the chosen one and the page opens in that language with a translated title.
 
 Alternatives: the system setting «reduce motion» stops the animations without the button; when scripts do not run, all English content is visible; when the browser blocks storage, the choices last until the page is closed.
@@ -49,6 +49,29 @@ Alternatives: choosing EN on a translated page opens `/` in English, whatever wa
 
 The translated pages are built from `index.html` and `translations/`; Denis does not edit them by hand. A text without a translation stops the page check.
 
+## SC-DK-05 — A technical lead wants more than a list
+
+Jonas chooses a contractor and opens the German page on a laptop. In the project grid he moves the mouse over BEST SOUND and sees its other screens without leaving the page. He presses the tile and gets to the detailed story: while he reads what was built, the screen next to the text changes. In the stack section he points at «Supabase» and sees which projects use it. He types `projects` and `open 1` in the terminal and lands on the live site. His colleague opens the same page on an old phone with animations off and reads the same text as plain blocks.
+
+## UC-DK-05 — Explore projects and technologies interactively
+
+Based on SC-DK-05. Actor: visitor.
+
+1. The visitor looks over the project grid. Large tiles hold three real screens of the project: a mouse moved across the tile, or a swipe, shows the others. FantaD has no public website and shows its logo.
+2. The visitor presses a large tile and gets to the detailed story of that project; a compact tile opens its text in place.
+3. While the visitor scrolls the story, the text moves as usual and the screen beside it stays and changes with the paragraph being read.
+4. On the technology map the visitor points at a technology, a group or a project; its links stand out and a line under the map names them.
+5. In the terminal the visitor types a command or presses a ready one: `help`, `projects`, `open <number>`, `skills`, `about`, `contacts`, `clear`. An unknown command points to `help`.
+
+Alternatives:
+
+- Animations stopped or «reduce motion»: nothing moves with the scroll; the screens of a story are a row that the visitor swipes.
+- Screens narrower than 1000 px: the same row instead of the screen that stays; below 900 px the technologies are a list, because labels of a map would not be readable.
+- No scripts: tiles, stories and the technology list work; the map and the terminal are not shown.
+- No WebGL: the light on the first screen stays a still gradient.
+
+Limits: a link on the map means that the technology is used in the code of that project. Libraries load only when the visitor gets near the block that needs them.
+
 ## SC-DK-03 — Someone tries to run foreign code on the page
 
 Denis makes a mistake in a later change and text from outside reaches the page as HTML with a script. The browser refuses to run it, because the page allows only its own files.
@@ -68,12 +91,17 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | ID | Use case | Steps | Expected result |
 | --- | --- | --- | --- |
 | TC-DK-01 | UC-DK-01, 1 | Open `/ru/`, `/it/`, `/de/` | New text in «How I work», «Stack», «Work» and the first screen is translated |
-| TC-DK-02 | UC-DK-01, 2 | Scroll past the first screen; compare the menu | «Work» is the first section after the first screen and the first menu item; the menu follows the order of the sections. Four case studies with the right label; SQUAD COMMAND and BINARIO are under «More projects», numbered 01–07 with the rest |
-| TC-DK-03 | UC-DK-01 | View at 1920, 1440, 1100, 820, 390 and 340 px in every language | No horizontal scrolling, no text outside its block, all project pictures load. On the first screen the headline does not reach the dashboard card, the card is not cut off and the floating labels cover no text. The header is one row: logo on the left, menu in the centre of the page (from 1240 px; below that a menu button at the right), search, languages and the contact button on the right (no contact button up to 1000 px). Search is a bare icon, languages are a globe with the current code, only the contact button is filled. Opened lists stay inside the screen. The animation button is on the right above the footer and is not covered by «Back to top». Education cards and «More projects» leave no empty cells in a row (07 takes the full width) |
+| TC-DK-02 | UC-DK-01, 2 | Scroll past the first screen; compare the menu | «Work» is the first section after the first screen and the first menu item; the menu follows the order of the sections. The project grid shows 11 projects: BEST SOUND, FantaD, TaxiLux and denis-aviation large, seven smaller ones compact, each with its own kind (client, team, personal) |
+| TC-DK-03 | UC-DK-01 | View at 1920, 1440, 1100, 820, 390 and 340 px in every language | No horizontal scrolling, no text outside its block, all project pictures load. On the first screen the headline does not reach the dashboard card, the card is not cut off and the floating labels cover no text. The header is one row: logo on the left, menu in the centre of the page (from 1240 px; below that a menu button at the right), search, languages and the contact button on the right (no contact button up to 1000 px). Search is a bare icon, languages are a globe with the current code, only the contact button is filled. Opened lists stay inside the screen. The animation button is a small one in the footer, at least 24 px high, and is not covered by «Back to top». The text uses the system font of the device (Segoe UI on Windows); no font file is loaded. Education cards and the project grid leave no empty cells in a row |
 | TC-DK-04 | UC-DK-01, 4 | Read the links of the case studies | Live and code links lead to the matching project; FantaD has only a code link |
 | TC-DK-05 | UC-DK-01 | Read «Technical stack» | «Know well»: Python, Java, C, PHP, HTML, CSS. Other languages and tools are under «Also use», «Data & services» and «Tests & releases». Kotlin, Ruby and Swift are not listed |
 | TC-DK-06 | UC-DK-02, 1 | Lighthouse, mobile profile; `python3 scripts/check_assets.py` | Performance 90 or more, `index.html` under 100 KB, every picture under 200 KB, project pictures load lazily |
-| TC-DK-07 | UC-DK-02 | Tab through the page; open the language list, close it with Escape and with a click outside; press the animation button at the end of the page and reload; choose a language; repeat with scripts off and with «reduce motion» | Focus is visible and returns to the list button after Escape; no endless animation after the press and after the reload, and the button then offers to turn them on; only the chosen language has `aria-current="page"`; without scripts nothing is hidden; text contrast is at least 4.5 (large text 3) |
+| TC-DK-07 | UC-DK-02 | Tab through the page; open the language list, close it with Escape and with a click outside; press the animation button in the footer and reload; choose a language; repeat with scripts off and with «reduce motion» | Focus is visible and returns to the list button after Escape; no endless animation after the press and after the reload, and the button then offers to turn them on; only the chosen language has `aria-current="page"`; without scripts nothing is hidden; text contrast is at least 4.5 (large text 3) |
 | TC-DK-08 | UC-DK-03 | Add a script and HTML text to the open page from the console; run the page check | The browser blocks both; the check passes |
 | TC-DK-09 | UC-DK-04, 1–2 | Open `/`, `/ru/`, `/it/`, `/de/` with scripts off; run `python3 scripts/check_assets.py` | Each page shows its language, with its own `lang`, title, description, canonical address and links to the other three (`hreflang`). The check passes; it fails when a text has no translation or a page was not rebuilt |
 | TC-DK-10 | UC-DK-04, 3–4 | On `/it/` scroll to the projects and press RU; open `/`; press EN; reload; open `/de/` | `/ru/#work` in Russian; `/` leads to `/ru/`; EN opens `/` in English and it stays English after the reload; `/de/` stays German |
+| TC-DK-11 | UC-DK-05, 1–2 | Move the mouse across a large tile; press it; open and close a compact tile with the mouse and with the keyboard | Other screens of the project appear; the page goes to the story of the same project; the text opens inside the tile, fits it or scrolls, and the size of the grid does not change |
+| TC-DK-12 | UC-DK-05, 3 | At 1440 px scroll through a story; stop the animations; repeat at 390 px | The screen stays beside the text and changes 1 → 2 → 3 and back; with animations stopped and on a phone the screens are a row that can be swiped; no text is hidden |
+| TC-DK-13 | UC-DK-05, 4 | At 1440 px point at «Supabase», then at TaxiLux; open the page at 390 px | BEST SOUND, FantaD and SQUAD COMMAND stand out; for TaxiLux its technologies; labels do not overlap; on the phone there is a list |
+| TC-DK-14 | UC-DK-05, 5 | In every language run `help`, `projects`, `open 1`, `skills`, `about`, `contacts`, `clear`, `abc` and `<b>x</b>` | Answers are in the language of the page; `open 1` opens BEST SOUND; contacts are the same as in «Contact»; unknown text is shown as text and points to `help` |
+| TC-DK-15 | UC-DK-05, limits | Open the page and do not scroll; look at the loaded files | GSAP and D3 are not loaded until the block that needs them is near |

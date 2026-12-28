@@ -82,6 +82,11 @@ html { color-scheme:dark;scrollbar-color:#7a5427 #120b06; }
 .spot-group.is-lit > *::after { --halo:300px; }
 .spot-group.is-lit > .card:not(.tile-big)::after,.spot-group.is-lit > .education-card::after { opacity:1; }
 
+/* the warm corner of these cards is a background, because ::after is the light on the edges */
+.grid-3 > .lab-card,.creative-grid > .creative-card {
+  background-image:radial-gradient(60px circle at calc(100% - 62px) calc(100% - 62px),rgba(255,106,0,.2),transparent);
+}
+
 /* rows of cards share the lines of their headings and texts */
 @supports (grid-template-rows:subgrid) {
   @media (min-width:681px) {

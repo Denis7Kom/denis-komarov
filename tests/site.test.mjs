@@ -387,6 +387,12 @@ test('TC-DK-30, TC-DK-31: mouse and wheel', async () => {
   assert.equal(light[1][0], '1');
   assert.ok(light[0][1] > 0 && light[1][1] < 0, JSON.stringify(light));
 
+  const small = await page.evaluate(() => [...document.querySelectorAll('.spot-group > .card:not(.tile-big), .spot-group > .education-card')].filter((c) => {
+    const ring = getComputedStyle(c, '::after');
+    return Math.abs(parseFloat(ring.width) - c.clientWidth) > 4 || Math.abs(parseFloat(ring.height) - c.clientHeight) > 4 || ring.filter !== 'none';
+  }).map((c) => c.querySelector('h3').textContent));
+  assert.deepEqual(small, [], 'the light must follow the edge of the whole card');
+
   await page.evaluate(() => { document.querySelector('.console').scrollIntoView({ block: 'center', behavior: 'instant' }); document.querySelectorAll('.console-keys button').forEach((b, i) => { if (i === 1 || i === 4) b.click(); }); document.querySelector('.console-log').scrollTop = 0; });
   await page.waitForTimeout(300);
   await page.locator('.console-log').hover();

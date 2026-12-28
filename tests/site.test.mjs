@@ -461,7 +461,10 @@ test('TC-DK-37 twice larger text and wider spacing do not break the page', async
       const out = [...document.querySelectorAll('h1, h2, h3, p, a, button, summary, li, .tag, .mini-tag')].filter((element) => {
         const box = element.getBoundingClientRect();
         return box.width > 1 && element.checkVisibility({ opacityProperty: true }) && !element.closest('[aria-hidden="true"], .marquee-wrap, .command-dialog, .shots') && (box.right > innerWidth + 1 || box.left < -1 || element.scrollWidth > element.clientWidth + 2 && getComputedStyle(element).overflowX === 'hidden');
-      }).map((element) => `${element.tagName} ${element.className} «${element.textContent.trim().slice(0, 30)}»`);
+      }).map((element) => {
+        const [box, card] = [element, element.parentElement].map((part) => part.getBoundingClientRect());
+        return `${element.tagName} ${element.className} «${element.textContent.trim().slice(0, 30)}» ${Math.round(box.left)}–${Math.round(box.right)} in ${Math.round(card.left)}–${Math.round(card.right)}, screen ${innerWidth}`;
+      });
       return [document.documentElement.scrollWidth - document.documentElement.clientWidth, out];
     });
     await page.evaluate(() => {

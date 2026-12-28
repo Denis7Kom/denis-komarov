@@ -28,5 +28,82 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "categories": [
+    "portfolio",
+    "business",
+    "productivity"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "shortcuts": [
+    {
+      "name": "Progetti",
+      "url": "./#work",
+      "icons": [
+        {
+          "src": "../assets/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Terminale",
+      "url": "./#terminal",
+      "icons": [
+        {
+          "src": "../assets/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Contatti",
+      "url": "./#contact",
+      "icons": [
+        {
+          "src": "../assets/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "../assets/screens/it-phone-1.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Denis Komarov — Sviluppatore web"
+    },
+    {
+      "src": "../assets/screens/it-phone-2.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Progetti"
+    },
+    {
+      "src": "../assets/screens/it-phone-3.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Terminale"
+    },
+    {
+      "src": "../assets/screens/it-wide-1.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Denis Komarov — Sviluppatore web"
+    },
+    {
+      "src": "../assets/screens/it-wide-2.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Progetti"
+    }
   ]
 }

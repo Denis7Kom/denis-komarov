@@ -89,6 +89,9 @@ def main():
     for path, content in pages.items():
         if not path.is_file() or path.read_bytes().decode("utf-8").split() != content.split():
             errors.append(f"{path.relative_to(ROOT)} is out of date; run scripts/check_assets.py --write")
+    for path, content in pages.items():
+        if path.suffix == ".webmanifest":
+            errors += [f"missing file: {src}" for src in re.findall(r'"src": "([^"]+)"', content) if not (path.parent / src).exists()]
     if worker_lists(html, pages) not in WORKER.read_text(encoding="utf-8"):
         errors.append("the file lists of sw.js are out of date; run scripts/check_assets.py --write")
     for picture in (ROOT / "assets").rglob("*"):

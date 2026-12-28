@@ -3,6 +3,7 @@ const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 const isStill = () => reduced.matches || root.classList.contains('motion-off');
+const isLight = () => root.classList.contains('is-light');
 
 // the spaces stay ordinary text, so the heading reads and copies as before
 for (const heading of document.querySelectorAll('.section-head h2, .cta h2')) {
@@ -71,7 +72,7 @@ const wake = () => {
 };
 const ownScroll = (node) => node.matches?.('.console-log, dialog') && (node.tagName === 'DIALOG' || node.scrollHeight > node.clientHeight);
 async function smooth() {
-  if (!mouse.matches || isStill()) {
+  if (!mouse.matches || isStill() || isLight()) {
     cancelAnimationFrame(frame);
     frame = 0;
     window.removeEventListener('wheel', wake);
@@ -83,7 +84,7 @@ async function smooth() {
   loading = true;
   const { default: Lenis } = await import('../vendor/lenis-1.3.32/lenis.js');
   loading = false;
-  if (!mouse.matches || isStill()) return;
+  if (!mouse.matches || isStill() || isLight()) return;
   lenis = new Lenis({ lerp: 0.14, prevent: ownScroll });
   // after the listener of Lenis, which marks the start of a movement
   window.addEventListener('wheel', wake, { passive: true });

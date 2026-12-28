@@ -55,6 +55,10 @@ def manifest(page, lang):
     title = re.search(r"<title>(.*?)</title>", page, re.S)[1]
     description = re.search(r'<meta name="description" content="([^"]+)"', page)[1]
     icons = [("icon-192.png", "192x192", "any"), ("icon-512.png", "512x512", "any"), ("icon-maskable-512.png", "512x512", "maskable")]
+    section = {name: html.unescape(re.search(rf'<a href="#{name}">(.*?)</a>', page)[1]) for name in ("work", "contact")}
+    section["terminal"] = html.unescape(re.search(r'id="terminal".*?section-kicker">(.*?)<', page, re.S)[1])
+    screens = [("phone-1", "780x1688", "narrow"), ("phone-2", "780x1688", "narrow"), ("phone-3", "780x1688", "narrow"), ("wide-1", "1280x800", "wide"), ("wide-2", "1280x800", "wide")]
+    labels = {"1": html.unescape(title).strip(), "2": section["work"], "3": section["terminal"]}
     return json.dumps({
         "id": "/denis-komarov/",
         "name": html.unescape(title).strip(),
@@ -69,6 +73,16 @@ def manifest(page, lang):
         "icons": [
             {"src": f"{up}assets/icons/{name}", "sizes": sizes, "type": "image/png", "purpose": purpose}
             for name, sizes, purpose in icons
+        ],
+        "categories": ["portfolio", "business", "productivity"],
+        "launch_handler": {"client_mode": "navigate-existing"},
+        "shortcuts": [
+            {"name": section[name], "url": f"./#{name}", "icons": [{"src": f"{up}assets/icons/icon-192.png", "sizes": "192x192"}]}
+            for name in ("work", "terminal", "contact")
+        ],
+        "screenshots": [
+            {"src": f"{up}assets/screens/{lang}-{name}.webp", "sizes": sizes, "type": "image/webp", "form_factor": form, "label": labels[name[-1]]}
+            for name, sizes, form in screens
         ],
     }, ensure_ascii=False, indent=2) + "\n"
 

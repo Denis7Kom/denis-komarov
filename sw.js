@@ -1,7 +1,7 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = '001e362fa037';
+const VERSION = '183b2a13b333';
 const CORE = [
   './',
   './ru/',
@@ -10,12 +10,13 @@ const CORE = [
   './assets/css/site.css?v=c8107bb5',
   './assets/css/explore.css?v=70214d70',
   './assets/css/effects.css?v=7738a844',
-  './assets/js/site.js?v=c4313962',
-  './assets/js/projects.js?v=b1199789',
+  './assets/css/touch.css?v=d614f64a',
+  './assets/js/site.js?v=66afd11a',
+  './assets/js/projects.js?v=87467ffb',
   './assets/js/tech-map.js?v=5af1fe3f',
   './assets/js/terminal.js?v=7081aede',
-  './assets/js/hero-light.js?v=0384b806',
-  './assets/js/effects.js?v=58979781',
+  './assets/js/hero-light.js?v=63d5dc96',
+  './assets/js/effects.js?v=e4e2d669',
   './version-badge.js',
 ];
 const REST = [

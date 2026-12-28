@@ -17,6 +17,36 @@ const store = {
 };
 if (store.get('portfolio-motion') === 'off') root.classList.add('motion-off');
 
+// the light version of the page for a slow device (UC-DK-09); 'off' in the storage of the tab forbids it
+const tab = {
+  get() { try { return sessionStorage.getItem('portfolio-light'); } catch { return null; } },
+  set() { try { sessionStorage.setItem('portfolio-light', 'on'); } catch { /* measured again on the next page */ } },
+};
+function goLight() {
+  root.classList.add('is-light');
+  document.dispatchEvent(new Event('motionchange'));
+}
+if (tab.get() === 'on' || (!tab.get() && (navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2))) goLight();
+else if (!tab.get()) {
+  const frames = [];
+  let last = 0;
+  let moved = 0;
+  const measure = (now) => {
+    if (last) frames.push(now - last);
+    last = now;
+    if (frames.length >= 60) {
+      window.removeEventListener('scroll', begin);
+      if (frames.sort((a, b) => a - b)[30] > 30) { tab.set(); goLight(); }
+    } else if (now - moved < 150) requestAnimationFrame(measure);
+    else last = 0;
+  };
+  const begin = () => {
+    moved = performance.now();
+    if (!last) { last = moved; requestAnimationFrame(measure); }
+  };
+  window.addEventListener('scroll', begin, { passive: true });
+}
+
 // runs the handler at most once per frame
 function onScroll(handler) {
   let waiting = false;
@@ -105,6 +135,8 @@ function typeTerminal() {
   }
   if (!typingSeen || document.hidden) return;
   typed.textContent = typingText.slice(0, typingIndex);
+  // on a touch screen the line is typed once
+  if (typingIndex >= typingText.length && (matchMedia('(pointer: coarse)').matches || root.classList.contains('is-light'))) return;
   typingIndex = typingIndex < typingText.length ? typingIndex + 1 : 0;
   typingTimer = setTimeout(typeTerminal, typingIndex === 0 ? 1200 : 52);
 }
@@ -327,6 +359,38 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
   updateMotionLabel();
 })();
 
+// installation (UC-DK-06): Chrome gives an event, Safari on iOS only has its own menu
+{
+  const buttons = document.querySelectorAll('.install-open');
+  const help = document.querySelector('.install-help');
+  const show = (on) => buttons.forEach((button) => { button.hidden = !on; });
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let offer = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    offer = event;
+    show(true);
+  });
+  window.addEventListener('appinstalled', () => show(false));
+  if (apple && !installed) show(true);
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    button.closest('details')?.removeAttribute('open');
+    if (!offer) { help.showModal(); return; }
+    offer.prompt();
+    offer = null;
+    show(false);
+  }));
+  help.querySelector('button').addEventListener('click', () => help.close());
+  help.addEventListener('click', (event) => { if (event.target === help) help.close(); });
+
+  const note = document.querySelector('.offline-note');
+  const online = () => { note.hidden = navigator.onLine; };
+  window.addEventListener('online', online);
+  window.addEventListener('offline', online);
+  online();
+}
+
 // the saved copy for reading without a network (UC-DK-06); sw.js lies next to the English page
 if ('serviceWorker' in navigator) {
   const address = new URL('../../sw.js', document.querySelector('script[src*="/site.js"]').src).href;
@@ -335,7 +399,10 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
       await navigator.serviceWorker.register(policy ? policy.createScriptURL('') : address, { updateViaCache: 'none' });
-      if (installed) (await navigator.serviceWorker.ready).active.postMessage('save-all');
+      if (installed) {
+        navigator.storage?.persist?.();
+        (await navigator.serviceWorker.ready).active.postMessage('save-all');
+      }
     } catch { /* blocked by the browser: the site stays an ordinary page */ }
   });
 }

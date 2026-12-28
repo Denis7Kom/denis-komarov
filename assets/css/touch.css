@@ -1,0 +1,85 @@
+/* UC-DK-09: reading on phones and tablets, the light version for slow devices; the installation of UC-DK-06 */
+
+/* a line holds at most about 80 characters */
+.card p,.bio-card p,.profile-card p,.beat,.cta p,.contact-meta,.learning-applied,.tech-map-line { max-width:60ch; }
+
+@media (pointer:coarse) {
+  :is(.mini-tag,.tile-small .mini-tag,.tag,.section-kicker,.education-label,.project-link,.tile-more > summary,.shot-larger,
+    .motion-toggle,.install-open,.project-version,.tile-panel,.tile-panel p,.tile-panel .project-role,.command-hint,
+    .command-result span:last-child,.stack-group li,.learning-item,.console-keys button,.trusted-row,.nav-cta,.lang-current,.hero-logo .logo-wordmark span) { font-size:.9rem!important; }
+  .browser-url,.hero-visual :is(.browser-url,.dash-bar b,.flight-meta small,.terminal p) { font-size:.76rem!important;letter-spacing:0!important; }
+
+  :is(.project-link,.tile-more > summary,.shot-larger,.console-keys button,.motion-toggle,.tech-used > summary,.tech-list > summary,
+    .skip-main,.header-brand,.nav-cta,.command-close,.command-open,.quick-menu > summary,.lang-menu > summary,.quick-menu-panel a,.lang-panel a,
+    .viewer-bar button,.back-top,.contact-link,.console-input,.install-open) { min-height:48px!important;min-width:48px!important; }
+  :is(.project-link,.nav-cta,.tech-used > summary,.tech-list > summary,.skip-main) { display:inline-flex;align-items:center; }
+  .skip-main:not(:focus) { top:-80px; }
+  .tech-list.is-only > summary { display:none; }
+  .shot-dots { height:48px; }
+  .shot-dots::before { inset:13px 12px; }
+  .stack-group li { padding:7px 12px; }
+  .tile-small .tile-text { padding-bottom:82px; }
+  .tile-panel { padding-bottom:82px; }
+
+  .cta > *,.education-grid > * { min-width:0; }
+  .education-grid { grid-template-columns:minmax(0,1fr); }
+  .cta :is(h2,p),.education-grid :is(h3,p,.education-label),.bio-card p,.profile-card h3 { overflow-wrap:break-word;hyphens:auto; }
+
+  /* decorative animations run once and rest within 5 seconds (WCAG 2.2.2) */
+  .logo-mark::before,.logo-mark::after,.logo-mark,.header-logo-mark,.header-logo-mark::before,.header-logo-mark::after,
+  .status-dot::after,.product-card::after,.route-line::after,.floating-chip { animation-iteration-count:1!important;animation-duration:4.4s!important; }
+  .logo-mark,.header-logo-mark { animation-duration:.9s!important; }
+  .hero .gradient-text { animation:none!important; }
+  .marquee { animation-iteration-count:1!important; }
+
+  /* the net of lines stays at the top of the page, so a movement of the finger does not draw it again */
+  body::before { position:absolute;height:100vh;height:100svh; }
+  body::after,.cursor-glow { display:none; }
+}
+@media (pointer:coarse) and (min-width:700px) {
+  /* columns give way to larger text */
+  .grid-3 { grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr)); }
+  .creative-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); }
+  .cta { grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
+  .education-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+  .section-head { flex-wrap:wrap; }
+  .section-head > * { flex:1 1 18rem;min-width:0; }
+  .tile-small .tile-text { padding-bottom:20px; }
+}
+
+/* the light version: same content and colours, nothing that is dear to draw */
+.is-light body::before { position:absolute;height:100vh; }
+.is-light .cursor-glow { display:none; }
+.is-light body::after { display:none; }
+.is-light *,.is-light *::before,.is-light *::after { -webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important; }
+.is-light :is(.logo-mark,.header-logo-mark,.status-dot,.product-card,.route-line,.floating-chip,.gradient-text,.marquee,.tile-cover),
+.is-light :is(.logo-mark,.header-logo-mark,.status-dot,.product-card,.route-line)::before,
+.is-light :is(.logo-mark,.header-logo-mark,.status-dot,.product-card,.route-line)::after { animation:none!important; }
+.is-light :is(.card,.profile-card,.product-card,.cta,.back-top) { box-shadow:none; }
+.is-light .floating-chip { background:#0d0805; }
+.is-light .tile-cover { height:100%; }
+.is-light :is(.tile-more > summary,.shot-larger) { background:#180f08; }
+
+/* installation and the note about the network */
+.install-open:not([hidden]) {
+  display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border:0;border-radius:8px;
+  color:var(--muted);background:none;font:inherit;font-size:.78rem;cursor:pointer;
+}
+.install-open:hover { color:var(--text);background:rgba(255,184,77,.13); }
+.quick-menu-panel .install-open:not([hidden]) { padding:12px 14px;border-radius:12px;color:var(--accent-3);font-size:.94rem;text-align:left; }
+.footer-line { flex-wrap:wrap; }
+.install-help {
+  width:min(420px,calc(100vw - 28px));margin:auto;padding:26px;border-radius:26px;color:var(--text);
+  background:#17100a;border:1px solid rgba(255,184,77,.28);box-shadow:0 40px 120px rgba(0,0,0,.72);
+}
+.install-help::backdrop { background:rgba(0,0,0,.7); }
+.install-help p { font-size:1.25rem; }
+.install-help ol { display:grid;gap:10px;margin:16px 0 22px;padding-left:22px;line-height:1.5; }
+.offline-note:not([hidden]) {
+  position:fixed;z-index:80;left:14px;right:148px;bottom:18px;width:fit-content;padding:11px 16px;border-radius:14px;
+  background:#1d130b;border:1px solid rgba(255,184,77,.34);color:var(--text);font-size:.9rem;line-height:1.35;
+}
+@media (pointer:coarse) and (max-width:1040px) {
+  .footer-end { justify-items:start; }
+  .footer-line { margin-left:-8px; }
+}

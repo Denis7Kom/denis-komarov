@@ -2,6 +2,13 @@
 
 Personal website of Denis Komarov.
 
+## Files
+
+- `index.html`: page text. `assets/css/site.css`, `assets/js/site.js`, `assets/js/translations.js`: styles, behaviour and the RU, IT, DE texts.
+- `docs/PORTFOLIO_CONTENT.md`: requirements and test cases; change it before the code.
+- After editing a style or a script run `python3 scripts/check_assets.py --write`.
+- Font: Inter, SIL Open Font License, see `assets/fonts/LICENSE-Inter.txt`.
+
 ## Usage restrictions
 
 This repository and website are proprietary. All rights are reserved.

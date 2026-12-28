@@ -21,6 +21,7 @@ const invitations = new Set([
   "Let's build something together!",
   "Costruiamo qualcosa insieme!",
   "Давайте создадим что-нибудь вместе!",
+  "Lass uns etwas gemeinsam bauen!",
 ]);
 
 function placeVersion() {

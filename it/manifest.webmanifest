@@ -1,0 +1,32 @@
+{
+  "id": "/denis-komarov/",
+  "name": "Denis Komarov — Sviluppatore web",
+  "short_name": "Denis Komarov",
+  "description": "Denis Komarov — studente di Informatica e sviluppatore web: siti, bot, script, giochi e progetti software pratici, con un percorso verso la cybersecurity.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#050403",
+  "theme_color": "#050403",
+  "icons": [
+    {
+      "src": "../assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "/denis-komarov/",
+  "name": "Денис Комаров — веб-разработчик",
+  "short_name": "Denis Komarov",
+  "description": "Денис Комаров — студент Computer Science и веб-разработчик. Создаёт сайты, ботов, скрипты, игры и практичные программные проекты и движется в сторону кибербезопасности.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#050403",
+  "theme_color": "#050403",
+  "icons": [
+    {
+      "src": "../assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

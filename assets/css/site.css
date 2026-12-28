@@ -2510,3 +2510,15 @@ video {
 @media (max-width: 720px) {
   .cta::before { opacity: 0.55; }
 }
+
+/* narrow phones: long Russian and German words stay inside their blocks */
+@media (max-width: 720px) {
+  .hero-content h1 { font-size:min(3.2rem,11.8vw); }
+  .about-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width: 360px) {
+  .profile-card,.bio-card { padding:20px; }
+  .profile-card h3 { font-size:1.5rem;overflow-wrap:break-word; }
+  .bio-card p { overflow-wrap:break-word;hyphens:auto; }
+  .browser-url { font-size:.58rem;letter-spacing:-.03em; }
+}

@@ -41,6 +41,30 @@ def texts(page):
     return [text for text in found if re.search(r"[^\W\d_]", text)]
 
 
+def manifest(page, lang):
+    """The installed site opens in the language of its page; one id keeps it one app."""
+    up = "./" if lang == "en" else "../"
+    title = re.search(r"<title>(.*?)</title>", page, re.S)[1]
+    description = re.search(r'<meta name="description" content="([^"]+)"', page)[1]
+    icons = [("icon-192.png", "192x192", "any"), ("icon-512.png", "512x512", "any"), ("icon-maskable-512.png", "512x512", "maskable")]
+    return json.dumps({
+        "id": "/denis-komarov/",
+        "name": html.unescape(title).strip(),
+        "short_name": "Denis Komarov",
+        "description": html.unescape(description),
+        "lang": lang,
+        "start_url": "./",
+        "scope": up,
+        "display": "standalone",
+        "background_color": "#050403",
+        "theme_color": "#050403",
+        "icons": [
+            {"src": f"{up}assets/icons/{name}", "sizes": sizes, "type": "image/png", "purpose": purpose}
+            for name, sizes, purpose in icons
+        ],
+    }, ensure_ascii=False, indent=2) + "\n"
+
+
 def replace_once(page, old, new):
     if page.count(old) != 1:
         raise ValueError(f"Expected once in index.html, found {page.count(old)}: {old}")
@@ -61,7 +85,8 @@ def translate_page(page, lang, words):
     page, hashes = re.subn(r" 'sha256-[^']+'", "", page)
     if (scripts, hashes) != (1, 1):
         raise ValueError("Expected one inline script and one CSP hash in index.html")
-    return re.sub(r'((?:src|href)=")\./', r"\1../", page)
+    page = re.sub(r'((?:src|href)=")\./', r"\1../", page)
+    return replace_once(page, 'href="../manifest.webmanifest"', 'href="./manifest.webmanifest"')
 
 
 def build(page):
@@ -69,12 +94,13 @@ def build(page):
     folder = ROOT / "translations"
     unchanged = set(json.loads((folder / "unchanged.json").read_text(encoding="utf-8")))
     needed = set(texts(page))
-    pages, problems = {}, [f"unused text in unchanged.json: {text}" for text in sorted(unchanged - needed)]
+    pages, problems = {ROOT / "manifest.webmanifest": manifest(page, "en")}, [f"unused text in unchanged.json: {text}" for text in sorted(unchanged - needed)]
     for lang in LOCALES:
         words = json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))
         problems += [f"no {lang} translation: {text}" for text in sorted(needed - unchanged - set(words))]
         problems += [f"unused text in {lang}.json: {text}" for text in sorted(set(words) - needed)]
         pages[ROOT / lang / "index.html"] = translate_page(page, lang, words)
+        pages[ROOT / lang / "manifest.webmanifest"] = manifest(pages[ROOT / lang / "index.html"], lang)
     return pages, problems
 
 

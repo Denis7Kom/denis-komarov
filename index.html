@@ -729,7 +729,7 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.03fr 0.97fr;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       align-items: center;
       gap: 34px;
     }
@@ -765,7 +765,7 @@
     h1 {
       max-width: 760px;
       margin-bottom: 24px;
-      font-size: clamp(3.25rem, 7vw, 7.2rem);
+      font-size: clamp(3.25rem, 7vw, 5.3rem);
       line-height: 0.89;
       letter-spacing: -0.086em;
     }
@@ -849,8 +849,7 @@
     }
 
     .product-card {
-      position: absolute;
-      inset: 0;
+      position: relative;
       padding: 22px;
       border-radius: 40px;
       border: 1px solid rgba(255,184,77,0.18);
@@ -932,11 +931,14 @@
       font-family: var(--mono);
       font-size: 0.76rem;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .browser-main {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
       gap: 14px;
     }
 
@@ -1001,9 +1003,11 @@
       display: flex;
       align-items: center;
       height: 100%;
-      padding-left: 13px;
+      width: var(--w);
+      padding: 0 4px 0 12px;
       color: #150900;
-      font-size: 0.86rem;
+      font-size: 0.78rem;
+      line-height: 1.15;
     }
 
     .terminal {
@@ -1028,7 +1032,7 @@
 
     .browser-bottom {
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
       gap: 14px;
       margin-top: 14px;
     }
@@ -1125,8 +1129,8 @@
       animation: float 4.8s ease-in-out infinite;
     }
 
-    .chip-a { left: -18px; top: 52px; }
-    .chip-b { right: -16px; top: 150px; animation-delay: -1.4s; }
+    .chip-a { left: -14px; top: -22px; }
+    .chip-b { right: -12px; bottom: -24px; animation-delay: -1.4s; }
     .chip-c { left: 46px; bottom: 34px; animation-delay: -2.5s; }
 
     @keyframes float {
@@ -2537,13 +2541,6 @@
         border-radius: 26px;
       }
 
-      .browser-top,
-      .browser-main,
-      .browser-bottom {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-
       .browser-main,
       .browser-bottom {
         grid-template-columns: 1fr;
@@ -2645,11 +2642,6 @@
 
       section {
         padding: 52px 0;
-      }
-
-      .contact-panel {
-        padding: 26px;
-        border-radius: 30px;
       }
 
       .footer {
@@ -2917,6 +2909,7 @@
     .case-block-label { margin: 26px 0 0; }
     .case-block-label + .grid-3 { margin-top: 16px; }
     .case-card { min-height: auto; }
+    .case-card .project-top { padding-right: 0; }
     .case-card .project-preview { height: auto; aspect-ratio: 2 / 1; }
     .learning-applied { margin-top: 18px; }
 
@@ -2925,6 +2918,35 @@
     .process-number { display: block; margin-bottom: 14px; color: var(--accent-3); font: 800 0.95rem var(--mono); }
     @media (max-width: 1040px) { .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 680px) { .process-grid { grid-template-columns: 1fr; } }
+
+    /* layout fixes: hero mock card, education row, last project card */
+    .hero-logo { margin-right: 18px; }
+    .command-dialog { margin: auto; }
+    #typing-line { min-height: 3.5em; }
+    @media (max-width: 390px) { .browser-url { padding-inline: 8px; font-size: 0.66rem; } }
+    @media (min-width: 1041px) {
+      #typing-line { min-height: 5.25em; }
+      .education-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .flight-meta { grid-template-columns: 1fr; }
+      .flight-meta div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .flight-meta small { margin-bottom: 0; }
+    }
+    @media (min-width: 681px) and (max-width: 1040px) {
+      .education-grid,
+      .more-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lab-card p { overflow-wrap: break-word; hyphens: auto; }
+      .chip-a { top: -12px; }
+    }
+    @media (min-width: 721px) {
+      .more-projects > :last-child { grid-column: 1 / -1; min-height: auto; }
+      .more-projects > :last-child > :first-child {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 24px;
+      }
+      .more-projects > :last-child .project-preview { height: auto; min-height: 190px; margin-bottom: 0; }
+      .more-projects > :last-child .project-preview img { position: absolute; inset: 0; }
+    }
     .contact-meta { margin-top: 12px; font-size: 0.92rem; color: var(--muted); }
     .visually-hidden {
       position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -3047,8 +3069,8 @@
                   <div class="bars">
                     <div class="dash-bar" style="--w: 92%"><span></span><b>Web interfaces</b></div>
                     <div class="dash-bar" style="--w: 86%"><span></span><b>Bots & scripts</b></div>
-                    <div class="dash-bar" style="--w: 80%"><span></span><b>Python projects</b></div>
-                    <div class="dash-bar" style="--w: 74%"><span></span><b>Cybersecurity path</b></div>
+                    <div class="dash-bar" style="--w: 82%"><span></span><b>Python projects</b></div>
+                    <div class="dash-bar" style="--w: 78%"><span></span><b>Cybersecurity path</b></div>
                   </div>
                 </div>
 
@@ -3420,7 +3442,7 @@
 
         <div class="section-kicker case-block-label reveal">More projects</div>
 
-        <div class="grid-3">
+        <div class="grid-3 more-projects">
           <article class="card project-card reveal">
             <div>
               <div class="project-preview">

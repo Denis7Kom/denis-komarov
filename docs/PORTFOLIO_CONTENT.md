@@ -23,6 +23,6 @@ Alternatives: smaller projects are under «More projects»; FantaD has no public
 | --- | --- | --- | --- |
 | TC-DK-01 | UC-DK-01, 1 | Switch to RU, IT, DE | New text in «How I work», «Stack», «Work» and the first screen is translated |
 | TC-DK-02 | UC-DK-01, 3 | Open «Work» | Four case studies with the right label; SQUAD COMMAND and BINARIO are under «More projects», numbered 01–07 with the rest |
-| TC-DK-03 | UC-DK-01 | View at 1440, 1000 and 390 px in every language | No horizontal scrolling, no text outside its block, all project pictures load |
+| TC-DK-03 | UC-DK-01 | View at 1920, 1440, 1100, 820, 390 and 340 px in every language | No horizontal scrolling, no text outside its block, all project pictures load. On the first screen the headline does not reach the dashboard card, the card is not cut off and the floating labels cover no text. Education cards and «More projects» leave no empty cells in a row (07 takes the full width) |
 | TC-DK-04 | UC-DK-01, 4 | Read the links of the case studies | Live and code links lead to the matching project; FantaD has only a code link |
 | TC-DK-05 | UC-DK-01, 2 | Read «Technical stack» | «Know well»: Python, Java, C, PHP, HTML, CSS. Other languages and tools are under «Also use», «Data & services» and «Tests & releases». Kotlin, Ruby and Swift are not listed |

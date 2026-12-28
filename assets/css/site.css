@@ -2506,7 +2506,7 @@ video {
 }
 .site-header .container.nav {
   width:min(calc(100% - 36px),1450px); min-height:66px;
-  gap:clamp(10px,1.15vw,18px);
+  gap:10px;
 }
 .site-header .header-brand { flex-shrink:1;min-width:0; }
 .site-header .nav-links {
@@ -2708,6 +2708,11 @@ video {
   .back-top { transition:none; }
 }
   /* portfolio-medium-width-fix */
+/* the menu and the buttons stand together at the right edge, the free space stays after the logo */
+@media (min-width:721px) {
+  .site-header .container.nav { justify-content:flex-end; }
+  .site-header .header-brand { margin-right:auto; }
+}
 @media (min-width:721px) and (max-width:1000px) {
   .site-header .nav-cta { display:none; }
 }

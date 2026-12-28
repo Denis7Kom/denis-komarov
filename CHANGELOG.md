@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 — 2026-12-28
+
+- feat(portfolio): project grid, stories on scroll, technology map and terminal (#35) (e3e4c69)
+
 ## 2.5.0 — 2026-12-28
 
 - feat(portfolio): calm header with a centred menu and a language list (#33) (278ceed)

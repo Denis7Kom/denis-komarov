@@ -27,8 +27,20 @@ function onScroll(handler) {
   }, { passive: true });
 }
 
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = [...navLinks]
+  .map((link) => document.querySelector(link.getAttribute('href')))
+  .filter(Boolean);
+
+// sizes are read when the page changes, not on every scroll
+let scrollable = 0;
+let sectionTops = [];
+new ResizeObserver(() => {
+  scrollable = root.scrollHeight - window.innerHeight;
+  sectionTops = sections.map((section) => section.offsetTop - 120);
+}).observe(document.body);
+
 onScroll(() => {
-  const scrollable = root.scrollHeight - window.innerHeight;
   progress.style.setProperty('--progress', scrollable > 0 ? window.scrollY / scrollable : 0);
 });
 
@@ -37,22 +49,16 @@ window.addEventListener('pointermove', (event) => {
   glow.style.setProperty('--y', event.clientY + 'px');
 }, { passive: true });
 
-const revealItems = document.querySelectorAll('.reveal');
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
-    const passed = entry.boundingClientRect.top < 0;
-    if (entry.isIntersecting || passed) {
-      entry.target.classList.remove('reveal-wait');
-      observer.unobserve(entry.target);
-    }
+    // the first report hides what is below the screen, a later one shows it
+    const below = !entry.isIntersecting && entry.boundingClientRect.top > 0;
+    entry.target.classList.toggle('reveal-wait', below);
+    if (!below) observer.unobserve(entry.target);
   });
 }, { threshold: [0, 0.14] });
 
-const waitingItems = [...revealItems].filter((item) => item.getBoundingClientRect().top > window.innerHeight);
-waitingItems.forEach((item) => {
-  item.classList.add('reveal-wait');
-  observer.observe(item);
-});
+document.querySelectorAll('.reveal').forEach((item) => observer.observe(item));
 
 const typingLine = document.querySelector('#typing-line');
 const typingText = '→ shipping clean, responsive experiences';
@@ -62,6 +68,7 @@ const typed = document.createElement('span');
 typed.className = 'green';
 typingLine.append(typed);
 let typingTimer = 0;
+let typingSeen = false;
 
 function typeTerminal() {
   clearTimeout(typingTimer);
@@ -69,12 +76,25 @@ function typeTerminal() {
     typed.textContent = typingText;
     return;
   }
+  if (!typingSeen) return;
   typed.textContent = typingText.slice(0, typingIndex);
   typingIndex = typingIndex < typingText.length ? typingIndex + 1 : 0;
   typingTimer = setTimeout(typeTerminal, typingIndex === 0 ? 1200 : 52);
 }
 typeTerminal();
 reducedMotion.addEventListener('change', typeTerminal);
+
+// endless animations stand still while their block is off the screen
+const stage = new IntersectionObserver((entries) => {
+  entries.forEach(({ target, isIntersecting }) => {
+    target.classList.toggle('is-away', !isIntersecting);
+    if (target.matches('.hero-visual')) {
+      typingSeen = isIntersecting;
+      typeTerminal();
+    }
+  });
+}, { rootMargin: '80px' });
+document.querySelectorAll('.site-header, .hero-content, .hero-visual, .marquee-wrap').forEach((block) => stage.observe(block));
 
 const magneticItems = document.querySelectorAll('.magnetic');
 magneticItems.forEach((item) => {
@@ -91,20 +111,13 @@ magneticItems.forEach((item) => {
   });
 });
 
-const navLinks = document.querySelectorAll('.nav-links a');
-const sections = [...navLinks]
-  .map((link) => document.querySelector(link.getAttribute('href')))
-  .filter(Boolean);
-
 let currentSection = '';
 
 onScroll(() => {
-  currentSection = '';
-  sections.forEach((section) => {
-    const top = section.offsetTop - 120;
-    if (window.scrollY >= top) currentSection = section.id;
-  });
-
+  const index = sectionTops.findLastIndex((top) => window.scrollY >= top);
+  const now = sections[index]?.id ?? '';
+  if (now === currentSection) return;
+  currentSection = now;
   navLinks.forEach((link) => {
     link.classList.toggle('active', link.getAttribute('href') === '#' + currentSection);
   });

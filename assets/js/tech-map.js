@@ -73,6 +73,7 @@ async function build() {
   const { d3 } = window;
   const { nodes, links } = readList();
   box.hidden = false;
+  box.classList.add('is-counting');
   const width = Math.round(box.clientWidth);
   const svg = make('svg', { viewBox: `0 0 ${width} ${HEIGHT}`, 'aria-hidden': 'true' });
   const line = document.createElement('p');
@@ -83,10 +84,13 @@ async function build() {
   for (const link of links) svg.append(link.path = make('path', { pathLength: 1 }));
   for (const node of nodes) {
     node.g = make('g', { class: `is-${node.kind}` });
-    const label = make('text', {}, node.name);
-    node.g.append(label);
+    node.label = make('text', {}, node.name);
+    node.g.append(node.label);
     svg.append(node.g);
-    node.w = label.getBBox().width + 26;
+  }
+  // all labels are measured in one go, then the frames are added
+  for (const node of nodes) node.w = node.label.getBBox().width + 26;
+  for (const node of nodes) {
     node.g.prepend(make('rect', { x: -node.w / 2, y: -16, width: node.w, height: 32, rx: 16 }));
   }
 
@@ -106,9 +110,14 @@ async function build() {
     .force('y', d3.forceY(HEIGHT / 2).strength(0.05))
     .force('apart', apart)
     .stop();
-  force.tick(320);
+  // short portions leave time for scrolling
+  for (let i = 0; i < 16; i++) {
+    force.tick(20);
+    await new Promise((resolve) => { setTimeout(resolve); });
+  }
   for (let i = 0; i < 60; i++) apart();
   draw();
+  box.classList.remove('is-counting');
   force.on('tick', draw);
 
   const focus = (picked) => {

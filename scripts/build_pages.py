@@ -1,0 +1,98 @@
+"""Build ru/, it/ and de/ from index.html and translations/ (UC-DK-04).
+
+python3 scripts/build_pages.py
+
+index.html is the English page and the only page to edit by hand. translations/<language>.json
+holds the text for each language, translations/unchanged.json the names that stay the same.
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://denis7kom.github.io/denis-komarov/"
+LOCALES = {"ru": "ru_RU", "it": "it_IT", "de": "de_DE"}
+MARKUP = re.compile(r"(<!--.*?-->|<script\b.*?</script>|<[^>]+>)", re.S)
+ATTRIBUTE = re.compile(r'(\s(?:aria-label|title|alt|placeholder|data-play|data-pause)=")([^"]+)(")')
+META = re.compile(r'(<meta (?:name|property)="(?:description|(?:og|twitter):(?:title|description|image:alt))" content=")([^"]+)(")')
+CYRILLIC_FONT = "./assets/fonts/inter-cyrillic.woff2"
+
+
+def rewrite(page, translate):
+    """Pass every text that a visitor can read or hear through translate()."""
+    def attribute(match):
+        return match[1] + html.escape(translate(html.unescape(match[2]))) + match[3]
+
+    parts = MARKUP.split(page)
+    for i, part in enumerate(parts):
+        if i % 2:
+            if not part.startswith(("<!--", "<script")):
+                parts[i] = META.sub(attribute, ATTRIBUTE.sub(attribute, part))
+        elif part.strip():
+            text = part.strip()
+            parts[i] = part.replace(text, html.escape(translate(html.unescape(text)), quote=False))
+    return "".join(parts)
+
+
+def texts(page):
+    found = []
+    rewrite(page, lambda text: found.append(text) or text)
+    return [text for text in found if re.search(r"[^\W\d_]", text)]
+
+
+def replace_once(page, old, new):
+    if page.count(old) != 1:
+        raise ValueError(f"Expected once in index.html, found {page.count(old)}: {old}")
+    return page.replace(old, new)
+
+
+def translate_page(page, lang, words):
+    page = rewrite(page, lambda text: words.get(text, text))
+    page = replace_once(page, '<html lang="en">', f'<html lang="{lang}">')
+    page = replace_once(page, f'rel="canonical" href="{SITE}"', f'rel="canonical" href="{SITE}{lang}/"')
+    page = replace_once(page, f'property="og:url" content="{SITE}"', f'property="og:url" content="{SITE}{lang}/"')
+    page = replace_once(page, 'content="en_US"', f'content="{LOCALES[lang]}"')
+    page = replace_once(page, 'class="lang-btn active" href="./" aria-current="page"', 'class="lang-btn" href="./"')
+    page = replace_once(page, f'class="lang-btn" href="./{lang}/"', f'class="lang-btn active" href="./{lang}/" aria-current="page"')
+    # only the English page sends a visitor to the remembered language, so the script and its CSP hash go
+    page, scripts = re.subn(r"[ \t]*<script>.*?</script>\r?\n", "", page, flags=re.S)
+    page, hashes = re.subn(r" 'sha256-[^']+'", "", page)
+    if (scripts, hashes) != (1, 1):
+        raise ValueError("Expected one inline script and one CSP hash in index.html")
+    if lang == "ru":
+        preload = re.search(r'[ \t]*<link rel="preload" href="\./assets/fonts/[^\n]*\n', page)[0]
+        page = page.replace(preload, preload + re.sub(r"\./assets/fonts/[\w-]+\.woff2", CYRILLIC_FONT, preload))
+    return re.sub(r'((?:src|href)=")\./', r"\1../", page)
+
+
+def build(page):
+    """Return ({path: content}, [problems]) for the translated pages."""
+    folder = ROOT / "translations"
+    unchanged = set(json.loads((folder / "unchanged.json").read_text(encoding="utf-8")))
+    needed = set(texts(page))
+    pages, problems = {}, [f"unused text in unchanged.json: {text}" for text in sorted(unchanged - needed)]
+    for lang in LOCALES:
+        words = json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))
+        problems += [f"no {lang} translation: {text}" for text in sorted(needed - unchanged - set(words))]
+        problems += [f"unused text in {lang}.json: {text}" for text in sorted(set(words) - needed)]
+        pages[ROOT / lang / "index.html"] = translate_page(page, lang, words)
+    return pages, problems
+
+
+def write(page):
+    pages, problems = build(page)
+    if not problems:
+        for path, content in pages.items():
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(content.encode("utf-8"))
+    return problems
+
+
+if __name__ == "__main__":
+    found = write((ROOT / "index.html").read_bytes().decode("utf-8"))
+    for problem in found:
+        print(f"ERROR: {problem}")
+    print("Failed" if found else "Pages are built")
+    sys.exit(bool(found))

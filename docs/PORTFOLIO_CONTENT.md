@@ -28,9 +28,26 @@ Based on SC-DK-02. Actor: visitor.
 1. The visitor opens the page; the text does not wait for the pictures.
 2. The visitor moves with Tab; the focused element is visible.
 3. The visitor pauses or resumes the animations with the header button. The choice is remembered.
-4. The visitor changes the language; a screen reader announces the chosen one and the page title is translated.
+4. The visitor changes the language; a screen reader announces the chosen one and the page opens in that language with a translated title.
 
 Alternatives: the system setting «reduce motion» stops the animations without the button; when scripts do not run, all English content is visible; when the browser blocks storage, the choices last until the page is closed.
+
+## SC-DK-04 — A client finds Denis in her own language
+
+Marta searches in Italian and finds the Italian page. Its title and description in the results are Italian, and she never sees English text. She sends the link to a Russian-speaking partner, Oleg; he presses RU while reading «Projects» and stays at the projects, now in Russian. Next time Oleg opens the main address, he gets the Russian page.
+
+## UC-DK-04 — Open the site in one language by its address
+
+Based on SC-DK-04. Actor: visitor.
+
+1. The visitor opens the address of a language: `/` (English), `/ru/`, `/it/` or `/de/`.
+2. The page arrives already in that language: text, title, description, link preview and the names of the controls.
+3. The visitor chooses another language; the same section opens at the address of that language, and the choice is remembered.
+4. Later the visitor opens `/`; the remembered language opens.
+
+Alternatives: choosing EN on a translated page opens `/` in English, whatever was remembered; without scripts the language links still work, but the choice is not remembered; an address of a language always shows that language.
+
+The translated pages are built from `index.html` and `translations/`; Denis does not edit them by hand. A text without a translation stops the page check.
 
 ## SC-DK-03 — Someone tries to run foreign code on the page
 
@@ -50,11 +67,13 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 
 | ID | Use case | Steps | Expected result |
 | --- | --- | --- | --- |
-| TC-DK-01 | UC-DK-01, 1 | Switch to RU, IT, DE | New text in «How I work», «Stack», «Work» and the first screen is translated |
+| TC-DK-01 | UC-DK-01, 1 | Open `/ru/`, `/it/`, `/de/` | New text in «How I work», «Stack», «Work» and the first screen is translated |
 | TC-DK-02 | UC-DK-01, 2 | Scroll past the first screen; compare the menu | «Work» is the first section after the first screen and the first menu item; the menu follows the order of the sections. Four case studies with the right label; SQUAD COMMAND and BINARIO are under «More projects», numbered 01–07 with the rest |
 | TC-DK-03 | UC-DK-01 | View at 1920, 1440, 1100, 820, 390 and 340 px in every language | No horizontal scrolling, no text outside its block, all project pictures load. On the first screen the headline does not reach the dashboard card, the card is not cut off and the floating labels cover no text. Education cards and «More projects» leave no empty cells in a row (07 takes the full width) |
 | TC-DK-04 | UC-DK-01, 4 | Read the links of the case studies | Live and code links lead to the matching project; FantaD has only a code link |
 | TC-DK-05 | UC-DK-01 | Read «Technical stack» | «Know well»: Python, Java, C, PHP, HTML, CSS. Other languages and tools are under «Also use», «Data & services» and «Tests & releases». Kotlin, Ruby and Swift are not listed |
 | TC-DK-06 | UC-DK-02, 1 | Lighthouse, mobile profile; `python3 scripts/check_assets.py` | Performance 90 or more, `index.html` under 100 KB, every picture under 200 KB, project pictures load lazily |
-| TC-DK-07 | UC-DK-02 | Tab through the page; press the pause button and reload; choose a language; repeat with scripts off and with «reduce motion» | Focus is visible; no endless animation after the pause and after the reload; only the chosen language has `aria-pressed="true"`; without scripts nothing is hidden; text contrast is at least 4.5 (large text 3) |
+| TC-DK-07 | UC-DK-02 | Tab through the page; press the pause button and reload; choose a language; repeat with scripts off and with «reduce motion» | Focus is visible; no endless animation after the pause and after the reload; only the chosen language has `aria-current="page"`; without scripts nothing is hidden; text contrast is at least 4.5 (large text 3) |
 | TC-DK-08 | UC-DK-03 | Add a script and HTML text to the open page from the console; run the page check | The browser blocks both; the check passes |
+| TC-DK-09 | UC-DK-04, 1–2 | Open `/`, `/ru/`, `/it/`, `/de/` with scripts off; run `python3 scripts/check_assets.py` | Each page shows its language, with its own `lang`, title, description, canonical address and links to the other three (`hreflang`). The check passes; it fails when a text has no translation or a page was not rebuilt |
+| TC-DK-10 | UC-DK-04, 3–4 | On `/it/` scroll to the projects and press RU; open `/`; press EN; reload; open `/de/` | `/ru/#work` in Russian; `/` leads to `/ru/`; EN opens `/` in English and it stays English after the reload; `/de/` stays German |

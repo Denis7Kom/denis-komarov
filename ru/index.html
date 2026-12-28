@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Денис Комаров — студент Computer Science и веб-разработчик. Создаёт сайты, ботов, скрипты, игры и практичные программные проекты и движется в сторону кибербезопасности." />
+  <meta property="og:title" content="Денис Комаров — веб-разработчик" />
+  <meta property="og:description" content="Студент Computer Science: веб-разработка, боты, программные проекты, авиационное мышление и путь в кибербезопасность." />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Denis Komarov Portfolio" />
+  <meta property="og:url" content="https://denis7kom.github.io/denis-komarov/ru/" />
+  <meta property="og:image" content="https://denis7kom.github.io/denis-komarov/preview.jpg?v=11" />
+  <meta property="og:image:secure_url" content="https://denis7kom.github.io/denis-komarov/preview.jpg?v=11" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Портфолио Дениса Комарова" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Денис Комаров — веб-разработчик" />
+  <meta name="twitter:description" content="Студент Computer Science: веб-разработка, боты, программные проекты, авиационное мышление и путь в кибербезопасность." />
+  <meta name="twitter:image" content="https://denis7kom.github.io/denis-komarov/preview.jpg?v=11" />
+  <meta name="twitter:image:alt" content="Портфолио Дениса Комарова" />
+
+
+  <meta name="theme-color" content="#050403" />
+  <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/site.css?v=299ede0c" />
+  <link rel="canonical" href="https://denis7kom.github.io/denis-komarov/ru/" />
+  <link rel="alternate" hreflang="en" href="https://denis7kom.github.io/denis-komarov/" />
+  <link rel="alternate" hreflang="ru" href="https://denis7kom.github.io/denis-komarov/ru/" />
+  <link rel="alternate" hreflang="it" href="https://denis7kom.github.io/denis-komarov/it/" />
+  <link rel="alternate" hreflang="de" href="https://denis7kom.github.io/denis-komarov/de/" />
+  <link rel="alternate" hreflang="x-default" href="https://denis7kom.github.io/denis-komarov/" />
+  <script src="../assets/js/site.js?v=85521da0" defer></script>
+  <title>Денис Комаров — веб-разработчик</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050403'/%3E%3Cpath d='M16 14h12c12 0 20 7 20 18s-8 18-20 18H16V14zm8 8v20h5c7 0 11-4 11-10s-4-10-11-10h-5z' fill='%23ffd166'/%3E%3Cpath d='M38 14h8L34 32l13 18h-9L27 34v16h-8V14h8v16L38 14z' fill='%23ff7a18' opacity='.95'/%3E%3C/svg%3E" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip-main" href="#top">К содержимому</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="header-brand" href="#top" aria-label="DK Denis Komarov">
+        <span class="header-logo-mark"><span>DK</span></span>
+        <span class="header-signature" aria-hidden="true">
+          <svg class="header-signature-svg" viewBox="0 0 660 132" focusable="false">
+            <defs>
+              <linearGradient id="headerSignatureGradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#fff7e8" />
+                <stop offset="46%" stop-color="#ffd166" />
+                <stop offset="100%" stop-color="#ff9a24" />
+              </linearGradient>
+            </defs>
+            <text class="header-signature-stroke" x="10" y="82" textLength="595" lengthAdjust="spacingAndGlyphs">Denis Komarov</text>
+            <text class="header-signature-fill" x="10" y="82" textLength="595" lengthAdjust="spacingAndGlyphs">Denis Komarov</text>
+          </svg>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Главное меню">
+        <a href="#work">Проекты</a>
+        <a href="#about">Обо мне</a>
+        <a href="#services">Что создаю</a>
+        <a href="#stack">Стек</a>
+        <a href="#aviation">Авиация</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+
+      <details class="quick-menu">
+        <summary aria-label="Открыть меню" title="Меню">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </summary>
+        <nav class="quick-menu-panel" aria-label="Главное меню">
+          <a href="#work">Проекты</a><a href="#about">Обо мне</a><a href="#services">Что создаю</a>
+          <a href="#stack">Стек</a><a href="#aviation">Авиация</a><a href="#contact">Контакты</a>
+        </nav>
+      </details>
+      <button class="command-open" type="button" aria-label="Быстрая навигация" title="Быстрая навигация (Ctrl+K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      </button>
+
+      <button class="motion-toggle" type="button" data-pause="Остановить анимацию" data-play="Включить анимацию" aria-label="Остановить анимацию" title="Остановить анимацию">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="motion-pause" d="M9 6v12M15 6v12"/><path class="motion-play" d="M8 5.5v13l10-6.5z" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Язык">
+        <a class="lang-btn" href="../" data-lang="en" hreflang="en" lang="en">EN</a>
+        <a class="lang-btn active" href="../ru/" aria-current="page" data-lang="ru" hreflang="ru" lang="ru">RU</a>
+        <a class="lang-btn" href="../it/" data-lang="it" hreflang="it" lang="it">IT</a>
+        <a class="lang-btn" href="../de/" data-lang="de" hreflang="de" lang="de">DE</a>
+      </div>
+
+      <a class="nav-cta magnetic" href="#contact">Связаться →</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="animated-logo hero-logo">
+            <span class="logo-mark"><span>DK</span></span>
+            <span class="logo-wordmark">
+              <strong>Denis Komarov</strong>
+              <span>Web Developer</span>
+            </span>
+            <span class="logo-scanline" aria-hidden="true"></span>
+          </div>
+
+          <div class="eyebrow"><span class="status-dot"></span> Открыт для веб-проектов</div>
+          <h1>Я создаю <span class="gradient-text">сайты и веб-приложения</span> с тестами и документацией.</h1>
+          <p class="hero-text">
+            <span>Я Денис Комаров, студент Computer Science и веб-разработчик. Делаю сайты для клиентов, веб-приложения с аккаунтами и базами данных, функции мобильных приложений, ботов и интерактивное 3D.</span>
+            <span>Я совмещаю практическую разработку, структурное мышление и долгосрочное движение в сторону кибербезопасности.</span>
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary magnetic" href="#work">Смотреть проекты →</a>
+            <a class="btn btn-secondary magnetic" href="#services">Что я создаю</a>
+          </div>
+
+          <div class="trusted-row">
+            <span>Фокус на</span>
+            <span class="trusted-pill">скорость</span>
+            <span class="trusted-pill">ясность</span>
+            <span class="trusted-pill">mobile UX</span>
+            <span class="trusted-pill">чистую структуру</span>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <span class="floating-chip chip-a">⚡ <span>Адаптивный UI</span></span>
+          <span class="floating-chip chip-b">🧠 <span>Системное мышление</span></span>
+
+          <div class="product-card">
+            <div class="browser">
+              <div class="browser-top">
+                <div class="dots" aria-hidden="true">
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </div>
+                <div class="browser-url">denis.dev / launch-ready</div>
+              </div>
+
+              <div class="browser-main">
+                <div class="mini-dashboard">
+                  <div class="dash-title">
+                    <strong>Текущий фокус</strong>
+                    <span>LIVE</span>
+                  </div>
+                  <div class="bars">
+                    <div class="dash-bar"><span></span><b>Веб-интерфейсы</b></div>
+                    <div class="dash-bar"><span></span><b>Боты и скрипты</b></div>
+                    <div class="dash-bar"><span></span><b>Python-проекты</b></div>
+                    <div class="dash-bar"><span></span><b>Путь в кибербезопасность</b></div>
+                  </div>
+                </div>
+
+                <div class="terminal">
+                  <p><span class="green">➜</span> deploy --target portfolio</p>
+                  <p><span class="orange">build</span> optimizing assets...</p>
+                  <p><span class="orange">ui</span> polishing components...</p>
+                  <p><span class="orange">seo</span> preparing metadata...</p>
+                  <p><span class="green">✓</span> launch package ready</p>
+                  <p id="typing-line"></p>
+                </div>
+              </div>
+
+              <div class="browser-bottom">
+                <div class="flight-stack">
+                  <div class="flight-route">
+                    <span class="airport">LIRN</span>
+                    <span class="route-line"></span>
+                    <span class="airport">KSFO</span>
+                  </div>
+                  <div class="flight-meta">
+                    <div><small>Режим</small><b>IFR</b></div>
+                    <div><small>Сеть</small><b>VATSIM</b></div>
+                    <div><small>Подход</small><b>Checklist</b></div>
+                  </div>
+                </div>
+
+                <div class="ai-card">
+                  <p class="ai-card-title">Принцип дизайна</p>
+                  <p>Каждая страница должна быстро доносить смысл, аккуратно масштабироваться и ощущаться продуманной — от hero-блока до состояния маленькой кнопки.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Избранные проекты</div>
+            <h2>Проекты с доказательствами.</h2>
+          </div>
+          <p class="section-desc">
+            Сайты для клиентов, командное мобильное приложение, собственные продукты, игры и боты.
+          </p>
+        </div>
+
+        <div class="grid-2 case-grid">
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/best-sound.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>BEST SOUND: концертное агентство</h3>
+                  <p><strong>Задача:</strong> Показать концертное агентство и его артистов на трёх языках и дать организатору обновлять сайт без разработчика.</p>
+                  <div class="project-role"><strong>Сделано:</strong> Сайт с ближайшими концертами, артистами, архивом туров с поиском и сценическим светом, который рисует видеокарта; форма заявки с защитой от ботов; кабинет организатора для туров, артистов, фото и текстов.</div>
+                  <div class="project-role"><strong>Чем подтверждено:</strong> 370 браузерных проверок для компьютера и телефона запускаются перед каждой публикацией; отдельные SQL-тесты проверяют, кто может читать и менять данные; требования, решения и тест-кейсы описаны в документации.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Работа для клиента</span>
+                <span class="mini-tag">TypeScript</span>
+                <span class="mini-tag">Astro</span>
+                <span class="mini-tag">Three.js</span>
+                <span class="mini-tag">Supabase</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://tcfb-foundation.github.io/best-sound/" target="_blank" rel="noopener noreferrer">Сайт ↗<span class="visually-hidden"> — BEST SOUND</span></a>
+                <a class="project-link" href="https://github.com/TCFB-Foundation/best-sound" target="_blank" rel="noopener noreferrer">Код ↗<span class="visually-hidden"> — BEST SOUND</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/taxilux.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>TaxiLux: трансферы из аэропорта Турина</h3>
+                  <p><strong>Задача:</strong> Сразу показать фиксированные цены и машины и сделать заказ с телефона быстрым.</p>
+                  <div class="project-role"><strong>Сделано:</strong> Карта маршрутов с ценами, каталог из 34 моделей машин, расчёт цены, заявка в три шага по телефону, WhatsApp или почте и устанавливаемое приложение, которое открывает сохранённые страницы без сети. Итальянский и английский.</div>
+                  <div class="project-role"><strong>Чем подтверждено:</strong> Автотесты цен, заявок, каталога машин и совпадения итальянской и английской страниц запускаются на каждом pull request в двух средах, Node.js и Deno; в коде нет npm-зависимостей.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Работа для клиента</span>
+                <span class="mini-tag">JavaScript</span>
+                <span class="mini-tag">PWA</span>
+                <span class="mini-tag">WebGPU</span>
+                <span class="mini-tag">GSAP</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://tcfb-foundation.github.io/taxilux/" target="_blank" rel="noopener noreferrer">Сайт ↗<span class="visually-hidden"> — TaxiLux</span></a>
+                <a class="project-link" href="https://github.com/TCFB-Foundation/taxilux" target="_blank" rel="noopener noreferrer">Код ↗<span class="visually-hidden"> — TaxiLux</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/fantad.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>FantaD: фэнтези-футбол по Серии D</h3>
+                  <p><strong>Задача:</strong> Приблизить молодёжь к местному футболу: друзья создают лигу, заполняют карточку на реальные матчи Серии D и соревнуются в каждом туре.</p>
+                  <div class="project-role"><strong>Сделано:</strong> Приложение для Android и iOS на React Native (Expo) с базой PostgreSQL в Supabase: лиги со своими правилами, приглашения, карточки матчей, подсчёт очков и таблица.</div>
+                  <div class="project-role"><strong>Моя роль:</strong> один из восьми в команде. Я сделал регистрацию, вход и восстановление пароля, редактирование профиля, приглашения в лигу и заявки на вступление, удаление участников и вместе с командой писал требования.</div>
+                  <div class="project-role"><strong>Чем подтверждено:</strong> Стиль кода, типы и тесты проверяются на каждом pull request, а перед слиянием его смотрит коллега по команде; у базы данных есть собственный набор тестов.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Командный проект</span>
+                <span class="mini-tag">TypeScript</span>
+                <span class="mini-tag">React Native</span>
+                <span class="mini-tag">Expo</span>
+                <span class="mini-tag">Supabase</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://github.com/fonzorandy03/Fanta_D" target="_blank" rel="noopener noreferrer">Код ↗<span class="visually-hidden"> — FantaD</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card case-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/denis-aviation.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>Авиационный сайт: denis-aviation</h3>
+                  <p><strong>Задача:</strong> Превратить мои виртуальные рейсы в сервис: посетитель следит за рейсом в реальном времени и бронирует на нём место.</p>
+                  <div class="project-role"><strong>Сделано:</strong> Данные рейса в реальном времени из сети VATSIM, схемы салонов с выбором места и билеты симулятора, кабинет пассажира, шесть 3D-самолётов на собственном WebGL-рендерере и отдельный сервис бронирования на Cloudflare Workers.</div>
+                  <div class="project-role"><strong>Чем подтверждено:</strong> Автотесты при каждом push; правила базы проверяются в эмуляторе, включая попытки прочитать чужую заявку; письменный обзор безопасности; автоматический выпуск версий; более 470 коммитов.</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Личный проект</span>
+                <span class="mini-tag">JavaScript</span>
+                <span class="mini-tag">WebGL</span>
+                <span class="mini-tag">Firebase</span>
+                <span class="mini-tag">Cloudflare Workers</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://denis7kom.github.io/denis-aviation/" target="_blank" rel="noopener noreferrer">Сайт ↗<span class="visually-hidden"> — denis-aviation</span></a>
+                <a class="project-link" href="https://github.com/Denis7Kom/denis-aviation" target="_blank" rel="noopener noreferrer">Код ↗<span class="visually-hidden"> — denis-aviation</span></a>
+              </footer>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-kicker case-block-label reveal">Другие проекты</div>
+
+        <div class="grid-3 more-projects">
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/squad-command.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>SQUAD COMMAND (неофициальный проект сообщества)</h3>
+                  <p><strong>Задача:</strong> Наглядно показать структуру команд, звания и ответственность для сообщества игры и сделать прототип тактического матча.</p>
+                  <div class="project-role"><strong>Сделано:</strong> Статический PWA с тремя видами структуры, проверками размера команды и командных мест, локальными формами отзывов и кандидатур, двуязычными правилами для печати и локальным тактическим симулятором боя (против компьютера или вдвоём, с JSON-отчётом).</div>
+                </div>
+                <span class="project-number" aria-hidden="true">01</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">JavaScript</span>
+                <span class="mini-tag">PWA</span>
+                <span class="mini-tag">Supabase RLS</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://denis7kom.github.io/SQUAD/" target="_blank" rel="noopener noreferrer">Сайт ↗<span class="visually-hidden"> — SQUAD</span></a>
+                <a class="project-link" href="https://github.com/Denis7Kom/SQUAD" target="_blank" rel="noopener noreferrer">Код ↗<span class="visually-hidden"> — SQUAD</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/binario.webp" width="1120" height="560" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>BINARIO: гид по поездам Италии</h3>
+                  <p><strong>Задача:</strong> Опубликовать гид по поездам Италии на трёх языках без этапа сборки, прямо из репозитория.</p>
+                  <div class="project-role"><strong>Сделано:</strong> Три самостоятельные страницы (RU, EN, IT) со встроенными данными, SVG-карточками и интерактивной станцией на Three.js с моделями поездов; без WebGL вместо 3D-сцены показывается SVG-иллюстрация.</div>
+                </div>
+                <span class="project-number" aria-hidden="true">02</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">HTML/CSS</span>
+                <span class="mini-tag">JavaScript</span>
+                <span class="mini-tag">Three.js</span>
+                <span class="mini-tag">GitHub Actions</span>
+              </div>
+              <footer class="project-actions">
+                <a class="project-link" href="https://denis7kom.github.io/trains_it/" target="_blank" rel="noopener noreferrer">Сайт ↗<span class="visually-hidden"> — trains_it</span></a>
+                <a class="project-link" href="https://github.com/Denis7Kom/trains_it" target="_blank" rel="noopener noreferrer">Код ↗<span class="visually-hidden"> — trains_it</span></a>
+              </footer>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/vibeshop.webp" alt="Страница входа VibeShop" width="960" height="534" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>Веб-сайт «VibeShop»</h3>
+                  <p>Концерты, артисты, мерч, страницы регистрации/логина и пользовательские представления.</p>
+                  <div class="project-role"><strong>Моя роль:</strong> страницы регистрации и логина, правки вёрстки, работа с HTML/CSS/JSP и подключение Microsoft Access DB.</div>
+                </div>
+                <span class="project-number" aria-hidden="true">03</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">HTML/CSS</span>
+                <span class="mini-tag">JSP</span>
+                <span class="mini-tag">Access DB</span>
+              </div>
+              <div class="project-actions">
+                <a class="project-link" href="https://github.com/Denis7Kom/website-turbo-layout" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/battleship.webp" alt="Игра Battleship 2D на Python" width="960" height="660" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>Battleship 2D</h3>
+                  <p>Windows 2D-игра «Морской бой», созданная на Python как проектная работа для выпускного экзамена.</p>
+                  <div class="project-role"><strong>Моя роль:</strong> полная реализация, оконное отображение, игровая логика, звуковой дизайн и эффекты.</div>
+                </div>
+                <span class="project-number" aria-hidden="true">04</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Python</span>
+                <span class="mini-tag">Windows</span>
+                <span class="mini-tag">Game</span>
+              </div>
+              <div class="project-actions">
+                <span class="project-link">С этого всё начиналось</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/lesyabot.webp" alt="Изображение бота LesyaBot во ВКонтакте" width="949" height="629" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>VK «LesyaBot»</h3>
+                  <p>Игровой VK-чат-бот на основе RPG-механик, действий игроков, экономики, бонусов и временных событий.</p>
+                  <div class="project-role"><strong>Моя роль:</strong> логика бота на Python, чат-действия, экономическая система, временные ивенты, бонусы и реферальные ссылки.</div>
+                </div>
+                <span class="project-number" aria-hidden="true">05</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Python</span>
+                <span class="mini-tag">VK Bot</span>
+                <span class="mini-tag">Game logic</span>
+              </div>
+              <div class="project-actions">
+                <a class="project-link" href="https://vk.com/bot_lesya" target="_blank" rel="noopener noreferrer">Open VK ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/medhelper.webp" alt="Telegram-бот MedHelper" width="960" height="798" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>Telegram Bot «MedHelper»</h3>
+                  <p>Информационный Telegram-бот, который суммаризирует материалы о здоровье из открытых источников и выдаёт краткие справочные ответы. Это не медицинский диагностический инструмент.</p>
+                  <div class="project-role"><strong>Моя роль:</strong> полная реализация на Python, логика парсера, сканирование источников, поток суммаризации и поведение чат-бота.</div>
+                </div>
+                <span class="project-number" aria-hidden="true">06</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Python</span>
+                <span class="mini-tag">Telegram</span>
+                <span class="mini-tag">Parser</span>
+              </div>
+              <div class="project-actions">
+                <a class="project-link" href="https://t.me/searchandhealth_bot" target="_blank" rel="noopener noreferrer">Open TG ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-preview">
+                <img src="../assets/projects/airline-manager.webp" alt="Discord-бот Airline Manager" width="822" height="754" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-top">
+                <div>
+                  <h3>Discord Bot «Airline Manager»</h3>
+                  <p>Discord-бот для игроков Airline Manager, который помогает находить наиболее прибыльные маршруты, быстрее развивать авиакомпанию и принимать более выгодные экономические решения.</p>
+                  <div class="project-role"><strong>Моя роль:</strong> логика поиска маршрутов, экономическая полезность, поток команд и автоматизация под игроков.</div>
+                </div>
+                <span class="project-number" aria-hidden="true">07</span>
+              </div>
+            </div>
+            <div>
+              <div class="project-tags">
+                <span class="mini-tag">Discord</span>
+                <span class="mini-tag">Bot</span>
+                <span class="mini-tag">Автоматизация</span>
+              </div>
+              <div class="project-actions">
+                <a class="project-link" href="https://discord.gg/rhfwTQUND" target="_blank" rel="noopener noreferrer">Open DS ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Обо мне</div>
+            <h2>Разработчик с системным мышлением.</h2>
+          </div>
+          <p class="section-desc">
+            Я создаю практичные веб- и software-проекты с понятной структурой, стабильной вёрсткой и инженерным подходом.
+          </p>
+        </div>
+
+        <div class="about-layout">
+          <div class="profile-card reveal">
+            <div class="avatar" aria-hidden="true">DK</div>
+            <h3>Студент Computer Science и веб-разработчик, развивающийся в сторону кибербезопасности.</h3>
+            <p>
+              Я работаю с сайтами, лендингами, адаптивными интерфейсами, UI-структурой, простыми играми, ботами, скриптами и практическими программными проектами.
+            </p>
+            <div class="tags">
+              <span class="tag">Computer Science</span>
+              <span class="tag">Веб-разработка</span>
+              <span class="tag">Боты и скрипты</span>
+              <span class="tag">AppSec-направление</span>
+              <span class="tag">VATSIM</span>
+              <span class="tag">IFR-мышление</span>
+            </div>
+          </div>
+
+          <div class="bio-card reveal">
+            <p>
+              Я создаю практичные веб- и software-проекты: сайты, лендинги, адаптивные интерфейсы, простые игры, чат-ботов, скрипты автоматизации и UI-концепты. Я предпочитаю чистую структуру, читаемый код и решения, которые можно поддерживать после первой версии.
+            </p>
+            <p>
+              Мой академический путь связан с Computer Science, а долгосрочное направление — кибербезопасность: AppSec, DevOps, Compliance и, возможно, Cloud Security. Я строю эту траекторию через основы программирования, веб-разработку, GitHub workflow и мышление безопасной разработки.
+            </p>
+            <p>
+              Авиасимуляция повлияла на мой подход к технической работе. Через онлайн-полёты, ATC-процедуры и реалистичную эксплуатацию авиалайнеров я тренирую планирование, дисциплину коммуникации, checklist-мышление и внимание к деталям — тот же подход я переношу в software- и веб-разработку.
+            </p>
+          </div>
+        </div>
+
+        <div class="education-grid reveal">
+          <article class="education-card">
+            <span class="education-label">База</span>
+            <h3>Moscow School №1955</h3>
+            <p>Базовая информатика и основы Python.</p>
+          </article>
+
+          <article class="education-card">
+            <span class="education-label">Разработка</span>
+            <h3>I.S.I.S. Antonio Serra</h3>
+            <p>Углублённая работа с Java, JavaScript, C и практической логикой программирования.</p>
+          </article>
+
+          <article class="education-card">
+            <span class="education-label">Университет</span>
+            <h3>UNISA Salerno · L-31</h3>
+            <p>Изучение Computer Science, инструментов разработки и более широких основ software development.</p>
+          </article>
+
+          <article class="education-card">
+            <span class="education-label">Доп. обучение</span>
+            <h3>Google Courses</h3>
+            <p>Дополнительные образовательные курсы от Google.</p>
+          </article>
+
+          <article class="direction-card">
+            <div>
+              <span class="education-label">Следующее направление</span>
+              <h3>Фокус на кибербезопасности</h3>
+            </div>
+            <p>Долгосрочное направление: AppSec, DevOps, Compliance и возможное Cloud Security.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee">
+        <span>TypeScript</span><span>JavaScript</span><span>Astro</span><span>React Native</span><span>Three.js</span><span>Supabase</span><span>Playwright</span><span>VATSIM</span><span>IFR-мышление</span>
+        <span>TypeScript</span><span>JavaScript</span><span>Astro</span><span>React Native</span><span>Three.js</span><span>Supabase</span><span>Playwright</span><span>VATSIM</span><span>IFR-мышление</span>
+      </div>
+    </div>
+
+    <section id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Что я создаю</div>
+            <h2>Практичные вещи, которые я могу создавать.</h2>
+          </div>
+          <p class="section-desc">
+            Краткий обзор того, что я создаю в веб-разработке, ботах, скриптах и небольших software-проектах.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true">🚀</div>
+            <h3>Сайты и веб-приложения</h3>
+            <p>Многоязычные сайты для клиентов, устанавливаемые веб-приложения, формы заявок и кабинеты управления с базой данных.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true">🤖</div>
+            <h3>Боты и скрипты</h3>
+            <p>Простые скрипты автоматизации, Telegram/Discord-боты и игровая логика для чат-ботов.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true">🎮</div>
+            <h3>Небольшие игры и прототипы</h3>
+            <p>Простые игры, интерфейсные концепты и программные проекты для практики и обучения.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Как я работаю</div>
+            <h2>Сначала документы, потом код.</h2>
+          </div>
+          <p class="section-desc">
+            Матрица трассируемости связывает каждое требование с тестом и кодом, поэтому видно, что проверено, а что нет.
+          </p>
+        </div>
+
+        <ol class="process-grid">
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">1</span>
+            <h3>Сценарий</h3>
+            <p>Конкретная история одного пользователя, с именами и значениями.</p>
+          </li>
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">2</span>
+            <h3>Use case</h3>
+            <p>Общее поведение, выведенное из сценария, включая случаи, когда что-то идёт не так.</p>
+          </li>
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">3</span>
+            <h3>Тест-кейс</h3>
+            <p>Ожидаемый результат, записанный до появления кода.</p>
+          </li>
+          <li class="card process-step reveal">
+            <span class="process-number" aria-hidden="true">4</span>
+            <h3>Код и релиз</h3>
+            <p>Pull request с автоматическими проверками, затем релиз.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Стек и направление</div>
+            <h2>Структурные навыки и практичные инструменты.</h2>
+          </div>
+          <p class="section-desc">
+            Мой стек строится вокруг веб-разработки, основ программирования, автоматизации и долгосрочного движения к кибербезопасности.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <div class="icon" aria-hidden="true">💻</div>
+            <h3>Технический стек</h3>
+            <p>Я работаю с вебом, программированием, ботами и небольшими software-проектами, используя GitHub как основной workflow для кода.</p>
+
+            <div class="stack-groups">
+              <div class="stack-group"><strong>Знаю хорошо</strong><span>Python, Java, C, PHP, HTML, CSS</span></div>
+              <div class="stack-group"><strong>Также использую</strong><span>JavaScript, TypeScript, Astro, React Native (Expo), Node.js, Three.js, WebGL, GSAP, JSP, C++</span></div>
+              <div class="stack-group"><strong>Данные и сервисы</strong><span>Supabase (PostgreSQL), Firebase, Firestore, Cloudflare Workers, Microsoft Access</span></div>
+              <div class="stack-group"><strong>Тесты и релизы</strong><span>Playwright, Jest, Node.js test runner, Firestore emulator, GitHub Actions</span></div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="icon" aria-hidden="true">🛡️</div>
+            <h3>Сейчас изучаю</h3>
+            <p>Моё текущее направление связывает Computer Science, веб-разработку и инженерный подход к кибербезопасности.</p>
+
+            <div class="learning-list">
+              <span class="learning-item">Linux</span>
+              <span class="learning-item">Сети</span>
+              <span class="learning-item">Web Security</span>
+              <span class="learning-item">AppSec</span>
+              <span class="learning-item">DevOps</span>
+              <span class="learning-item">Compliance</span>
+            </div>
+            <p class="learning-applied">Уже применяю в проектах: правила доступа к базе, проверенные попытками открыть чужие данные, row-level security, защиту форм от ботов и аудит зависимостей.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aviation">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Авиационное мышление</div>
+            <h2>Точность из кабины пилота.</h2>
+          </div>
+          <p class="section-desc">
+            Авиация — часть моего технического мышления: процедуры, чек-листы, коммуникация, системность и стремление к реалистичности.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card lab-card reveal">
+            <div class="icon" aria-hidden="true">🛫</div>
+            <h3>Infinite Flight</h3>
+            <p><strong>IFATC Specialist</strong> (позывной DENISKOM). Работаю на позициях Tower и Ground и предлагаю улучшения реализма сообществу симулятора.</p>
+            <div class="project-actions">
+              <a class="project-link" href="https://community.infiniteflight.com/u/deniskom/summary" target="_blank" rel="noopener noreferrer">Профиль сообщества ↗</a>
+              <a class="project-link" href="https://denis7kom.github.io/denis-aviation/" target="_blank" rel="noopener noreferrer">Авиасайт ↗</a>
+            </div>
+          </article>
+
+          <article class="card lab-card reveal">
+            <div class="icon" aria-hidden="true">📡</div>
+            <h3>Онлайн-полёты</h3>
+            <p>В MSFS2020 я летаю в VATSIM и IVAO, используя реалистичные процедуры, радиообмен, инструменты планирования и трекинг полётов через Volanta.</p>
+          </article>
+
+          <article class="card lab-card reveal">
+            <div class="icon" aria-hidden="true">✈️</div>
+            <h3>Эксплуатация авиалайнеров</h3>
+            <p>Я обычно летаю на высокодетализированных самолётах вроде Fenix Airbus и PMDG Boeing, фокусируясь на процедурах, логике систем и операционной дисциплине.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="creative">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Творческая сторона</div>
+            <h2>Тексты, визуал и повествование.</h2>
+          </div>
+          <p class="section-desc">
+            Помимо программирования и авиации, я пишу короткие истории и снимаю видео с дрона, объединяя повествование, атмосферу и технический контроль.
+          </p>
+        </div>
+
+        <div class="creative-grid">
+          <article class="card creative-card reveal">
+            <div class="icon" aria-hidden="true">✍️</div>
+            <h3>Авторские тексты</h3>
+            <p>Я пишу небольшие книги, сказочные истории и личные тексты о жизни в Италии. Это помогает мне тренировать структуру, тон и умение ясно рассказывать истории.</p>
+            <div class="creative-meta">
+              <span class="mini-tag">Короткие книги</span>
+              <span class="mini-tag">Сказки</span>
+              <span class="mini-tag">Жизнь в Италии</span>
+            </div>
+          </article>
+
+          <article class="card creative-card reveal">
+            <div class="icon" aria-hidden="true">🎥</div>
+            <h3>Съёмка с дрона</h3>
+            <p>Я снимаю с воздуха на DJI Mavic Pro Platinum, сочетая технический контроль, визуальную композицию и атмосферу.</p>
+            <div class="creative-meta">
+              <span class="mini-tag">DJI Mavic Pro Platinum</span>
+              <span class="mini-tag">Аэровизуал</span>
+              <span class="mini-tag">Композиция</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="cta reveal">
+          <div>
+            <div class="section-kicker">Контакты</div>
+            <h2>Хочешь обсудить проект или идею?</h2>
+            <p>
+              Напиши цель, референсы и ожидаемый результат. Я открыт к веб-проектам, ботам, скриптам и учебным коллаборациям в направлении кибербезопасности.
+            </p>
+            <p class="contact-meta">Отвечаю в течение 48 часов. Языки: русский, итальянский, английский. Часовой пояс: Италия (CET/CEST). Если есть срок, укажи его в сообщении.</p>
+          </div>
+
+          <div class="contact-panel">
+            <a class="contact-link" href="mailto:deniska7best@gmail.com?subject=Website%20project&body=Hi%20Denis%2C%0A%0AI%20would%20like%20to%20discuss%20a%20project%20with%20you.%0A%0A">
+              <span>Написать email</span>
+              <span aria-hidden="true">✉</span>
+            </a>
+            <a class="contact-link" href="https://github.com/Denis7Kom" target="_blank" rel="noopener noreferrer">
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="contact-link" href="https://t.me/dionigi" target="_blank" rel="noopener noreferrer">
+              <span>Telegram</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Denis Komarov. Веб-разработка с авиационной точностью.</p>
+      <p>Давайте создадим что-нибудь вместе!</p>
+    </div>
+  </footer>
+
+
+  <dialog class="command-dialog" aria-label="Быстрая навигация">
+    <div class="command-search-row"><span class="command-search-icon" aria-hidden="true">⌕</span><input class="command-query" type="search" autocomplete="off" placeholder="Найти раздел…" aria-label="Найти раздел"><button class="command-close" type="button" aria-label="Закрыть">Esc</button></div>
+    <div class="command-results"></div>
+    <div class="command-hint">Enter — открыть · Esc — закрыть</div>
+  </dialog>
+<script type="module" src="../version-badge.js"></script></body>
+</html>

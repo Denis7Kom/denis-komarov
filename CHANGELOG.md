@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1 — 2026-12-28
+
+- fix(perf): nothing moves off the screen, animations without layout work (#50) (1b3ce41)
+
 ## 2.7.0 — 2026-12-28
 
 - feat(pwa): installable site that opens without a network, phone layout fixes (#39) (20c3045)

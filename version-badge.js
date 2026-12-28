@@ -1,4 +1,4 @@
-const projectVersion = "2.7.0";
+const projectVersion = "2.7.1";
 const badge = document.createElement("small");
 badge.className = "project-version";
 badge.textContent = "ver. " + projectVersion;

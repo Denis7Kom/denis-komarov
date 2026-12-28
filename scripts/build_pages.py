@@ -56,6 +56,7 @@ def translate_page(page, lang, words):
     page = replace_once(page, 'content="en_US"', f'content="{LOCALES[lang]}"')
     page = replace_once(page, 'class="lang-btn active" href="./" aria-current="page"', 'class="lang-btn" href="./"')
     page = replace_once(page, f'class="lang-btn" href="./{lang}/"', f'class="lang-btn active" href="./{lang}/" aria-current="page"')
+    page = replace_once(page, '<span class="lang-current">EN<', f'<span class="lang-current">{lang.upper()}<')
     # only the English page sends a visitor to the remembered language, so the script and its CSP hash go
     page, scripts = re.subn(r"[ \t]*<script>.*?</script>\r?\n", "", page, flags=re.S)
     page, hashes = re.subn(r" 'sha256-[^']+'", "", page)

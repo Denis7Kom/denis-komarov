@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 — 2026-12-28
+
+- feat(portfolio): make the page light, accessible and protected by a CSP (#26) (4ef3f88)
+
 ## 2.1.1 — 2026-12-28
 
 - fix(portfolio): repair shifted blocks and clipped text (#24) (7058eb8)

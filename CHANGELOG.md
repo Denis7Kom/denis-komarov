@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.0 — 2026-12-28
+
+- feat: open projects without a scroll bar, light on cards, kinetic headings, smooth wheel (#54) (c8c9d28)
+
 ## 2.8.0 — 2026-12-28
 
 - feat: search across the site, keyboard map, larger screens, shorter stories, browser check (#52) (a13c4b4)

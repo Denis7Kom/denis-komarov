@@ -24,7 +24,8 @@ for (const lang of ['en', 'ru', 'it', 'de']) {
     for (const [number, place] of [[1, null], [2, '#work'], [3, '#terminal']]) {
       if (kind === 'wide' && number === 3) break;
       if (place) await page.locator(place).evaluate((part) => part.scrollIntoView({ block: 'start' }));
-      await page.waitForTimeout(700);
+      // the signature in the header is drawn in about 3 seconds
+      await page.waitForTimeout(place ? 700 : 3500);
       const { data } = await (await page.context().newCDPSession(page)).send('Page.captureScreenshot', { format: 'webp', quality: 72 });
       await writeFile(new URL(`${lang}-${kind}-${number}.webp`, folder), Buffer.from(data, 'base64'));
     }

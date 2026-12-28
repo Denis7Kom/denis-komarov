@@ -23,7 +23,7 @@
 
   .cta > *,.education-grid > *,.grid-3 > *,.creative-grid > *,.process-grid > * { min-width:0; }
   .education-grid { grid-template-columns:minmax(0,1fr); }
-  .cta :is(h2,p),.card :is(h3,p),.education-grid :is(h3,p,.education-label),.bio-card p,.profile-card h3 { overflow-wrap:break-word;hyphens:auto; }
+  .cta :is(h2,p),.card :is(h3,p),.education-grid :is(h3,p,.education-label),.bio-card p,.profile-card h3 { overflow-wrap:anywhere;hyphens:auto; }
 
   /* decorative animations run once and rest within 5 seconds (WCAG 2.2.2) */
   .logo-mark::before,.logo-mark::after,.logo-mark,.header-logo-mark,.header-logo-mark::before,.header-logo-mark::after,

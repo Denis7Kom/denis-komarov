@@ -2522,7 +2522,9 @@ video {
 
 /* narrow phones: long Russian and German words stay inside their blocks */
 @media (max-width: 720px) {
-  .hero-content h1 { font-size:min(3.2rem,11.8vw); }
+  /* a device with a wide system font breaks the longest word instead of cutting it */
+  .hero-grid { grid-template-columns:minmax(0,1fr); }
+  .hero-content h1 { font-size:min(3.2rem,11.8vw);overflow-wrap:break-word; }
   .about-layout { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width: 360px) {

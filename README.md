@@ -4,9 +4,11 @@ Personal website of Denis Komarov.
 
 ## Files
 
-- `index.html`: page text. `assets/css/site.css`, `assets/js/site.js`, `assets/js/translations.js`: styles, behaviour and the RU, IT, DE texts.
+- `index.html`: the English page. `assets/css/site.css`, `assets/js/site.js`: styles and behaviour.
+- `translations/`: the RU, IT, DE texts, keyed by the English text; `unchanged.json` lists the names that are not translated.
+- `ru/`, `it/`, `de/`: built pages, do not edit them by hand.
 - `docs/PORTFOLIO_CONTENT.md`: requirements and test cases; change it before the code.
-- After editing a style or a script run `python3 scripts/check_assets.py --write`.
+- After editing the page, a translation, a style or a script run `python3 scripts/check_assets.py --write`.
 - Font: Inter, SIL Open Font License, see `assets/fonts/LICENSE-Inter.txt`.
 
 ## Usage restrictions

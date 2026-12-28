@@ -96,82 +96,27 @@ const sections = [...navLinks]
   .map((link) => document.querySelector(link.getAttribute('href')))
   .filter(Boolean);
 
+let currentSection = '';
+
 onScroll(() => {
-  let currentId = '';
+  currentSection = '';
   sections.forEach((section) => {
     const top = section.offsetTop - 120;
-    if (window.scrollY >= top) currentId = section.id;
+    if (window.scrollY >= top) currentSection = section.id;
   });
 
   navLinks.forEach((link) => {
-    link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+    link.classList.toggle('active', link.getAttribute('href') === '#' + currentSection);
   });
 });
 
-const originalTextNodes = [];
-
-function collectTextNodes() {
-  if (originalTextNodes.length) return;
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode(node) {
-      const parent = node.parentElement;
-      if (!parent) return NodeFilter.FILTER_REJECT;
-      const tag = parent.tagName;
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
-      if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-      return NodeFilter.FILTER_ACCEPT;
-    }
+// a click on a language is remembered and opens the same section in that language
+document.querySelectorAll('.lang-btn').forEach((link) => {
+  link.addEventListener('click', () => {
+    store.set('portfolio-lang', link.dataset.lang);
+    link.hash = currentSection;
   });
-
-  while (walker.nextNode()) {
-    originalTextNodes.push({ node: walker.currentNode, original: walker.currentNode.nodeValue });
-  }
-}
-
-const pageTitles = {
-  en: document.title,
-  ru: 'Денис Комаров — веб-разработчик',
-  it: 'Denis Komarov — Sviluppatore web',
-  de: 'Denis Komarov — Webentwickler',
-};
-
-function applyLanguage(lang) {
-  collectTextNodes();
-  const dict = translations[lang] || {};
-
-  originalTextNodes.forEach((item) => {
-    const raw = item.original;
-    const trimmed = raw.trim();
-    const lead = raw.match(/^\s*/)[0];
-    const trail = raw.match(/\s*$/)[0];
-
-    if (lang === 'en') {
-      item.node.nodeValue = item.original;
-      return;
-    }
-
-    item.node.nodeValue = dict[trimmed] ? lead + dict[trimmed] + trail : item.original;
-  });
-
-  document.documentElement.lang = lang;
-  document.title = pageTitles[lang] || pageTitles.en;
-  store.set('portfolio-lang', lang);
-
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.lang === lang);
-    btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
-  });
-}
-
-document.querySelectorAll('.lang-btn').forEach((button) => {
-  button.addEventListener('click', () => applyLanguage(button.dataset.lang));
 });
-
-const savedLang = store.get('portfolio-lang') || 'en';
-if (savedLang !== 'en') {
-  applyLanguage(savedLang);
-}
-root.classList.remove('lang-wait');
 
   /* portfolio-refresh-v2: navigation, search and subtle effects */
 (() => {
@@ -182,22 +127,23 @@ root.classList.remove('lang-wait');
   const links = [...document.querySelectorAll('.nav-links a')];
   const commandButton = document.querySelector('.command-open');
   const copy = {
-    en: {search:'Find a section…',empty:'No matching sections',hint:'Enter to open · Esc to close',menu:'Open navigation menu',quick:'Quick navigation (Ctrl+K)',top:'Back to top',skip:'Skip to content',pause:'Pause animations',play:'Play animations',nav:'Main navigation',dialog:'Quick navigation',lang:'Language'},
-    ru: {search:'Найти раздел…',empty:'Разделы не найдены',hint:'Enter — открыть · Esc — закрыть',menu:'Открыть меню',quick:'Быстрая навигация (Ctrl+K)',top:'Наверх',skip:'К содержимому',pause:'Остановить анимацию',play:'Включить анимацию',nav:'Главное меню',dialog:'Быстрая навигация',lang:'Язык'},
-    it: {search:'Cerca una sezione…',empty:'Nessuna sezione trovata',hint:'Invio per aprire · Esc per chiudere',menu:'Apri il menu',quick:'Navigazione rapida (Ctrl+K)',top:'Torna su',skip:'Vai al contenuto',pause:'Ferma le animazioni',play:'Riprendi le animazioni',nav:'Navigazione principale',dialog:'Navigazione rapida',lang:'Lingua'},
-    de: {search:'Abschnitt suchen…',empty:'Keine passenden Abschnitte',hint:'Enter zum Öffnen · Esc zum Schließen',menu:'Menü öffnen',quick:'Schnellnavigation (Ctrl+K)',top:'Nach oben',skip:'Zum Inhalt',pause:'Animationen anhalten',play:'Animationen abspielen',nav:'Hauptnavigation',dialog:'Schnellnavigation',lang:'Sprache'}
+    en: {empty:'No matching sections',top:'Back to top'},
+    ru: {empty:'Разделы не найдены',top:'Наверх'},
+    it: {empty:'Nessuna sezione trovata',top:'Torna su'},
+    de: {empty:'Keine passenden Abschnitte',top:'Nach oben'}
   };
-  const local = () => copy[document.documentElement.lang] || copy.en;
+  const local = copy[document.documentElement.lang] || copy.en;
   const dialog = document.querySelector('.command-dialog');
   const input = dialog.querySelector('.command-query');
   const results = dialog.querySelector('.command-results');
-  const hint = dialog.querySelector('.command-hint');
   dialog.querySelector('.command-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   const topButton = document.createElement('button');
   topButton.className = 'back-top';
   topButton.type = 'button';
   topButton.textContent = '↑';
+  topButton.setAttribute('aria-label',local.top);
+  topButton.title = local.top;
   document.body.append(topButton);
 
   function render() {
@@ -207,7 +153,7 @@ root.classList.remove('lang-wait');
     if (!found.length) {
       const empty = document.createElement('p');
       empty.className = 'command-empty';
-      empty.textContent = local().empty;
+      empty.textContent = local.empty;
       results.append(empty);
     }
     found.forEach(link => {
@@ -233,39 +179,23 @@ root.classList.remove('lang-wait');
     });
   }
 
-  function updateUI() {
-    const c = local();
-    input.placeholder = c.search;
-    input.setAttribute('aria-label',c.search);
-    hint.textContent = c.hint;
-    details.querySelector('summary').setAttribute('aria-label',c.menu);
-    commandButton.setAttribute('aria-label',c.quick);
-    commandButton.title = c.quick;
-    topButton.setAttribute('aria-label',c.top);
-    topButton.title = c.top;
-    const motionLabel = root.classList.contains('motion-off') ? c.play : c.pause;
-    motionButton.setAttribute('aria-label',motionLabel);
-    motionButton.title = motionLabel;
-    document.querySelector('.nav-links').setAttribute('aria-label',c.nav);
-    document.querySelector('.quick-menu-panel').setAttribute('aria-label',c.nav);
-    document.querySelector('.lang-switch').setAttribute('aria-label',c.lang);
-    dialog.setAttribute('aria-label',c.dialog);
-    const skip = document.querySelector('.skip-main');
-    if(skip)skip.textContent = c.skip;
-    if(dialog.open)render();
+  function updateMotionLabel() {
+    const label = root.classList.contains('motion-off') ? motionButton.dataset.play : motionButton.dataset.pause;
+    motionButton.setAttribute('aria-label',label);
+    motionButton.title = label;
   }
   const motionButton = document.querySelector('.motion-toggle');
   motionButton.addEventListener('click',()=>{
     const off = root.classList.toggle('motion-off');
     store.set('portfolio-motion',off ? 'off' : 'on');
     typeTerminal();
-    updateUI();
+    updateMotionLabel();
   });
   function openPalette() {
     if (dialog.open || typeof dialog.showModal !== 'function') return;
     details.open = false;
     input.value = '';
-    updateUI(); render(); dialog.showModal(); input.focus();
+    render(); dialog.showModal(); input.focus();
   }
   commandButton.addEventListener('click',openPalette);
   input.addEventListener('input',render);
@@ -316,10 +246,7 @@ root.classList.remove('lang-wait');
   topButton.addEventListener('click',()=>scrollTo({
     top:0,behavior:isStill()?'auto':'smooth'
   }));
-  document.querySelectorAll('.lang-btn').forEach(button=>{
-    button.addEventListener('click',()=>requestAnimationFrame(updateUI));
-  });
-  updateUI();
+  updateMotionLabel();
   if(finePointer.matches&&!isStill()){
     document.querySelectorAll('.card').forEach(card=>{
       card.addEventListener('pointermove',e=>{

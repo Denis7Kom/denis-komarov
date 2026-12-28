@@ -1,13 +1,15 @@
-"""Check the page against docs/PORTFOLIO_CONTENT.md (TC-DK-06, TC-DK-08).
+"""Check the page against docs/PORTFOLIO_CONTENT.md (TC-DK-06, TC-DK-08, TC-DK-09).
 
 python3 scripts/check_assets.py          fail when a rule is broken
-python3 scripts/check_assets.py --write  refresh the ?v= marks of local files and the CSP hash first
+python3 scripts/check_assets.py --write  refresh the ?v= marks and the CSP hash, then build ru/, it/ and de/
 """
 import base64
 import hashlib
 import re
 import sys
 from pathlib import Path
+
+import build_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
@@ -37,6 +39,7 @@ def main():
         html = LOCAL.sub(mark, html)
         html = CSP_HASH.sub(lambda _: script_hash(inline[0]), html, count=1)
         INDEX.write_bytes(html.encode("utf-8"))
+        build_pages.write(html)
 
     errors = []
     if len(html.encode()) > MAX_HTML:
@@ -52,8 +55,13 @@ def main():
     if re.search(r'<(?:script|link|img)[^>]+(?:src|href)="(?:https?:)?//(?!denis7kom\.github\.io/)', html):
         errors.append("a script, style or picture is loaded from another site")
     for path in re.findall(r'(?:src|href)="\./([^"?]+)', html):
-        if not (ROOT / path).is_file():
+        if not (ROOT / path).exists():
             errors.append(f"missing file: {path}")
+    pages, problems = build_pages.build(html)
+    errors += problems
+    for path, content in pages.items():
+        if not path.is_file() or path.read_bytes().decode("utf-8").split() != content.split():
+            errors.append(f"{path.parent.name}/index.html is out of date; run scripts/check_assets.py --write")
     for picture in (ROOT / "assets").rglob("*"):
         if picture.suffix in {".webp", ".jpg", ".png"} and picture.stat().st_size > MAX_IMAGE:
             errors.append(f"picture is larger than {MAX_IMAGE} bytes: {picture.name}")

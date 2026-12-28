@@ -648,6 +648,10 @@ button, input, textarea {
 }
 
 .lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-width: 38px;
   min-height: 34px;
   padding: 7px 10px;
@@ -2762,8 +2766,6 @@ video {
 .dash-bar:nth-child(3) { --w: 82%; }
 .dash-bar:nth-child(4) { --w: 78%; }
 
-/* a saved language is applied before the text is shown */
-.lang-wait body { visibility: hidden; }
 
 /* animations paused by the visitor */
 .motion-play { display: none; fill: currentColor; }

@@ -1,0 +1,128 @@
+/* UC-DK-08: how the page answers to the mouse and the scroll */
+@property --halo { syntax:"<length>"; inherits:true; initial-value:0px; }
+@font-face {
+  font-family:"Terminal";font-weight:100 800;font-display:swap;
+  src:url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308-309,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2191,U+2193,U+2212;
+}
+@font-face {
+  font-family:"Terminal";font-weight:100 800;font-display:swap;
+  src:url("../fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range:U+301,U+401-40C,U+40E-44F,U+451-45C,U+45E-45F,U+490-491,U+2116;
+}
+:root {
+  --glow:#ffc069;
+  --edge-dim:rgba(255,184,77,.5);
+}
+@supports (color:color-mix(in oklch,red,blue)) {
+  :root {
+    --glow:color-mix(in oklch,var(--accent-3),var(--accent) 55%);
+    --edge-dim:oklch(from var(--accent) l c h / .5);
+  }
+}
+
+/* scroll bars in the colours of the page */
+html { color-scheme:dark;scrollbar-color:#7a5427 #120b06; }
+.console-log,.command-results,.tile-panel { scrollbar-width:thin;scrollbar-color:#7a5427 transparent; }
+
+/* an open project grows to its text, so it needs no scroll bar */
+.tile-small { height:auto;min-height:300px;container-type:inline-size; }
+.tile-small:has(> .tile-more[open]) { display:grid;grid-template-rows:auto 1fr;background:#110b07; }
+.tile-small:has(> .tile-more[open]) > .tile-cover { visibility:hidden; }
+.tile-small:has(> .tile-more[open]) > .tile-text { position:static;padding:22px 22px 0;background:none; }
+.tile-small:has(> .tile-more[open]) .project-tags { display:none; }
+.tile-small:has(> .tile-more[open]) .tile-panel { position:static;overflow:visible;padding-top:12px;background:none; }
+@container (min-width:480px) {
+  .tile-small .tile-text h3 { font-size:1.45rem; }
+  .tile-panel,.tile-panel p,.tile-panel .project-role { font-size:.96rem; }
+}
+
+/* headings rise word by word from under a mask */
+.word {
+  display:inline-block;max-width:100%;clip-path:inset(-.2em -.25em -.35em);
+  transition:translate .75s var(--fx-ease),clip-path .75s var(--fx-ease);
+}
+.word:nth-child(2) { transition-delay:70ms; }
+.word:nth-child(3) { transition-delay:140ms; }
+.word:nth-child(4) { transition-delay:210ms; }
+.word:nth-child(5) { transition-delay:280ms; }
+.word:nth-child(n+6) { transition-delay:350ms; }
+.reveal-wait .word { translate:0 1.15em;clip-path:inset(-.2em -.25em 100%); }
+.is-jumping .word { transition:none; }
+
+/* the line of the four steps follows the scroll */
+.process-number::after {
+  content:"";position:absolute;inset:auto 0 0;height:3px;transform-origin:left;
+  background:linear-gradient(90deg,var(--accent-3),var(--accent-2));
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .process-grid { view-timeline:--steps block; }
+    .process-number::after { animation:step-line linear both; }
+    .process-number::after { animation-timeline:view();animation-range:cover 5% cover 40%; }
+    .motion-off .process-number::after { animation:none!important; }
+  }
+  @media (min-width:1041px) and (prefers-reduced-motion:no-preference) {
+    .process-number::after { animation-timeline:--steps;animation-range:cover 14% cover 22%; }
+    .process-step:nth-child(2) .process-number::after { animation-range:cover 22% cover 30%; }
+    .process-step:nth-child(3) .process-number::after { animation-range:cover 30% cover 38%; }
+    .process-step:nth-child(4) .process-number::after { animation-range:cover 38% cover 46%; }
+  }
+}
+@keyframes step-line { from { transform:scaleX(0); } }
+
+/* a light under the mouse, seen on the edges of the cards beside it too; effects.js moves it */
+.spot-group > .card:not(.tile-big)::after,.spot-group > .education-card::after,.console::after {
+  content:"";position:absolute;inset:0;z-index:3;padding:1.5px;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(var(--halo) circle at var(--spot-x,50%) var(--spot-y,50%),var(--glow),var(--edge-dim) 35%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  transition:opacity .35s,--halo .5s var(--fx-ease);
+}
+.spot-group.is-lit > *::after { --halo:300px; }
+.spot-group.is-lit > .card:not(.tile-big)::after,.spot-group.is-lit > .education-card::after { opacity:1; }
+
+/* rows of cards share the lines of their headings and texts */
+@supports (grid-template-rows:subgrid) {
+  @media (min-width:681px) {
+    :is(.grid-3 > *,.process-grid > *,.education-card,.creative-grid > *) {
+      display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;justify-items:start;
+    }
+    :is(.grid-3 > .lab-card,.creative-grid > *) { grid-row:span 4; }
+  }
+}
+.grid-3 .card h3,.process-step h3 { font-size:clamp(1.18rem,1rem + .5vw,1.4rem); }
+
+/* buttons that lean towards the mouse */
+.magnetic,.contact-link { transition:translate .35s var(--fx-ease),transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease; }
+
+/* glass over the pictures */
+@supports (backdrop-filter:blur(1px)) {
+  .tile-more > summary,.shot-larger { background:rgba(24,15,8,.78);backdrop-filter:blur(12px) saturate(1.4); }
+}
+
+/* the height of a large tile is known, so skipping it off the screen moves nothing */
+.tile-big > .tile-link { content-visibility:auto; }
+
+/* terminal */
+.console { position:relative; }
+.console-keys { padding-top:14px; }
+.console.is-near :is(.console-log,.console-input) { font-family:"Terminal",var(--mono);font-variant-ligatures:none; }
+.console-log .is-command { font-weight:750;animation:command-weight .45s var(--fx-ease); }
+@keyframes command-weight { from { font-weight:200; } }
+.console::after { padding:2px;background:conic-gradient(from var(--edge),transparent 62%,var(--accent-3),var(--accent-2),transparent); }
+.console:has(.console-input:focus)::after { opacity:1;animation:tile-edge 4s linear 2; }
+
+/* windows appear and leave softly */
+.command-dialog,.viewer {
+  opacity:0;transform:translateY(-10px) scale(.98);
+  transition:opacity .22s,transform .22s var(--fx-ease),overlay .22s allow-discrete,display .22s allow-discrete;
+}
+.command-dialog[open],.viewer[open] { opacity:1;transform:none;animation:none; }
+.command-dialog::backdrop,.viewer::backdrop { opacity:0;transition:opacity .22s,overlay .22s allow-discrete,display .22s allow-discrete; }
+.command-dialog[open]::backdrop,.viewer[open]::backdrop { opacity:1; }
+.viewer::backdrop { -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px); }
+@starting-style {
+  .command-dialog[open],.viewer[open] { opacity:0;transform:translateY(-10px) scale(.98); }
+  .command-dialog[open]::backdrop,.viewer[open]::backdrop { opacity:0; }
+}

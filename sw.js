@@ -1,22 +1,26 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = '9cdc7559a103';
+const VERSION = 'a1488bf1cb9e';
 const CORE = [
   './',
   './ru/',
   './it/',
   './de/',
-  './assets/css/site.css?v=560599d2',
-  './assets/css/explore.css?v=1eee9000',
-  './assets/js/site.js?v=4041aa5c',
+  './assets/css/site.css?v=8d567d13',
+  './assets/css/explore.css?v=70214d70',
+  './assets/css/effects.css?v=66abbbb2',
+  './assets/js/site.js?v=c4313962',
   './assets/js/projects.js?v=b1199789',
   './assets/js/tech-map.js?v=5af1fe3f',
   './assets/js/terminal.js?v=7081aede',
   './assets/js/hero-light.js?v=0384b806',
+  './assets/js/effects.js?v=58979781',
   './version-badge.js',
 ];
 const REST = [
+  './assets/fonts/jetbrains-mono-cyrillic-wght-normal.woff2',
+  './assets/fonts/jetbrains-mono-latin-wght-normal.woff2',
   './assets/icons/icon-180.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -43,6 +47,7 @@ const REST = [
   './assets/vendor/d3/d3-quadtree.min.js',
   './assets/vendor/d3/d3-timer.min.js',
   './assets/vendor/gsap-3.15.1/gsap-scrolltrigger.js',
+  './assets/vendor/lenis-1.3.32/lenis.js',
 ];
 // </files>
 // other sites of Denis share this address, so only copies with this prefix are ours

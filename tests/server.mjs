@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 
 export async function serve() {
   const server = createServer(async (request, response) => {
@@ -17,7 +17,7 @@ export async function serve() {
       const type = TYPES[extname(path)];
       if (!type) throw new Error('not a page file');
       const data = await readFile(join(ROOT, path));
-      const pack = !type.startsWith('image/');
+      const pack = !/^(image|font)/.test(type);
       response.writeHead(200, { 'content-type': pack ? `${type}; charset=utf-8` : type, 'cache-control': 'max-age=600', ...(pack && { 'content-encoding': 'gzip' }) });
       response.end(pack ? gzipSync(data) : data);
     } catch {

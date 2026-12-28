@@ -190,6 +190,8 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     store.set('portfolio-motion',off ? 'off' : 'on');
     typeTerminal();
     updateMotionLabel();
+    document.dispatchEvent(new Event('motionchange'));
+    motionButton.scrollIntoView({block:'nearest'});
   });
   function openPalette() {
     if (dialog.open || typeof dialog.showModal !== 'function') return;

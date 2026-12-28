@@ -73,7 +73,6 @@
   "Live flight data from the VATSIM network, cabin maps with seat selection and simulator tickets, a passenger account, six 3D aircraft in a custom WebGL renderer, and a separate booking service on Cloudflare Workers.": "Live-Flugdaten aus dem VATSIM-Netzwerk, Kabinenpläne mit Sitzplatzwahl und Simulator-Tickets, ein Passagierkonto, sechs 3D-Flugzeuge in einem eigenen WebGL-Renderer und ein separater Buchungsdienst auf Cloudflare Workers.",
   "Automated tests on every push; database rules tested in an emulator, including attempts to read another user’s request; a written security review; automatic versioned releases; 470+ commits.": "Automatische Tests bei jedem Push; Datenbankregeln im Emulator geprüft, einschließlich Versuchen, die Anfrage eines anderen Nutzers zu lesen; eine schriftliche Sicherheitsprüfung; automatische versionierte Releases; über 470 Commits.",
   "Personal project": "Eigenes Projekt",
-  "More projects": "Weitere Projekte",
   "SQUAD COMMAND (unofficial community project)": "SQUAD COMMAND (inoffizielles Community-Projekt)",
   "Show team structure, ranks and responsibilities for the game’s community and prototype a tactical match.": "Teamstruktur, Ränge und Verantwortlichkeiten für die Spiele-Community darstellen und ein taktisches Match als Prototyp entwickeln.",
   "A static PWA with three structure views, team-size and command-slot checks, local review and candidacy forms, bilingual printable rules and a local tactical battle simulator (against the computer or two players, with a JSON report).": "Eine statische PWA mit drei Strukturansichten, Prüfungen von Teamgröße und Kommandoplätzen, lokalen Bewertungs- und Kandidaturformularen, zweisprachigen druckbaren Regeln und einem lokalen taktischen Gefechtssimulator (gegen den Computer oder zu zweit, mit JSON-Bericht).",
@@ -182,5 +181,14 @@
   "Find a section…": "Abschnitt suchen…",
   "Find a section": "Abschnitt suchen",
   "Close": "Schließen",
-  "Enter to open · Esc to close": "Enter zum Öffnen · Esc zum Schließen"
+  "Enter to open · Esc to close": "Enter zum Öffnen · Esc zum Schließen",
+  "Details": "Details",
+  "Four projects in detail": "Vier Projekte im Detail",
+  "Show as a list": "Als Liste anzeigen",
+  "Ask the site directly.": "Frag die Website direkt.",
+  "Type a command or press a ready one. Everything here is taken from this page.": "Tippe einen Befehl ein oder drücke einen fertigen. Alle Antworten stammen von dieser Seite.",
+  "Terminal": "Terminal",
+  "Terminal output": "Terminalausgabe",
+  "Command": "Befehl",
+  "Project screens": "Ansichten des Projekts"
 }

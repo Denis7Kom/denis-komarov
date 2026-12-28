@@ -19,7 +19,7 @@ Alternatives: smaller projects are under «More projects»; FantaD has no public
 
 ## SC-DK-02 — A client with little signal and no mouse
 
-Luca opens the site on the train with a slow connection. He has a tremor, so he moves around with the keyboard, and moving pictures distract him. The text appears at once, project pictures load when he reaches them. He stops the animations with the button in the header, switches the page to Italian and reads the contacts. Next time the page is Italian and still from the start.
+Luca opens the site on the train with a slow connection. He has a tremor, so he moves around with the keyboard, and moving pictures distract him. The text appears at once, project pictures load when he reaches them. He opens the language list in the header and switches the page to Italian, stops the animations with the «Stop animations» button at the end of the page and reads the contacts. Next time the page is Italian and still from the start.
 
 ## UC-DK-02 — Read the site on a slow device or with assistive technology
 
@@ -27,8 +27,8 @@ Based on SC-DK-02. Actor: visitor.
 
 1. The visitor opens the page; the text does not wait for the pictures.
 2. The visitor moves with Tab; the focused element is visible.
-3. The visitor pauses or resumes the animations with the header button. The choice is remembered.
-4. The visitor changes the language; a screen reader announces the chosen one and the page opens in that language with a translated title.
+3. The visitor stops or turns on the animations with the button at the end of the page, on the right above the footer. Its visible label says what a press does. The choice is remembered.
+4. The visitor opens the language list in the header and changes the language; a screen reader announces the chosen one and the page opens in that language with a translated title.
 
 Alternatives: the system setting «reduce motion» stops the animations without the button; when scripts do not run, all English content is visible; when the browser blocks storage, the choices last until the page is closed.
 
@@ -69,11 +69,11 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | --- | --- | --- | --- |
 | TC-DK-01 | UC-DK-01, 1 | Open `/ru/`, `/it/`, `/de/` | New text in «How I work», «Stack», «Work» and the first screen is translated |
 | TC-DK-02 | UC-DK-01, 2 | Scroll past the first screen; compare the menu | «Work» is the first section after the first screen and the first menu item; the menu follows the order of the sections. Four case studies with the right label; SQUAD COMMAND and BINARIO are under «More projects», numbered 01–07 with the rest |
-| TC-DK-03 | UC-DK-01 | View at 1920, 1440, 1100, 820, 390 and 340 px in every language | No horizontal scrolling, no text outside its block, all project pictures load. On the first screen the headline does not reach the dashboard card, the card is not cut off and the floating labels cover no text. Education cards and «More projects» leave no empty cells in a row (07 takes the full width) |
+| TC-DK-03 | UC-DK-01 | View at 1920, 1440, 1100, 820, 390 and 340 px in every language | No horizontal scrolling, no text outside its block, all project pictures load. On the first screen the headline does not reach the dashboard card, the card is not cut off and the floating labels cover no text. The header is one row: logo on the left, menu in the centre of the page (from 1240 px; below that a menu button at the right), search, languages and the contact button on the right (no contact button up to 1000 px). Search is a bare icon, languages are a globe with the current code, only the contact button is filled. Opened lists stay inside the screen. The animation button is on the right above the footer and is not covered by «Back to top». Education cards and «More projects» leave no empty cells in a row (07 takes the full width) |
 | TC-DK-04 | UC-DK-01, 4 | Read the links of the case studies | Live and code links lead to the matching project; FantaD has only a code link |
 | TC-DK-05 | UC-DK-01 | Read «Technical stack» | «Know well»: Python, Java, C, PHP, HTML, CSS. Other languages and tools are under «Also use», «Data & services» and «Tests & releases». Kotlin, Ruby and Swift are not listed |
 | TC-DK-06 | UC-DK-02, 1 | Lighthouse, mobile profile; `python3 scripts/check_assets.py` | Performance 90 or more, `index.html` under 100 KB, every picture under 200 KB, project pictures load lazily |
-| TC-DK-07 | UC-DK-02 | Tab through the page; press the pause button and reload; choose a language; repeat with scripts off and with «reduce motion» | Focus is visible; no endless animation after the pause and after the reload; only the chosen language has `aria-current="page"`; without scripts nothing is hidden; text contrast is at least 4.5 (large text 3) |
+| TC-DK-07 | UC-DK-02 | Tab through the page; open the language list, close it with Escape and with a click outside; press the animation button at the end of the page and reload; choose a language; repeat with scripts off and with «reduce motion» | Focus is visible and returns to the list button after Escape; no endless animation after the press and after the reload, and the button then offers to turn them on; only the chosen language has `aria-current="page"`; without scripts nothing is hidden; text contrast is at least 4.5 (large text 3) |
 | TC-DK-08 | UC-DK-03 | Add a script and HTML text to the open page from the console; run the page check | The browser blocks both; the check passes |
 | TC-DK-09 | UC-DK-04, 1–2 | Open `/`, `/ru/`, `/it/`, `/de/` with scripts off; run `python3 scripts/check_assets.py` | Each page shows its language, with its own `lang`, title, description, canonical address and links to the other three (`hreflang`). The check passes; it fails when a text has no translation or a page was not rebuilt |
 | TC-DK-10 | UC-DK-04, 3–4 | On `/it/` scroll to the projects and press RU; open `/`; press EN; reload; open `/de/` | `/ru/#work` in Russian; `/` leads to `/ru/`; EN opens `/` in English and it stays English after the reload; `/de/` stays German |

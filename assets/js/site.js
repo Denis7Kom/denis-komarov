@@ -123,6 +123,7 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
   const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
   const header = document.querySelector('.site-header');
   const details = document.querySelector('.quick-menu');
+  const menus = [details, document.querySelector('.lang-menu')];
   const mobileLinks = [...document.querySelectorAll('.quick-menu-panel a')];
   const links = [...document.querySelectorAll('.nav-links a')];
   const commandButton = document.querySelector('.command-open');
@@ -181,8 +182,7 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
 
   function updateMotionLabel() {
     const label = root.classList.contains('motion-off') ? motionButton.dataset.play : motionButton.dataset.pause;
-    motionButton.setAttribute('aria-label',label);
-    motionButton.title = label;
+    motionButton.querySelector('.motion-label').textContent = label;
   }
   const motionButton = document.querySelector('.motion-toggle');
   motionButton.addEventListener('click',()=>{
@@ -193,7 +193,7 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
   });
   function openPalette() {
     if (dialog.open || typeof dialog.showModal !== 'function') return;
-    details.open = false;
+    menus.forEach(menu => { menu.open = false; });
     input.value = '';
     render(); dialog.showModal(); input.focus();
   }
@@ -220,11 +220,14 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     if ((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k') {
       e.preventDefault();
       if(dialog.open)dialog.close();else openPalette();
-    } else if(e.key==='Escape'&&details.open){details.open=false;}
+    } else if(e.key==='Escape') {
+      const open=menus.find(menu=>menu.open);
+      if(open){open.open=false;open.querySelector('summary').focus();}
+    }
   });
   mobileLinks.forEach(link=>link.addEventListener('click',()=>{details.open=false;}));
   document.addEventListener('click',e => {
-    if(details.open&&!details.contains(e.target))details.open=false;
+    menus.forEach(menu=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
   });
   const sync = () => {
     const active=links.find(link=>link.classList.contains('active'))?.getAttribute('href');

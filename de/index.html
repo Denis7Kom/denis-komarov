@@ -28,14 +28,14 @@
 
   <meta name="theme-color" content="#050403" />
   <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../assets/css/site.css?v=299ede0c" />
+  <link rel="stylesheet" href="../assets/css/site.css?v=10744456" />
   <link rel="canonical" href="https://denis7kom.github.io/denis-komarov/de/" />
   <link rel="alternate" hreflang="en" href="https://denis7kom.github.io/denis-komarov/" />
   <link rel="alternate" hreflang="ru" href="https://denis7kom.github.io/denis-komarov/ru/" />
   <link rel="alternate" hreflang="it" href="https://denis7kom.github.io/denis-komarov/it/" />
   <link rel="alternate" hreflang="de" href="https://denis7kom.github.io/denis-komarov/de/" />
   <link rel="alternate" hreflang="x-default" href="https://denis7kom.github.io/denis-komarov/" />
-  <script src="../assets/js/site.js?v=85521da0" defer></script>
+  <script src="../assets/js/site.js?v=4dd31cee" defer></script>
   <title>Denis Komarov — Webentwickler</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050403'/%3E%3Cpath d='M16 14h12c12 0 20 7 20 18s-8 18-20 18H16V14zm8 8v20h5c7 0 11-4 11-10s-4-10-11-10h-5z' fill='%23ffd166'/%3E%3Cpath d='M38 14h8L34 32l13 18h-9L27 34v16h-8V14h8v16L38 14z' fill='%23ff7a18' opacity='.95'/%3E%3C/svg%3E" type="image/svg+xml" />
 </head>
@@ -72,31 +72,34 @@
         <a href="#contact">Kontakt</a>
       </nav>
 
-      <details class="quick-menu">
-        <summary aria-label="Menü öffnen" title="Menü">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </summary>
-        <nav class="quick-menu-panel" aria-label="Hauptnavigation">
-          <a href="#work">Projekte</a><a href="#about">Über mich</a><a href="#services">Was ich baue</a>
-          <a href="#stack">Stack</a><a href="#aviation">Aviation</a><a href="#contact">Kontakt</a>
-        </nav>
-      </details>
-      <button class="command-open" type="button" aria-label="Schnellnavigation" title="Schnellnavigation (Ctrl+K)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-      </button>
-
-      <button class="motion-toggle" type="button" data-pause="Animationen anhalten" data-play="Animationen abspielen" aria-label="Animationen anhalten" title="Animationen anhalten">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="motion-pause" d="M9 6v12M15 6v12"/><path class="motion-play" d="M8 5.5v13l10-6.5z" stroke-linejoin="round"/></svg>
-      </button>
-
-      <div class="lang-switch" role="group" aria-label="Sprache">
-        <a class="lang-btn" href="../" data-lang="en" hreflang="en" lang="en">EN</a>
-        <a class="lang-btn" href="../ru/" data-lang="ru" hreflang="ru" lang="ru">RU</a>
-        <a class="lang-btn" href="../it/" data-lang="it" hreflang="it" lang="it">IT</a>
-        <a class="lang-btn active" href="../de/" aria-current="page" data-lang="de" hreflang="de" lang="de">DE</a>
+      <div class="nav-tools">
+        <button class="command-open" type="button" aria-label="Schnellnavigation" title="Schnellnavigation (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        </button>
+        <details class="lang-menu">
+          <summary>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.4 5 12.6 0 18M12 3c-5 5.4-5 12.6 0 18"/></svg>
+            <span class="visually-hidden">Sprache</span>
+            <span class="lang-current">DE</span>
+          </summary>
+          <div class="lang-panel">
+            <a class="lang-btn" href="../" data-lang="en" hreflang="en" lang="en">English</a>
+            <a class="lang-btn" href="../ru/" data-lang="ru" hreflang="ru" lang="ru">Русский</a>
+            <a class="lang-btn" href="../it/" data-lang="it" hreflang="it" lang="it">Italiano</a>
+            <a class="lang-btn active" href="../de/" aria-current="page" data-lang="de" hreflang="de" lang="de">Deutsch</a>
+          </div>
+        </details>
+        <a class="nav-cta magnetic" href="#contact">Kontakt aufnehmen →</a>
+        <details class="quick-menu">
+          <summary aria-label="Menü öffnen" title="Menü">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </summary>
+          <nav class="quick-menu-panel" aria-label="Hauptnavigation">
+            <a href="#work">Projekte</a><a href="#about">Über mich</a><a href="#services">Was ich baue</a>
+            <a href="#stack">Stack</a><a href="#aviation">Aviation</a><a href="#contact">Kontakt</a>
+          </nav>
+        </details>
       </div>
-
-      <a class="nav-cta magnetic" href="#contact">Kontakt aufnehmen →</a>
     </div>
   </header>
 
@@ -826,6 +829,13 @@
       </div>
     </section>
   </main>
+
+    <div class="container motion-row">
+      <button class="motion-toggle" type="button" data-pause="Animationen anhalten" data-play="Animationen einschalten">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="motion-pause" d="M9 6v12M15 6v12"/><path class="motion-play" d="M8 5.5v13l10-6.5z" stroke-linejoin="round"/></svg>
+        <span class="motion-label">Animationen anhalten</span>
+      </button>
+    </div>
 
   <footer class="site-footer">
     <div class="container footer-inner">

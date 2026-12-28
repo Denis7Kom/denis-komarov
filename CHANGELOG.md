@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.0 — 2026-12-28
+
+- feat: search across the site, keyboard map, larger screens, shorter stories, browser check (#52) (a13c4b4)
+
 ## 2.7.1 — 2026-12-28
 
 - fix(perf): nothing moves off the screen, animations without layout work (#50) (1b3ce41)

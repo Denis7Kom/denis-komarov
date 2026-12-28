@@ -131,12 +131,13 @@
 .tech-map path { fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.24;transition:opacity .2s,stroke-width .2s; }
 .tech-map rect { fill:#1b120b;stroke:rgba(255,184,77,.26);transition:.2s; }
 .tech-map text { fill:var(--text);font:700 13px var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none; }
-.tech-map g { cursor:pointer;transition:opacity .2s; }
-.tech-map .is-group rect { fill:rgba(255,179,71,.16); }
+.tech-map g { cursor:pointer; }
+.tech-map text { transition:opacity .2s; }
+.tech-map .is-group rect { fill:#4a3015; }
 .tech-map .is-project rect { fill:#3a1c06;stroke:rgba(255,140,40,.6); }
-.tech-map .has-focus g { opacity:.28; }
+.tech-map .has-focus g:not(.is-on) text { opacity:.42; }
+.tech-map .has-focus g:not(.is-on) rect { fill:#1d140c;stroke:rgba(255,184,77,.12); }
 .tech-map .has-focus path { opacity:.05; }
-.tech-map .has-focus g.is-on { opacity:1; }
 .tech-map .has-focus path.is-on { opacity:.95;stroke-width:2.2; }
 .tech-map .is-picked rect { stroke:var(--accent-3);stroke-width:2; }
 .card .tech-map-line { min-height:3.4em;margin-top:12px;color:var(--text); }

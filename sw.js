@@ -1,0 +1,116 @@
+// Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
+// scripts/check_assets.py --write fills the lists between the marks.
+// <files>
+const VERSION = 'f5b1054480b4';
+const CORE = [
+  './',
+  './ru/',
+  './it/',
+  './de/',
+  './assets/css/site.css?v=b2d71222',
+  './assets/css/explore.css?v=387e3ff6',
+  './assets/js/site.js?v=6c15361c',
+  './assets/js/projects.js?v=1472d5d0',
+  './assets/js/tech-map.js?v=170384ec',
+  './assets/js/terminal.js?v=43463efa',
+  './assets/js/hero-light.js?v=0384b806',
+  './version-badge.js',
+];
+const REST = [
+  './assets/icons/icon-180.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-maskable-512.png',
+  './assets/projects/airline-manager.webp',
+  './assets/projects/battleship.webp',
+  './assets/projects/best-sound-2.webp',
+  './assets/projects/best-sound-3.webp',
+  './assets/projects/best-sound.webp',
+  './assets/projects/binario.webp',
+  './assets/projects/denis-aviation-2.webp',
+  './assets/projects/denis-aviation-3.webp',
+  './assets/projects/denis-aviation.webp',
+  './assets/projects/fantad.webp',
+  './assets/projects/lesyabot.webp',
+  './assets/projects/medhelper.webp',
+  './assets/projects/squad-command.webp',
+  './assets/projects/taxilux-2.webp',
+  './assets/projects/taxilux-3.webp',
+  './assets/projects/taxilux.webp',
+  './assets/projects/vibeshop.webp',
+  './assets/vendor/d3/d3-dispatch.min.js',
+  './assets/vendor/d3/d3-force.min.js',
+  './assets/vendor/d3/d3-quadtree.min.js',
+  './assets/vendor/d3/d3-timer.min.js',
+  './assets/vendor/gsap-3.15.1/gsap-scrolltrigger.js',
+];
+// </files>
+// other sites of Denis share this address, so only copies with this prefix are ours
+const PREFIX = 'denis-komarov-';
+const CACHE = PREFIX + VERSION;
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(CORE.map((url) => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+// the installed site asks for everything that is not saved yet
+self.addEventListener('message', (event) => {
+  if (event.data !== 'save-all') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    for (const url of REST) {
+      if (await cache.match(url)) continue;
+      await cache.add(url).catch(() => { /* no network: the next start tries again */ });
+    }
+  })());
+});
+
+async function save(request, response) {
+  if (!response.ok) return;
+  const cache = await caches.open(CACHE);
+  await cache.put(request, response).catch(() => { /* no space: the page still works */ });
+}
+
+async function fromNetwork(event, key) {
+  try {
+    const response = await fetch(event.request);
+    event.waitUntil(save(key, response.clone()));
+    return response;
+  } catch (error) {
+    const cache = await caches.open(CACHE);
+    const saved = await cache.match(key);
+    if (saved) return saved;
+    throw error;
+  }
+}
+
+async function fromCopy(event) {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match(event.request);
+  if (saved) return saved;
+  const response = await fetch(event.request);
+  event.waitUntil(save(event.request, response.clone()));
+  return response;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
+  // a page is saved without ?… so that one address has one copy
+  if (request.mode === 'navigate') event.respondWith(fromNetwork(event, url.origin + url.pathname));
+  else if (url.pathname.includes('/assets/')) event.respondWith(fromCopy(event));
+  else event.respondWith(fromNetwork(event, request));
+});

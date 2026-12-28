@@ -51,7 +51,8 @@
 
 .tile-small { height:300px; }
 .tile-cover { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 20%; }
-.tile-small .tile-text { padding-right:124px; }
+/* the button stands under the labels on a phone and beside them on wider screens */
+.tile-small .tile-text { padding-bottom:68px; }
 .tile-small .project-tags { gap:6px; }
 .tile-small .mini-tag { padding:5px 8px;font-size:.74rem; }
 .tile-more > summary {
@@ -82,6 +83,7 @@
   .bento { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .tile-a,.tile-d,.tile-small:last-child { grid-column:1 / -1; }
   .tile-b,.tile-c { height:340px; }
+  .tile-small .tile-text { padding:76px 152px 20px 22px; }
 }
 @media (min-width:1000px) {
   .bento { grid-template-columns:repeat(6,minmax(0,1fr)); }

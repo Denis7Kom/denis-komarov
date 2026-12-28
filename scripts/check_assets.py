@@ -1,7 +1,8 @@
-"""Check the page against docs/PORTFOLIO_CONTENT.md (TC-DK-06, TC-DK-08, TC-DK-09).
+"""Check the page against docs/PORTFOLIO_CONTENT.md (TC-DK-06, TC-DK-08, TC-DK-09, TC-DK-16).
 
 python3 scripts/check_assets.py          fail when a rule is broken
-python3 scripts/check_assets.py --write  refresh the ?v= marks and the CSP hash, then build ru/, it/ and de/
+python3 scripts/check_assets.py --write  refresh the ?v= marks and the CSP hash, then build ru/, it/, de/,
+                                         the manifests and the file lists of sw.js
 """
 import base64
 import hashlib
@@ -17,6 +18,8 @@ MAX_HTML = 100_000
 MAX_IMAGE = 200_000
 LOCAL = re.compile(r'((?:src|href)="\./)(assets/(?:css|js)/[\w./-]+\.(?:css|js))(?:\?v=\w+)?(")')
 INLINE = re.compile(r"<script>(.*?)</script>", re.S)
+WORKER = ROOT / "sw.js"
+LISTS = re.compile(r"// <files>\n.*?// </files>\n", re.S)
 CSP_HASH = re.compile(r"'sha256-[A-Za-z0-9+/=]+'")
 
 
@@ -24,6 +27,27 @@ def mark(match):
     # normalised line endings: the mark must not depend on how git checks the file out
     data = (ROOT / match[2]).read_bytes().replace(b"\r\n", b"\n")
     return f"{match[1]}{match[2]}?v={hashlib.sha256(data).hexdigest()[:8]}{match[3]}"
+
+
+def worker_lists(html, pages):
+    """The files that sw.js saves; the mark changes with any of them, so an update replaces the old copy."""
+    core = ["./", *(f"./{lang}/" for lang in build_pages.LOCALES)]
+    core += [f"./{path}" for path in re.findall(r'(?:src|href)="\./(assets/(?:css|js)/[^"]+)"', html)]
+    core += ["./version-badge.js"]
+    rest = sorted(
+        f"./{path.relative_to(ROOT).as_posix()}"
+        for folder in ("projects", "vendor", "icons")
+        for path in (ROOT / "assets" / folder).rglob("*")
+        if path.suffix in {".webp", ".png", ".js"}
+    )
+    digest = hashlib.sha256("".join([html, *pages.values()]).replace("\r\n", "\n").encode())
+    for path in rest:
+        data = (ROOT / path).read_bytes()
+        digest.update(data.replace(b"\r\n", b"\n") if path.endswith(".js") else data)
+    lines = [f"const VERSION = '{digest.hexdigest()[:12]}';"]
+    for name, files in (("CORE", core), ("REST", rest)):
+        lines += [f"const {name} = [", *(f"  '{path}'," for path in files), "];"]
+    return "// <files>\n" + "\n".join(lines) + "\n// </files>\n"
 
 
 def script_hash(code):
@@ -40,6 +64,9 @@ def main():
         html = CSP_HASH.sub(lambda _: script_hash(inline[0]), html, count=1)
         INDEX.write_bytes(html.encode("utf-8"))
         build_pages.write(html)
+        worker = WORKER.read_text(encoding="utf-8")
+        lists = worker_lists(html, build_pages.build(html)[0])
+        WORKER.write_text(LISTS.sub(lambda _: lists, worker), encoding="utf-8", newline="\n")
 
     errors = []
     if len(html.encode()) > MAX_HTML:
@@ -61,7 +88,9 @@ def main():
     errors += problems
     for path, content in pages.items():
         if not path.is_file() or path.read_bytes().decode("utf-8").split() != content.split():
-            errors.append(f"{path.parent.name}/index.html is out of date; run scripts/check_assets.py --write")
+            errors.append(f"{path.relative_to(ROOT)} is out of date; run scripts/check_assets.py --write")
+    if worker_lists(html, pages) not in WORKER.read_text(encoding="utf-8"):
+        errors.append("the file lists of sw.js are out of date; run scripts/check_assets.py --write")
     for picture in (ROOT / "assets").rglob("*"):
         if picture.suffix in {".webp", ".jpg", ".png"} and picture.stat().st_size > MAX_IMAGE:
             errors.append(f"picture is larger than {MAX_IMAGE} bytes: {picture.name}")

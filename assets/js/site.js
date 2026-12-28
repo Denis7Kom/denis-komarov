@@ -262,3 +262,16 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     });
   }
 })();
+
+// the saved copy for reading without a network (UC-DK-06); sw.js lies next to the English page
+if ('serviceWorker' in navigator) {
+  const address = new URL('../../sw.js', document.querySelector('script[src*="/site.js"]').src).href;
+  const policy = window.trustedTypes?.createPolicy('service-worker', { createScriptURL: () => address });
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register(policy ? policy.createScriptURL('') : address, { updateViaCache: 'none' });
+      if (installed) (await navigator.serviceWorker.ready).active.postMessage('save-all');
+    } catch { /* blocked by the browser: the site stays an ordinary page */ }
+  });
+}

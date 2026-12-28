@@ -2493,6 +2493,15 @@ video {
   font:inherit;font-size:.78rem;cursor:pointer;
 }
 .motion-toggle svg { width:14px;height:14px; }
+/* version-badge.js adds the version after the button */
+.footer-end { display:grid;justify-items:end;gap:4px; }
+.footer-line { display:flex;align-items:center;gap:8px; }
+/* room for the «Back to top» button under the version */
+@media (max-width: 1360px) { .site-footer { padding-bottom:88px; } }
+@media (max-width: 720px) {
+  .footer-end { justify-items:start; }
+  .footer-line { margin-left:-8px; }
+}
 .motion-toggle:hover { color:var(--text);background:rgba(255,184,77,.1); }
 
 /* text on the light spot of the contact block */

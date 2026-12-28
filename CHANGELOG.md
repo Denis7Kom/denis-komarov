@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 — 2026-12-28
+
+- fix(portfolio): repair shifted blocks and clipped text (#24) (7058eb8)
+
 ## 2.1.0 — 2026-12-22
 
 - feat(portfolio): add client work, FantaD and how I work (#20) (c11397b)

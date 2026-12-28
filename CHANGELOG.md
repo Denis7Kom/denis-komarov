@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10.0 — 2026-12-28
+
+- feat: phones, tablets and slow devices, installation button, no frame around icons (#56) (a02af6c)
+
 ## 2.9.0 — 2026-12-28
 
 - feat: open projects without a scroll bar, light on cards, kinetic headings, smooth wheel (#54) (c8c9d28)

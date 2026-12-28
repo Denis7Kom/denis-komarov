@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 — 2026-12-28
+
+- feat(portfolio): calm header with a centred menu and a language list (#33) (278ceed)
+
 ## 2.4.0 — 2026-12-28
 
 - feat(portfolio): give RU, IT and DE pages their own addresses (#31) (083cb5b)

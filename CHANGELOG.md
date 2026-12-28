@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 — 2026-12-28
+
+- feat(pwa): installable site that opens without a network, phone layout fixes (#39) (20c3045)
+
 ## 2.6.1 — 2026-12-28
 
 - fix(footer): animation button beside the version (#37) (ce2ba3c)

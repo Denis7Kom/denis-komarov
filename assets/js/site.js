@@ -44,24 +44,49 @@ onScroll(() => {
   progress.style.setProperty('--progress', scrollable > 0 ? window.scrollY / scrollable : 0);
 });
 
+// a ride over many screens shows places where nothing has appeared yet, so a far place opens at once
+function prepareJump(target) {
+  const distance = target ? Math.abs(target.getBoundingClientRect().top) : window.scrollY;
+  if (distance >= window.innerHeight * 1.5) jump();
+}
+function jump() {
+  root.classList.add('is-jumping');
+  setTimeout(() => root.classList.remove('is-jumping'), 400);
+}
+// «Back» returns to a far place too
+window.addEventListener('popstate', jump);
+function goTo(target) {
+  prepareJump(target);
+  location.hash = target.id;
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  const target = link && document.getElementById(link.getAttribute('href').slice(1));
+  if (target) prepareJump(target);
+});
+
 window.addEventListener('pointermove', (event) => {
   glow.style.setProperty('--x', event.clientX + 'px');
   glow.style.setProperty('--y', event.clientY + 'px');
 }, { passive: true });
 
+const blocks = [...document.querySelectorAll('.reveal')];
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     // the first report hides what is below the screen, a later one shows it
     const below = !entry.isIntersecting && entry.boundingClientRect.top > 0;
     entry.target.classList.toggle('reveal-wait', below);
-    if (!below) observer.unobserve(entry.target);
+    if (below) return;
+    observer.unobserve(entry.target);
+    // a fast scroll passes blocks without a report; what is above must not wait for the way back
+    for (const block of blocks.slice(0, blocks.indexOf(entry.target))) block.classList.remove('reveal-wait');
   });
 }, { threshold: [0, 0.14] });
 
-document.querySelectorAll('.reveal').forEach((item) => observer.observe(item));
+blocks.forEach((item) => observer.observe(item));
 
 const typingLine = document.querySelector('#typing-line');
-const typingText = '→ shipping clean, responsive experiences';
+const typingText = `→ ${document.querySelector('#process h2').textContent.trim()}`;
 let typingIndex = 0;
 
 const typed = document.createElement('span');
@@ -76,13 +101,14 @@ function typeTerminal() {
     typed.textContent = typingText;
     return;
   }
-  if (!typingSeen) return;
+  if (!typingSeen || document.hidden) return;
   typed.textContent = typingText.slice(0, typingIndex);
   typingIndex = typingIndex < typingText.length ? typingIndex + 1 : 0;
   typingTimer = setTimeout(typeTerminal, typingIndex === 0 ? 1200 : 52);
 }
 typeTerminal();
 reducedMotion.addEventListener('change', typeTerminal);
+document.addEventListener('visibilitychange', typeTerminal);
 
 // endless animations stand still while their block is off the screen
 const stage = new IntersectionObserver((entries) => {
@@ -141,15 +167,20 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
   const links = [...document.querySelectorAll('.nav-links a')];
   const commandButton = document.querySelector('.command-open');
   const copy = {
-    en: {empty:'No matching sections',top:'Back to top'},
-    ru: {empty:'Разделы не найдены',top:'Наверх'},
-    it: {empty:'Nessuna sezione trovata',top:'Torna su'},
-    de: {empty:'Keine passenden Abschnitte',top:'Nach oben'}
+    en: {empty:'Nothing found. Try the name of a project or a technology.',found:'Results:',top:'Back to top',section:'Section',project:'Project',story:'Case study',tech:'Technology',
+      areas:{frontend:'frontend interface',backend:'backend server database',security:'security',graphics:'graphics 3D',testing:'testing tests'}},
+    ru: {empty:'Ничего не найдено. Попробуй название проекта или технологии.',found:'Найдено:',top:'Наверх',section:'Раздел',project:'Проект',story:'Кейс',tech:'Технология',
+      areas:{frontend:'фронтенд интерфейс',backend:'бэкенд сервер база данных',security:'безопасность',graphics:'графика 3D',testing:'тестирование тесты'}},
+    it: {empty:'Nessun risultato. Prova il nome di un progetto o di una tecnologia.',found:'Risultati:',top:'Torna su',section:'Sezione',project:'Progetto',story:'Caso di studio',tech:'Tecnologia',
+      areas:{frontend:'frontend interfaccia',backend:'backend server database',security:'sicurezza',graphics:'grafica 3D',testing:'test verifiche'}},
+    de: {empty:'Nichts gefunden. Versuche den Namen eines Projekts oder einer Technologie.',found:'Treffer:',top:'Nach oben',section:'Abschnitt',project:'Projekt',story:'Fallstudie',tech:'Technologie',
+      areas:{frontend:'Frontend Oberfläche',backend:'Backend Server Datenbank',security:'Sicherheit',graphics:'Grafik 3D',testing:'Tests Prüfung'}}
   };
   const local = copy[document.documentElement.lang] || copy.en;
   const dialog = document.querySelector('.command-dialog');
   const input = dialog.querySelector('.command-query');
   const results = dialog.querySelector('.command-results');
+  const count = dialog.querySelector('.command-count');
   dialog.querySelector('.command-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   const topButton = document.createElement('button');
@@ -158,11 +189,56 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
   topButton.textContent = '↑';
   topButton.setAttribute('aria-label',local.top);
   topButton.title = local.top;
-  document.body.append(topButton);
+  // the header stays at the top of the page, so far from it the search has a button here
+  const farSearch = commandButton.cloneNode(true);
+  farSearch.className = 'back-top far-search';
+  document.body.append(farSearch, topButton);
+
+  const text = node => node.textContent.trim().replace(/\s+/g,' ');
+  const techs = [...document.querySelectorAll('.stack-group li')].map(item => ({
+    name:text(item), used:item.dataset.in.split(' ').filter(Boolean)
+  }));
+  const tiles = [...document.querySelectorAll('.tile')];
+  const places = [
+    ...[...document.querySelectorAll('main section[id]')].map(section => {
+      const link = links.find(item => item.hash === '#'+section.id);
+      const kicker = text(section.querySelector('.section-kicker'));
+      return {title:link ? text(link) : kicker, kind:local.section, target:section,
+        words:`${kicker} ${text(section.querySelector('h2'))} ${section.id}`};
+    }),
+    ...tiles.map(tile => {
+      const id = tile.dataset.project;
+      const story = document.getElementById('case-'+id);
+      const areas = (tile.dataset.areas || '').split(' ').filter(Boolean);
+      return {title:text(tile.querySelector('h3,strong')), kind:story ? local.story : local.project, target:story || tile,
+        words:[...(story || tile).querySelectorAll('.mini-tag')].map(text)
+          .concat(techs.filter(tech => tech.used.includes(id)).map(tech => tech.name), areas, areas.map(area => local.areas[area])).join(' ')};
+    }),
+    ...techs.map(tech => ({title:tech.name, kind:local.tech, target:document.querySelector('#stack'), tech:tech.name,
+      words:tech.used.map(id => tiles.find(tile => tile.dataset.project === id).dataset.name).join(' ')}))
+  ];
+  const lower = value => value.toLocaleLowerCase();
+  // names that start with the query come first, then other names, then descriptions
+  function rank(place, query) {
+    const title = lower(place.title);
+    if (title.startsWith(query)) return 0;
+    if (title.includes(query)) return 1;
+    return lower(`${place.kind} ${place.words}`).includes(query) ? 2 : 3;
+  }
+  function open(place) {
+    dialog.close();
+    goTo(place.target);
+    const more = place.target.querySelector(':scope > .tile-more');
+    if (more) more.open = true;
+    if (place.tech) document.dispatchEvent(new CustomEvent('techpick',{detail:place.tech}));
+  }
 
   function render() {
-    const query = input.value.trim().toLocaleLowerCase();
-    const found = links.filter(link => link.textContent.toLocaleLowerCase().includes(query));
+    const query = lower(input.value.trim());
+    const found = query
+      ? [0,1,2].flatMap(level => places.filter(place => rank(place,query) === level))
+      : places.filter(place => place.kind === local.section);
+    count.textContent = found.length ? `${local.found} ${found.length}` : local.empty;
     results.replaceChildren();
     if (!found.length) {
       const empty = document.createElement('p');
@@ -170,25 +246,16 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
       empty.textContent = local.empty;
       results.append(empty);
     }
-    found.forEach(link => {
+    found.forEach(place => {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'command-result';
       const title = document.createElement('span');
-      title.textContent = link.textContent.trim();
-      const arrow = document.createElement('span');
-      arrow.textContent = '↗'; arrow.setAttribute('aria-hidden','true');
-      row.append(title,arrow);
-      row.addEventListener('click', () => {
-        const anchor = link.getAttribute('href');
-        dialog.close();
-        if (anchor) {
-          history.pushState(null,'',anchor);
-          document.querySelector(anchor)?.scrollIntoView({
-            behavior: isStill() ? 'auto':'smooth'
-          });
-        }
-      });
+      title.textContent = place.title;
+      const kind = document.createElement('span');
+      kind.textContent = place.kind;
+      row.append(title,kind);
+      row.addEventListener('click', () => open(place));
       results.append(row);
     });
   }
@@ -213,8 +280,11 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     render(); dialog.showModal(); input.focus();
   }
   commandButton.addEventListener('click',openPalette);
+  farSearch.addEventListener('click',openPalette);
   input.addEventListener('input',render);
   input.addEventListener('keydown',e => {
+    // the browser would only empty the field at the first press
+    if (e.key==='Escape') { e.preventDefault(); dialog.close(); return; }
     if (e.key==='ArrowDown') {
       const first=results.querySelector('button');
       if(first){e.preventDefault();first.focus();}
@@ -227,6 +297,7 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     if (e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
     const buttons=[...results.querySelectorAll('button')];
     const n=buttons.indexOf(document.activeElement);
+    if(e.key==='ArrowUp'&&n===0){e.preventDefault();input.focus();return;}
     const next=e.key==='ArrowDown' ? buttons[(n+1)%buttons.length] :
       buttons[(n-1+buttons.length)%buttons.length];
     if(next){e.preventDefault();next.focus();}
@@ -255,15 +326,18 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
     requestAnimationFrame(()=>{
       header.classList.toggle('is-scrolled',window.scrollY>35);
       topButton.classList.toggle('is-visible',window.scrollY>620);
+      farSearch.classList.toggle('is-visible',window.scrollY>620);
       sync();
       ticking=false;
     });
   },{passive:true});
   header.classList.toggle('is-scrolled',window.scrollY>35);
   topButton.classList.toggle('is-visible',window.scrollY>620);
-  topButton.addEventListener('click',()=>scrollTo({
-    top:0,behavior:isStill()?'auto':'smooth'
-  }));
+  farSearch.classList.toggle('is-visible',window.scrollY>620);
+  topButton.addEventListener('click',()=>{
+    prepareJump();
+    scrollTo({top:0,behavior:root.classList.contains('is-jumping')||isStill()?'instant':'smooth'});
+  });
   updateMotionLabel();
   if(finePointer.matches&&!isStill()){
     document.querySelectorAll('.card').forEach(card=>{

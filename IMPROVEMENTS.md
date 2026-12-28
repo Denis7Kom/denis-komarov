@@ -3,7 +3,7 @@
 These ideas are proposed improvements, not a record of completed work.
 
 ## Next
-- Add browser smoke tests for navigation, contact links and responsive layouts, plus screenshots for a few stable screen sizes.
+- Show one requirement from end to end in a project story, see `docs/EXPLORER_RESEARCH.md`.
 - Use subtle GSAP or shader-based interactions only where they support the portfolio and work on mobile devices.
 
 ## Optional

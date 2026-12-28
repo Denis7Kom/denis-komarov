@@ -1,0 +1,312 @@
+// Browser check of docs/PORTFOLIO_CONTENT.md. CHROME_PATH points to the browser; without it the installed Chrome is used
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright-core';
+import { serve } from './server.mjs';
+
+const LANGUAGES = ['', 'ru/', 'it/', 'de/'];
+const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+let site;
+let browser;
+
+before(async () => {
+  site = await serve();
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+});
+after(async () => {
+  await browser?.close();
+  site?.close();
+});
+
+async function open(address, width, height = 900, options = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', ...options });
+  const page = await context.newPage();
+  page.problems = [];
+  page.on('pageerror', (error) => page.problems.push(String(error)));
+  page.on('console', (message) => { if (message.type() === 'error') page.problems.push(message.text()); });
+  await page.goto(site.url + address);
+  await page.waitForTimeout(300);
+  return page;
+}
+const finish = async (page) => {
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+};
+const walk = (page) => page.evaluate(async () => {
+  document.documentElement.style.scrollBehavior = 'auto';
+  for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
+    scrollTo(0, y);
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+  }
+  scrollTo(0, document.documentElement.scrollHeight);
+  await new Promise((resolve) => { setTimeout(resolve, 900); });
+});
+
+test('TC-DK-03: layout in four languages', { concurrency: 3 }, async (t) => {
+  const parts = [];
+  for (const [width, height] of [[340, 700], [390, 844], [430, 932], [768, 1024], [1024, 768], [844, 390], [1440, 900]]) {
+    parts.push(t.test(`${width}×${height}`, async () => {
+      for (const language of LANGUAGES) {
+        const page = await open(language, width, height, { hasTouch: width < 1000 });
+        await walk(page);
+        const found = await page.evaluate(() => {
+          const W = document.documentElement.clientWidth;
+          const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+          const name = (e) => `${e.tagName}.${e.className.baseVal ?? e.className}: ${e.textContent.trim().slice(0, 30)}`;
+          const clipped = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false; };
+          const all = [...document.body.querySelectorAll('*')].filter(shown);
+          return {
+            sideways: document.documentElement.scrollWidth - W,
+            outside: all.filter((e) => { const r = e.getBoundingClientRect(); return e.textContent.trim() && (r.right > W + 1 || r.left < -1) && !clipped(e); }).map(name),
+            cut: all.filter((e) => !e.children.length && e.textContent.trim() && e.clientWidth && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map(name),
+            small: all.filter((e) => e.matches('a,button,summary,input') && !e.closest('p,li')).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 24 || r.width < 24; }).map(name),
+            pictures: [...document.images].filter((i) => i.complete && !i.naturalWidth).length,
+            hidden: document.querySelectorAll('.reveal-wait').length,
+          };
+        });
+        assert.deepEqual(found, { sideways: Math.min(0, found.sideways), outside: [], cut: [], small: [], pictures: 0, hidden: 0 }, language || 'en');
+        await finish(page);
+      }
+    }));
+  }
+  await Promise.all(parts);
+});
+
+test('TC-DK-21: a far place opens at once', { concurrency: 2 }, async (t) => {
+  const parts = [];
+  for (const [width, height] of [[1363, 936], [390, 844]]) {
+    parts.push(t.test(`${width}×${height}`, async () => {
+      const page = await open('ru/', width, height);
+      const state = (id) => page.evaluate((target) => {
+        const seen = [...document.querySelectorAll('.reveal, .case')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 120 && r.top < innerHeight - 60; });
+        return {
+          top: target ? Math.round(document.getElementById(target).getBoundingClientRect().top) : scrollY,
+          text: seen.some((e) => Number(getComputedStyle(e).opacity) > 0.9),
+          end: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1,
+        };
+      }, id);
+      const arrive = async (id) => {
+        await page.waitForTimeout(120);
+        const now = await state(id);
+        assert.ok(id ? now.end || (now.top >= 0 && now.top <= 130) : now.top === 0, `${id}: ${JSON.stringify(now)}`);
+        assert.ok(now.text, `${id}: no text on arrival`);
+        await page.waitForTimeout(500);
+      };
+      const choose = async (id) => {
+        if (width < 1240) await page.click('.quick-menu summary');
+        await page.click(`${width < 1240 ? '.quick-menu-panel' : '.nav-links'} a[href="#${id}"]`);
+        await arrive(id);
+      };
+      const up = async () => { await page.click('.back-top:not(.far-search)'); await arrive(''); };
+      await choose('stack');
+      await up();
+      await choose('contact');
+      await page.click('.far-search');
+      await page.fill('.command-query', 'BEST');
+      await page.keyboard.press('Enter');
+      await arrive('case-best-sound');
+      await page.goBack();
+      await page.waitForTimeout(300);
+      assert.match(page.url(), /#contact$/);
+      await up();
+      await finish(page);
+    }));
+  }
+  await Promise.all(parts);
+});
+
+test('TC-DK-22: search in four languages', async () => {
+  const cases = { '': ['about', 'security', 'Technology'], 'ru/': ['обо мне', 'безопасность', 'Технология'], 'it/': ['chi sono', 'sicurezza', 'Tecnologia'], 'de/': ['über mich', 'sicherheit', 'Technologie'] };
+  await Promise.all(Object.entries(cases).map(async ([language, [section, security, technology]]) => {
+    const page = await open(language, 1200);
+    await page.click('.command-open');
+    const results = async (query) => { await page.fill('.command-query', query); return page.locator('.command-result').allInnerTexts(); };
+    assert.equal((await results('')).length, 9);
+    assert.match((await results(section))[0].toLowerCase(), new RegExp(`^${section}`));
+    const supabase = await results('supabase');
+    assert.ok(supabase[0].includes(technology), supabase[0]);
+    for (const name of ['BEST SOUND', 'FantaD', 'SQUAD']) assert.ok(supabase.some((row) => row.includes(name)), name);
+    assert.ok((await results(security)).some((row) => row.includes('denis-aviation')));
+    assert.equal((await results('zzz')).length, 0);
+    assert.ok((await page.innerText('.command-empty')).length > 10);
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('.command-open')));
+    await page.keyboard.press('Control+k');
+    await page.fill('.command-query', 'vibeshop');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    assert.ok(await page.evaluate(() => document.querySelector('#project-vibeshop .tile-more').open));
+    await finish(page);
+  }));
+});
+
+test('TC-DK-14, TC-DK-26: terminal in four languages', async () => {
+  await Promise.all(LANGUAGES.map(async (language) => {
+    const page = await open(language, 1200);
+    await page.evaluate(() => { window.opened = []; document.addEventListener('click', (e) => { const a = e.target.closest('a[target]'); if (a) { e.preventDefault(); window.opened.push(a.href); } }); });
+    const run = async (command) => {
+      await page.fill('.console-input', 'clear');
+      await page.press('.console-input', 'Enter');
+      await page.fill('.console-input', command);
+      await page.press('.console-input', 'Enter');
+      return (await page.locator('.console-log p').allInnerTexts()).slice(1).join('\n');
+    };
+    assert.match(await run('help'), /projects.*\n.*open.*\n.*goto.*\n.*skills.*\n.*about.*\n.*contacts.*\n.*clear/);
+    assert.match(await run('projects'), /1 {2}BEST SOUND[\s\S]*11 {2}/);
+    await run('open 1');
+    assert.deepEqual(await page.evaluate(() => window.opened), ['https://tcfb-foundation.github.io/best-sound/']);
+    assert.ok((await run('open 99')).includes('projects'));
+    assert.match(await run('skills'), /Python[\s\S]*Supabase/);
+    assert.ok((await run('about')).length > 80);
+    assert.match(await run('contacts'), /@gmail\.com[\s\S]*github\.com\/Denis7Kom[\s\S]*t\.me/);
+    assert.match(await run('abc'), /help/);
+    assert.match(await run('<b>x</b>'), /help/);
+    assert.equal(await page.locator('.console-log b').count(), 0);
+    assert.match(await run('goto abc'), /work, about, services/);
+    assert.equal(await run('clear'), '');
+    await page.press('.console-input', 'ArrowUp');
+    assert.equal(await page.inputValue('.console-input'), 'clear');
+    await page.fill('.console-input', 'go');
+    await page.press('.console-input', 'Tab');
+    await page.keyboard.type('cont');
+    await page.press('.console-input', 'Tab');
+    assert.equal(await page.inputValue('.console-input'), 'goto contact');
+    await page.press('.console-input', 'Enter');
+    assert.match(page.url(), /#contact$/);
+    await page.press('.console-input', 'Tab');
+    assert.ok(await page.evaluate(() => !document.activeElement.matches('.console-input')));
+    await finish(page);
+  }));
+});
+
+test('TC-DK-13, TC-DK-23: technology map', async () => {
+  const page = await open('ru/', 1440);
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('.tech-list').scrollIntoView({ block: 'end' }); });
+  await page.waitForSelector('.tech-map:not(.is-counting) svg g');
+  await page.waitForTimeout(1500);
+  const line = () => page.innerText('.tech-map-line');
+  const node = (name) => page.locator('.tech-map g', { hasText: new RegExp(`^${name}$`) });
+  await node('Supabase \\(PostgreSQL\\)').hover();
+  for (const name of ['BEST SOUND', 'FantaD', 'SQUAD COMMAND']) assert.ok((await line()).includes(name), name);
+  await node('GSAP').click();
+  await page.mouse.move(5, 5);
+  assert.match(await line(), /^GSAP: BEST SOUND/);
+  assert.equal(await node('GSAP').getAttribute('aria-pressed'), 'true');
+  await page.keyboard.press('Escape');
+  await node('GSAP').focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.tech-map [aria-pressed=true]').count(), 0);
+  assert.equal(await page.locator('.tech-map [tabindex="0"]').count(), 1);
+  // every label can be reached with the arrows from the first one
+  const lost = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll('.tech-map g')];
+    const reached = new Set([labels[0]]);
+    for (const label of reached) {
+      for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+        label.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        label.focus();
+        label.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        reached.add(document.activeElement);
+      }
+    }
+    return labels.filter((label) => !reached.has(label)).map((label) => label.textContent);
+  });
+  assert.deepEqual(lost, []);
+  await page.keyboard.press('Escape');
+  await node('TaxiLux').focus();
+  assert.match(await line(), /^TaxiLux: /);
+  await node('TaxiLux').click();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#case-taxilux');
+  await finish(page);
+
+  const phone = await open('ru/', 390);
+  await phone.evaluate(() => document.querySelector('.tech-used').scrollIntoView());
+  assert.ok(await phone.isVisible('.tech-list li'));
+  assert.ok(!(await phone.isVisible('.tech-map')));
+  await phone.click('.tech-used summary');
+  assert.match(await phone.innerText('.tech-used ul'), /FantaD: .*Supabase/);
+  await finish(phone);
+});
+
+test('TC-DK-11, TC-DK-24: screens of a project', async () => {
+  await Promise.all([1440, 390].map(async (width) => {
+    const page = await open('ru/', width, 900, { hasTouch: width < 1000 });
+    const dots = page.locator('.tile-a .shot-dots');
+    assert.match(await dots.getAttribute('aria-label'), /1 \/ 3/);
+    await dots.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /2 \/ 3/.test(document.querySelector('.tile-a .shot-dots').ariaLabel));
+    if (width < 1000) await dots.tap(); else await dots.click();
+    await page.waitForFunction(() => /3 \/ 3/.test(document.querySelector('.tile-a .shot-dots').ariaLabel));
+    const larger = page.locator('#case-taxilux .shot-larger');
+    await larger.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    await larger.click();
+    assert.ok(await page.evaluate(() => document.querySelector('.viewer').open));
+    const place = () => page.innerText('.viewer [role=status]');
+    const before = await place();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(700);
+    assert.notEqual(await place(), before);
+    const [picture, row] = await page.evaluate(() => { const b = [...document.querySelectorAll('.viewer img')].map((i) => i.getBoundingClientRect().width); return [b[0], document.querySelector('.case-media').clientWidth]; });
+    assert.ok(picture > row * 1.4, `${picture} against ${row}`);
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('#case-taxilux .shot-larger')));
+    await finish(page);
+  }));
+});
+
+test('TC-DK-07, TC-DK-20: animations stop', async () => {
+  const running = () => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length;
+  const page = await open('ru/', 1440);
+  assert.ok(await page.evaluate(running) > 0);
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#about').scrollIntoView(); });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(running), 0);
+  await page.click('.motion-toggle');
+  await page.reload();
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(running), 0);
+  await finish(page);
+  const plain = await open('ru/', 1440, 900, { javaScriptEnabled: false });
+  assert.ok(await plain.isVisible('#contact h2'));
+  assert.ok(await plain.isVisible('.tech-list li'));
+  await finish(plain);
+});
+
+test('TC-DK-07: accessibility rules', { concurrency: 2 }, async (t) => {
+  const parts = [];
+  for (const width of [1440, 390]) {
+    parts.push(t.test(String(width), async () => {
+      for (const language of LANGUAGES) {
+        const page = await open(language, width, 900, { bypassCSP: true, reducedMotion: 'reduce' });
+        await walk(page);
+        await page.addScriptTag({ path: axe });
+        const found = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => `${v.id}: ${v.nodes[0].target}`));
+        assert.deepEqual(found, [], language || 'en');
+        await finish(page);
+      }
+    }));
+  }
+  await Promise.all(parts);
+});
+
+test('TC-DK-17: the pages open without a network', async () => {
+  const page = await open('ru/', 390, 844, { serviceWorkers: 'allow' });
+  await page.evaluate(async () => {
+    (await navigator.serviceWorker.ready).active.postMessage('save-all');
+    const saved = async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).length))).reduce((a, b) => a + b, 0);
+    for (let i = 0; i < 50 && await saved() < 30; i += 1) await new Promise((resolve) => { setTimeout(resolve, 100); });
+  });
+  await page.context().setOffline(true);
+  for (const language of LANGUAGES) {
+    await page.goto(site.url + language);
+    // the screens beside the visible one load when the visitor swipes
+    await page.evaluate(() => Promise.allSettled([...document.images].map((i) => { i.loading = 'eager'; return i.decode(); })));
+    assert.equal(await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length), 0, language || 'en');
+  }
+  await page.context().close();
+});

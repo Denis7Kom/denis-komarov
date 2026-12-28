@@ -10,6 +10,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://denis7kom.github.io/denis-komarov/"
@@ -18,17 +19,24 @@ MARKUP = re.compile(r"(<!--.*?-->|<script\b.*?</script>|<[^>]+>)", re.S)
 ATTRIBUTE = re.compile(r'(\s(?:aria-label|title|alt|placeholder|data-play|data-pause)=")([^"]+)(")')
 META = re.compile(r'(<meta (?:name|property)="(?:description|(?:og|twitter):(?:title|description|image:alt))" content=")([^"]+)(")')
 
+LETTER = re.compile(r'(href="mailto:[^?"]+\?subject=)([^&"]+)(&(?:amp;)?body=)([^"]+)(")')
+
 
 def rewrite(page, translate):
     """Pass every text that a visitor can read or hear through translate()."""
     def attribute(match):
         return match[1] + html.escape(translate(html.unescape(match[2]))) + match[3]
 
+    def letter(match):
+        subject, body = unquote(match[2]), unquote(match[4])
+        body = body.replace(body.strip(), translate(body.strip()))
+        return match[1] + quote(translate(subject), safe="") + match[3] + quote(body, safe="") + match[5]
+
     parts = MARKUP.split(page)
     for i, part in enumerate(parts):
         if i % 2:
             if not part.startswith(("<!--", "<script")):
-                parts[i] = META.sub(attribute, ATTRIBUTE.sub(attribute, part))
+                parts[i] = LETTER.sub(letter, META.sub(attribute, ATTRIBUTE.sub(attribute, part)))
         elif part.strip():
             text = part.strip()
             parts[i] = part.replace(text, html.escape(translate(html.unescape(text)), quote=False))

@@ -141,7 +141,7 @@ let scene = null;
 let near = false;
 
 async function direct() {
-  const wanted = near && wide.matches && !isStill();
+  const wanted = near && wide.matches && !isStill() && !root.classList.contains('is-light');
   if (!wanted) {
     scene?.revert();
     scene = null;

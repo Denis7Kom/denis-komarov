@@ -61,7 +61,7 @@ function start() {
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   const update = () => {
-    const on = wide.matches && !reduced.matches && !root.classList.contains('motion-off');
+    const on = wide.matches && !reduced.matches && !root.classList.contains('motion-off') && !root.classList.contains('is-light');
     canvas.classList.toggle('is-on', on);
     cancelAnimationFrame(request);
     if (on && visible) { resize(); request = requestAnimationFrame(draw); }
@@ -73,4 +73,4 @@ function start() {
   reduced.addEventListener('change', update);
   document.addEventListener('motionchange', update);
 }
-if (wide.matches && !reduced.matches) start();
+if (wide.matches && !reduced.matches && !root.classList.contains('is-light')) start();

@@ -99,11 +99,13 @@ Marta liked the Russian page of Denis and adds it to the Home Screen of her phon
 
 Based on SC-DK-06. Actor: visitor.
 
-1. The visitor installs the site from the browser menu («Install app» on Android and computers, «Add to Home Screen» on iPhone).
+1. The visitor installs the site with the button «Install app» in the phone menu or in the footer, or from the browser menu. The button is shown only when the browser can install the site and it is not installed yet. On an iPhone and an iPad, where a site may not open the installation itself, the button shows the two steps: «Share», then «Add to Home Screen». The installation window of Chrome shows screens of the site in the language of the page.
 2. The icon opens the site in its own window, in the language of the page from which it was installed.
 3. The first start with a network saves the pages in all languages, pictures and libraries.
 4. Without a network the site opens from the saved copy.
 5. With a network the page always comes from the site, so a new version is seen at once.
+6. While there is no network, a small note says that the saved copy is shown.
+7. A long press on the icon offers «Work», «Terminal» and «Contact».
 
 Alternatives:
 
@@ -130,6 +132,23 @@ Based on SC-DK-08. Actor: visitor.
 Alternatives: animations stopped or «reduce motion»: everything is in its final place, the wheel works as usual; a finger or no mouse: no light and no leaning; an older browser: the same content without the effect.
 
 Limits: no effect hides text from a screen reader or from a page without scripts. The font of the page is the system one; only the terminal has a font file, and it loads when the terminal is near.
+
+## SC-DK-09 — A client reads the site on an old phone and on a tablet
+
+Paolo has a five-year-old phone with a cracked protector and big fingers. He reads the project cards in the sun without zooming, hits every button at the first try, and the page follows his finger. After the first seconds the pictures on the first screen come to rest and the phone stays cool. In the evening he opens the page on a tablet in both positions: the lines are not so long that he loses his place.
+
+## UC-DK-09 — Read comfortably on a phone, a tablet and a slow device
+
+Based on SC-DK-09. Actor: visitor.
+
+1. The visitor reads on a touch screen. Text is 14 px or larger; the drawing on the first screen is a decoration and may be smaller, from 12 px.
+2. The visitor presses. A button or a separate link is at least 48 px high and wide on a touch screen (WCAG 2.2 asks for 24 px, its strict level for 44 px, Android for 48 dp).
+3. A line of text holds at most about 80 characters on every screen.
+4. The visitor enlarges the text twice or uses a width of 320 px; nothing is cut and the page does not move sideways.
+5. On a touch screen the decorative animations run a few times and stop. The background does not have to be drawn again while the page moves.
+6. A slow device gets the light version of the page: the same content and colours without blur, endless animations, drawn light and smooth wheel. A device is slow when it asks to save data, has at most 2 GB of memory or 2 processor cores, or draws fewer than about 33 frames a second during the first scroll. The choice is kept until the tab is closed.
+
+Alternatives: the browser does not tell the memory (Safari, Firefox): only the measured frames decide.
 
 ## SC-DK-03 — Someone tries to run foreign code on the page
 
@@ -180,9 +199,14 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-27 | UC-DK-02, 1; UC-DK-04, 2 | Read the first screen and press «Email me» in every language | No «LIVE», percent bars or invented address; the letter is prepared in the language of the page |
 | TC-DK-28 | UC-DK-03, 2 | Open a pull request | «Page check» and «Browser check» pass |
 | TC-DK-29 | UC-DK-08, 1 | At 1440 px in every language scroll to each section; read the headings with a screen reader or `textContent` | The words rise and end in place, no letter is cut; the text of the heading is unchanged; the line of «How I work» is full at the end |
-| TC-DK-30 | UC-DK-08, 2 | At 1440 px move the mouse over «What I build» and «Contact» | The light is under the mouse, the edge of the neighbour is lit; the button leans and returns; no block becomes wider |
+| TC-DK-30 | UC-DK-08, 2 | At 1440 px move the mouse over the cards of every section and «Contact» | The light is under the mouse, the edge of the neighbour is lit; the light runs along the edge of the whole card in every group, nothing is drawn around the icon; the button leans and returns; no block becomes wider |
 | TC-DK-31 | UC-DK-08, 3 | Turn the wheel over the page and over the terminal; press a menu link while the page is still moving | The page moves over several frames; the terminal scrolls alone; the menu link wins and the place stays |
 | TC-DK-32 | UC-DK-08, 4 | Open and close the search and a larger screen, also with Escape | The windows appear and disappear, the focus returns, nothing stays over the page |
 | TC-DK-33 | UC-DK-08, 5 | Open the page and do not scroll; then scroll to the terminal and run `help` | The font file is loaded only near the terminal; Russian letters are in the same font |
 | TC-DK-34 | UC-DK-08, 6 | At 1440 and 820 px compare the cards of a row in «What I build», «How I work», «About», «Aviation» | Headings start on one line, texts start on one line |
 | TC-DK-35 | UC-DK-08, alternatives | Repeat TC-DK-29…31 with «reduce motion» and with animations stopped | Everything is in its final place, Lenis is not loaded |
+| TC-DK-36 | UC-DK-09, 1–3 | On a phone (320, 390 px), a tablet (820, 1180 px) in four languages measure text, buttons and lines | Text 14 px or larger, buttons 48 px or larger, no more than 80 characters in a line |
+| TC-DK-37 | UC-DK-09, 4 | At 390 and 820 px set the text to 200 % and the spacing of WCAG 1.4.12 | No sideways scrolling, no cut text |
+| TC-DK-38 | UC-DK-09, 5–6 | On a phone wait on the first screen; open the page with the light version; open it with slow drawing | No endless animation; in the light version no blur, no drawn light, no Lenis, all text visible; slow drawing switches it on |
+| TC-DK-39 | UC-DK-06, 1 | Send the installation event of Chrome; open the page as an iPhone; open the installed site | The button appears and opens the installation; on the iPhone it shows the steps; installed, there is no button |
+| TC-DK-40 | UC-DK-06, 1, 6 and 7 | Read the manifests; switch the network off and on | Screens for a narrow and a wide window and three shortcuts in the language of the page, all files exist; the note appears and disappears |

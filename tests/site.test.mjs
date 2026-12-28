@@ -19,8 +19,10 @@ after(async () => {
   site?.close();
 });
 
-async function open(address, width, height = 900, options = {}) {
+async function open(address, width, height = 900, { weak = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', ...options });
+  // a busy test machine must not get the light version by itself
+  if (!weak) await context.addInitScript(() => { try { sessionStorage.setItem('portfolio-light', 'off'); } catch { /* a page without storage */ } });
   const page = await context.newPage();
   page.problems = [];
   page.on('pageerror', (error) => page.problems.push(String(error)));
@@ -387,6 +389,12 @@ test('TC-DK-30, TC-DK-31: mouse and wheel', async () => {
   assert.equal(light[1][0], '1');
   assert.ok(light[0][1] > 0 && light[1][1] < 0, JSON.stringify(light));
 
+  const small = await page.evaluate(() => [...document.querySelectorAll('.spot-group > .card:not(.tile-big), .spot-group > .education-card')].filter((c) => {
+    const ring = getComputedStyle(c, '::after');
+    return Math.abs(parseFloat(ring.width) - c.clientWidth) > 4 || Math.abs(parseFloat(ring.height) - c.clientHeight) > 4 || ring.filter !== 'none';
+  }).map((c) => c.querySelector('h3').textContent));
+  assert.deepEqual(small, [], 'the light must follow the edge of the whole card');
+
   await page.evaluate(() => { document.querySelector('.console').scrollIntoView({ block: 'center', behavior: 'instant' }); document.querySelectorAll('.console-keys button').forEach((b, i) => { if (i === 1 || i === 4) b.click(); }); document.querySelector('.console-log').scrollTop = 0; });
   await page.waitForTimeout(300);
   await page.locator('.console-log').hover();
@@ -411,4 +419,157 @@ test('TC-DK-33, TC-DK-35: the font and still pages', async () => {
   await walk(still);
   assert.deepEqual(await still.evaluate(() => [Boolean(window.lenis), new DOMMatrix(getComputedStyle(document.querySelector('.process-number'), '::after').transform).a]), [false, 1]);
   await finish(still);
+});
+
+const touch = { hasTouch: true, isMobile: true };
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+
+for (const [width, height] of [[320, 568], [390, 844], [820, 1180], [1180, 820]]) {
+  test(`TC-DK-36 on a touch screen everything is large enough: ${width} px`, async () => {
+    await Promise.all(['', 'ru/', 'it/', 'de/'].map(async (address) => {
+      const page = await open(address, width, height, touch);
+      await walk(page);
+      const found = await page.evaluate(() => {
+        const wrong = [];
+        const name = (element) => `${element.tagName} ${element.className} «${element.textContent.trim().slice(0, 24)}»`;
+        for (const element of document.body.querySelectorAll('*')) {
+          const box = element.getBoundingClientRect();
+          if (box.width < 2 || box.height < 2 || element.closest('svg') || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          const words = [...element.childNodes].filter((node) => node.nodeType === 3 && node.textContent.trim());
+          const size = parseFloat(getComputedStyle(element).fontSize);
+          if (words.length && size < (element.closest('[aria-hidden="true"]') ? 12 : 14)) wrong.push(`${size} px: ${name(element)}`);
+          if (element.matches('a, button, summary, input') && !element.closest('p, li') && (box.height < 47.5 || box.width < 47.5)) wrong.push(`${Math.round(box.width)}×${Math.round(box.height)}: ${name(element)}`);
+          if (element.matches('p') && element.textContent.length > 90) {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const lines = new Set([...range.getClientRects()].map((line) => Math.round(line.bottom / 8))).size;
+            if (element.textContent.trim().length / lines > 84) wrong.push(`${Math.round(element.textContent.trim().length / lines)} characters: ${name(element)}`);
+          }
+        }
+        return wrong;
+      });
+      assert.deepEqual(found, [], address);
+      await finish(page);
+    }));
+  });
+}
+
+test('TC-DK-37 twice larger text and wider spacing do not break the page', async () => {
+  await Promise.all([[390, 844, 'ru/'], [390, 844, 'de/'], [820, 1180, 'ru/'], [820, 1180, 'de/']].map(async ([width, height, address]) => {
+    const page = await open(address, width, height, touch);
+    const sideways = () => page.evaluate(() => {
+      const out = [...document.querySelectorAll('h1, h2, h3, p, a, button, summary, li, .tag, .mini-tag')].filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 1 && element.checkVisibility({ opacityProperty: true }) && !element.closest('[aria-hidden="true"], .marquee-wrap, .command-dialog, .shots') && (box.right > innerWidth + 1 || box.left < -1 || element.scrollWidth > element.clientWidth + 2 && getComputedStyle(element).overflowX === 'hidden');
+      }).map((element) => {
+        const [box, card] = [element, element.parentElement].map((part) => part.getBoundingClientRect());
+        return `${element.tagName} ${element.className} «${element.textContent.trim().slice(0, 30)}» ${Math.round(box.left)}–${Math.round(box.right)} in ${Math.round(card.left)}–${Math.round(card.right)}, screen ${innerWidth}`;
+      });
+      return [document.documentElement.scrollWidth - document.documentElement.clientWidth, out];
+    });
+    await page.evaluate(() => {
+      const spacing = new CSSStyleSheet();
+      spacing.replaceSync('* { line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important } p { margin-bottom:2em!important }');
+      document.adoptedStyleSheets = [spacing];
+    });
+    await walk(page);
+    assert.deepEqual(await sideways(), [0, []], `spacing ${width} ${address}`);
+    await page.evaluate(() => {
+      document.adoptedStyleSheets = [];
+      document.documentElement.style.setProperty('font-size', '200%');
+    });
+    await page.waitForTimeout(300);
+    assert.deepEqual(await sideways(), [0, []], `200 % ${width} ${address}`);
+    await finish(page);
+  }));
+});
+
+test('TC-DK-38 the animations of a touch screen come to rest', async () => {
+  const page = await open('ru/', 390, 844, touch);
+  await page.waitForTimeout(5500);
+  const running = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.playState === 'running' && animation.timeline instanceof DocumentTimeline)
+    .map((animation) => animation.animationName));
+  assert.deepEqual(running, []);
+  await finish(page);
+});
+
+test('TC-DK-38 a slow device gets the light version', async () => {
+  const page = await open('ru/', 1440, 900, { weak: true });
+  // frames that come 50 ms apart
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (act) => frame(() => setTimeout(() => act(performance.now()), 50));
+  });
+  const light = () => page.evaluate(() => document.documentElement.classList.contains('is-light'));
+  for (let step = 0; step < 100 && !await light(); step += 1) {
+    await page.evaluate(() => { scrollBy({ top: 40, behavior: 'instant' }); });
+    await page.waitForTimeout(80);
+  }
+  assert.ok(await light(), 'slow frames were not noticed');
+  await page.reload();
+  await page.waitForTimeout(400);
+  assert.ok(await light(), 'the choice was not kept');
+  await walk(page);
+  const state = await page.evaluate(() => ({
+    blur: [...document.querySelectorAll('body *')].filter((element) => getComputedStyle(element).backdropFilter !== 'none').length,
+    drawn: [...document.querySelectorAll('canvas')].filter((canvas) => canvas.checkVisibility()).length,
+    lenis: document.documentElement.classList.contains('lenis'),
+    hidden: [...document.querySelectorAll('.reveal')].filter((part) => getComputedStyle(part).opacity !== '1').length,
+    endless: document.getAnimations().filter((animation) => animation.effect.getTiming().iterations === Infinity).length,
+  }));
+  assert.deepEqual(state, { blur: 0, drawn: 0, lenis: false, hidden: 0, endless: 0 });
+  await finish(page);
+});
+
+test('TC-DK-39 the site offers its installation', async () => {
+  const chrome = await open('', 390, 844, touch);
+  const button = chrome.locator('.site-footer .install-open, footer .install-open').last();
+  assert.equal(await button.isVisible(), false);
+  await chrome.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = () => { window.asked = true; };
+    window.dispatchEvent(event);
+    window.stopped = event.defaultPrevented;
+  });
+  await button.click();
+  assert.deepEqual(await chrome.evaluate(() => [window.stopped, window.asked]), [true, true]);
+  assert.equal(await button.isVisible(), false);
+  await finish(chrome);
+
+  const phone = await open('ru/', 390, 844, { ...touch, userAgent: IPHONE });
+  await phone.locator('.quick-menu > summary').click();
+  await phone.locator('.quick-menu-panel .install-open').click();
+  assert.match(await phone.locator('.install-help').innerText(), /Поделиться[\s\S]*Домой/);
+  await phone.locator('.install-help button').click();
+  assert.equal(await phone.locator('.install-help').isVisible(), false);
+  await finish(phone);
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: IPHONE, serviceWorkers: 'block' });
+  await context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  const installed = await context.newPage();
+  await installed.goto(site.url);
+  await installed.waitForTimeout(300);
+  assert.equal(await installed.locator('.install-open:not([hidden])').count(), 0);
+  await context.close();
+});
+
+test('TC-DK-40 the installation window, the shortcuts and the note about the network', async () => {
+  const words = { '': 'Work', 'ru/': 'Проекты', 'it/': 'Progetti', 'de/': 'Projekte' };
+  for (const [address, work] of Object.entries(words)) {
+    const base = site.url + address;
+    const manifest = await (await fetch(`${base}manifest.webmanifest`)).json();
+    assert.deepEqual([...new Set(manifest.screenshots.map((picture) => picture.form_factor))], ['narrow', 'wide']);
+    assert.equal(manifest.shortcuts.length, 3);
+    assert.equal(manifest.shortcuts[0].name, work);
+    for (const { src } of [...manifest.screenshots, ...manifest.icons]) assert.equal((await fetch(new URL(src, base))).status, 200, src);
+  }
+  const page = await open('ru/', 390, 844, touch);
+  const note = page.locator('.offline-note');
+  assert.equal(await note.isVisible(), false);
+  await page.context().setOffline(true);
+  await note.waitFor({ state: 'visible' });
+  await page.context().setOffline(false);
+  await note.waitFor({ state: 'hidden' });
+  await finish(page);
 });

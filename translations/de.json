@@ -205,5 +205,10 @@
   "Discord Bot «Airline Manager»": "Discord-Bot «Airline Manager»",
   "Node.js test runner": "Node.js-Tests",
   "Firestore emulator": "Firestore-Emulator",
-  "Web Security": "Websicherheit"
+  "Web Security": "Websicherheit",
+  "Install app": "App installieren",
+  "Press «Share» in the browser.": "Tippe im Browser auf «Teilen».",
+  "Choose «Add to Home Screen».": "Wähle «Zum Home-Bildschirm».",
+  "Got it": "Verstanden",
+  "No network: this is the saved copy.": "Kein Netz: Das ist die gespeicherte Kopie."
 }

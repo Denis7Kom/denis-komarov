@@ -1541,19 +1541,6 @@ h2 {
   isolation: isolate;
 }
 
-.creative-card::after {
-  content: "";
-  position: absolute;
-  inset: auto 18px 18px auto;
-  width: 88px;
-  height: 88px;
-  z-index: -1;
-  border-radius: 28px;
-  background: radial-gradient(circle, rgba(255,106,0,0.28), transparent 68%);
-  filter: blur(8px);
-  opacity: 0.9;
-}
-
 .creative-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1564,18 +1551,6 @@ h2 {
 .lab-card {
   min-height: 230px;
   isolation: isolate;
-}
-
-.lab-card::after {
-  content: "";
-  position: absolute;
-  inset: auto 18px 18px auto;
-  width: 86px;
-  height: 86px;
-  z-index: -1;
-  border-radius: 28px;
-  background: radial-gradient(circle, rgba(255,106,0,0.34), transparent 68%);
-  filter: blur(8px);
 }
 
 .cta {

@@ -30,16 +30,17 @@
   <meta name="apple-mobile-web-app-title" content="Denis Komarov" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png" />
-  <link rel="stylesheet" href="../assets/css/site.css?v=8d567d13" />
+  <link rel="stylesheet" href="../assets/css/site.css?v=c8107bb5" />
   <link rel="stylesheet" href="../assets/css/explore.css?v=70214d70" />
-  <link rel="stylesheet" href="../assets/css/effects.css?v=66abbbb2" />
+  <link rel="stylesheet" href="../assets/css/effects.css?v=7738a844" />
+  <link rel="stylesheet" href="../assets/css/touch.css?v=b65d2d24" />
   <link rel="canonical" href="https://denis7kom.github.io/denis-komarov/it/" />
   <link rel="alternate" hreflang="en" href="https://denis7kom.github.io/denis-komarov/" />
   <link rel="alternate" hreflang="ru" href="https://denis7kom.github.io/denis-komarov/ru/" />
   <link rel="alternate" hreflang="it" href="https://denis7kom.github.io/denis-komarov/it/" />
   <link rel="alternate" hreflang="de" href="https://denis7kom.github.io/denis-komarov/de/" />
   <link rel="alternate" hreflang="x-default" href="https://denis7kom.github.io/denis-komarov/" />
-  <script src="../assets/js/site.js?v=c4313962" defer></script>
+  <script src="../assets/js/site.js?v=66afd11a" defer></script>
   <title>Denis Komarov — Sviluppatore web</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050403'/%3E%3Cpath d='M16 14h12c12 0 20 7 20 18s-8 18-20 18H16V14zm8 8v20h5c7 0 11-4 11-10s-4-10-11-10h-5z' fill='%23ffd166'/%3E%3Cpath d='M38 14h8L34 32l13 18h-9L27 34v16h-8V14h8v16L38 14z' fill='%23ff7a18' opacity='.95'/%3E%3C/svg%3E" type="image/svg+xml" />
 </head>
@@ -101,6 +102,7 @@
           <nav class="quick-menu-panel" aria-label="Navigazione principale">
             <a href="#work">Progetti</a><a href="#about">Chi sono</a><a href="#services">Cosa creo</a>
             <a href="#stack">Stack</a><a href="#aviation">Aviazione</a><a href="#contact">Contatti</a>
+            <button class="install-open" type="button" hidden>Installa l’app</button>
           </nav>
         </details>
       </div>
@@ -913,6 +915,7 @@
       <div class="footer-end">
         <p>Costruiamo qualcosa insieme!</p>
         <div class="footer-line">
+          <button class="install-open" type="button" hidden>Installa l’app</button>
           <button class="motion-toggle" type="button" data-pause="Ferma le animazioni" data-play="Attiva le animazioni">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="motion-pause" d="M9 6v12M15 6v12"/><path class="motion-play" d="M8 5.5v13l10-6.5z" stroke-linejoin="round"/></svg>
             <span class="motion-label">Ferma le animazioni</span>
@@ -923,16 +926,26 @@
   </footer>
 
 
+  <dialog class="install-help" aria-label="Installa l’app">
+    <p><strong>Installa l’app</strong></p>
+    <ol>
+      <li>Premi «Condividi» nel browser.</li>
+      <li>Scegli «Aggiungi alla schermata Home».</li>
+    </ol>
+    <button class="btn btn-primary" type="button">Ho capito</button>
+  </dialog>
+  <p class="offline-note" role="status" hidden>Nessuna rete: questa è la copia salvata.</p>
+
   <dialog class="command-dialog" aria-label="Navigazione rapida">
     <div class="command-search-row"><span class="command-search-icon" aria-hidden="true">⌕</span><input class="command-query" type="search" autocomplete="off" placeholder="Sezione, progetto o tecnologia…" aria-label="Cerca nel sito"><button class="command-close" type="button" aria-label="Chiudi">Esc</button></div>
     <p class="visually-hidden command-count" role="status"></p>
     <div class="command-results"></div>
     <div class="command-hint">↑ ↓ per scegliere · Invio per aprire · Esc per chiudere</div>
   </dialog>
-<script type="module" src="../assets/js/projects.js?v=b1199789"></script>
+<script type="module" src="../assets/js/projects.js?v=87467ffb"></script>
 <script type="module" src="../assets/js/tech-map.js?v=5af1fe3f"></script>
 <script type="module" src="../assets/js/terminal.js?v=7081aede"></script>
-<script type="module" src="../assets/js/hero-light.js?v=0384b806"></script>
-<script type="module" src="../assets/js/effects.js?v=58979781"></script>
+<script type="module" src="../assets/js/hero-light.js?v=63d5dc96"></script>
+<script type="module" src="../assets/js/effects.js?v=e4e2d669"></script>
 <script type="module" src="../version-badge.js"></script></body>
 </html>

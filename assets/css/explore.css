@@ -129,6 +129,7 @@
 /* technology map */
 .stack-layout { display:grid;gap:16px; }
 .tech-map { margin-top:18px; }
+.tech-map.is-counting { visibility:hidden; }
 .tech-map svg { display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y; }
 .tech-map path { fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.24;transition:opacity .2s,stroke-width .2s; }
 .tech-map rect { fill:#1b120b;stroke:rgba(255,184,77,.26);transition:.2s; }

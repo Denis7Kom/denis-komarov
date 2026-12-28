@@ -1,17 +1,17 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = '2c711a007485';
+const VERSION = '6954c8556b76';
 const CORE = [
   './',
   './ru/',
   './it/',
   './de/',
   './assets/css/site.css?v=ef35b3d1',
-  './assets/css/explore.css?v=387e3ff6',
+  './assets/css/explore.css?v=bf9a2f8c',
   './assets/js/site.js?v=771c4b98',
   './assets/js/projects.js?v=1472d5d0',
-  './assets/js/tech-map.js?v=170384ec',
+  './assets/js/tech-map.js?v=2bda1129',
   './assets/js/terminal.js?v=43463efa',
   './assets/js/hero-light.js?v=0384b806',
   './version-badge.js',

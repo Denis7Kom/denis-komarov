@@ -65,8 +65,16 @@ async function look(strong) {
   }
   one('a[href="#contact"]').click();
   expect(await until(() => Math.abs(one('#contact').getBoundingClientRect().top) < innerHeight), 'the link to «Contact» does not work');
-  if (strong) expect(await until(() => performance.getEntriesByType('resource').some((file) => file.name.endsWith('strong.css'))), 'no effects');
-  return problems;
+  let note = strong ? 'effects' : '';
+  if (strong && !await until(() => document.querySelector('.sparks'))) {
+    // the settings of the machine may forbid the effects (UC-DK-11, alternatives); then their absence is right
+    const forbids = ['(prefers-reduced-motion: reduce)', '(prefers-contrast: more)', '(prefers-reduced-transparency: reduce)', 'not all and (hover: hover) and (pointer: fine)', '(max-width: 999px)']
+      .filter((rule) => matchMedia(rule).matches);
+    if (!document.createElement('canvas').getContext('webgl')) forbids.push('no WebGL');
+    expect(forbids.length, `no effects, page classes: ${document.documentElement.className}`);
+    note = `without effects because of ${forbids.join(', ')}`;
+  }
+  return { problems, note };
 }
 
 const site = await serve();
@@ -91,14 +99,14 @@ try {
     await call('POST', `${session}/url`, { url: site.url + language });
     if (strong) {
       // the effects of a strong computer, without the measurement (UC-DK-11)
-      await call('POST', `${session}/execute/sync`, { script: "sessionStorage.setItem('portfolio-strong', 'on')", args: [] });
+      await call('POST', `${session}/execute/sync`, { script: "sessionStorage.setItem('portfolio-strong', 'on');sessionStorage.setItem('portfolio-light', 'off')", args: [] });
       await call('POST', `${session}/refresh`, {});
     }
-    const problems = await call('POST', `${session}/execute/async`, {
-      script: `const done = arguments[arguments.length - 1]; (${look})(${Boolean(strong)}).then(done, (error) => done([String(error)]));`, args: [],
+    const { problems, note } = await call('POST', `${session}/execute/async`, {
+      script: `const done = arguments[arguments.length - 1]; (${look})(${Boolean(strong)}).then(done, (error) => done({ problems: [String(error)], note: '' }));`, args: [],
     });
     failed ||= problems.length > 0;
-    console.log(problems.length ? 'FAILED' : 'ok', width, language || 'en', strong || '', problems.join('; '));
+    console.log(problems.length ? 'FAILED' : 'ok', width, language || 'en', note, problems.join('; '));
   }
 } catch (error) {
   failed = true;

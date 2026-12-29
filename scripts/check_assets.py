@@ -38,7 +38,8 @@ def worker_lists(html, pages):
         f"./{path.relative_to(ROOT).as_posix()}"
         for folder in ("projects", "vendor", "icons", "fonts")
         for path in (ROOT / "assets" / folder).rglob("*")
-        if path.suffix in {".webp", ".png", ".js", ".woff2"}
+        # a small picture is replaced by the large one without a network
+        if path.suffix in {".webp", ".png", ".js", ".woff2"} and not path.stem.endswith("-720")
     )
     digest = hashlib.sha256("".join([html, *pages.values()]).replace("\r\n", "\n").encode())
     for path in rest:
@@ -81,7 +82,7 @@ def main():
         errors.append("inline styles and event attributes are blocked by the CSP")
     if re.search(r'<(?:script|link|img)[^>]+(?:src|href)="(?:https?:)?//(?!denis7kom\.github\.io/)', html):
         errors.append("a script, style or picture is loaded from another site")
-    for path in re.findall(r'(?:src|href)="\./([^"?]+)', html):
+    for path in re.findall(r'(?:src|href)="\./([^"?]+)', html) + re.findall(r'\./([^" ]+) \d+w', html):
         if not (ROOT / path).exists():
             errors.append(f"missing file: {path}")
     pages, problems = build_pages.build(html)

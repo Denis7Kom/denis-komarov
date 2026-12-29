@@ -3,7 +3,6 @@
 const year = document.querySelector('#year');
 year.textContent = new Date().getFullYear();
 
-const progress = document.querySelector('.scroll-progress span');
 const glow = document.querySelector('.cursor-glow');
 
 const root = document.documentElement;
@@ -70,9 +69,13 @@ new ResizeObserver(() => {
   sectionTops = sections.map((section) => section.offsetTop - 120);
 }).observe(document.body);
 
-onScroll(() => {
-  progress.style.setProperty('--progress', scrollable > 0 ? window.scrollY / scrollable : 0);
-});
+// newer browsers move the line by themselves (access.css), without a script on every frame
+if (!CSS.supports('animation-timeline: scroll()')) {
+  const progress = document.querySelector('.scroll-progress span');
+  onScroll(() => {
+    progress.style.setProperty('--progress', scrollable > 0 ? window.scrollY / scrollable : 0);
+  });
+}
 
 // a ride over many screens shows places where nothing has appeared yet, so a far place opens at once
 function prepareJump(target) {
@@ -163,8 +166,11 @@ onScroll(() => {
   const now = sections[index]?.id ?? '';
   if (now === currentSection) return;
   currentSection = now;
-  navLinks.forEach((link) => {
-    link.classList.toggle('active', link.getAttribute('href') === '#' + currentSection);
+  document.querySelectorAll('.nav-links a, .quick-menu-panel a').forEach((link) => {
+    const active = link.getAttribute('href') === '#' + currentSection;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
   });
 });
 
@@ -333,10 +339,6 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
   document.addEventListener('click',e => {
     menus.forEach(menu=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
   });
-  const sync = () => {
-    const active=links.find(link=>link.classList.contains('active'))?.getAttribute('href');
-    mobileLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')===active));
-  };
   let ticking=false;
   window.addEventListener('scroll',()=>{
     if(ticking)return;
@@ -345,7 +347,6 @@ document.querySelectorAll('.lang-btn').forEach((link) => {
       header.classList.toggle('is-scrolled',window.scrollY>35);
       topButton.classList.toggle('is-visible',window.scrollY>620);
       farSearch.classList.toggle('is-visible',window.scrollY>620);
-      sync();
       ticking=false;
     });
   },{passive:true});

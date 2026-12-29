@@ -147,8 +147,27 @@ Based on SC-DK-09. Actor: visitor.
 4. The visitor enlarges the text twice or uses a width of 320 px; nothing is cut and the page does not move sideways.
 5. On a touch screen the decorative animations run a few times and stop. The background does not have to be drawn again while the page moves.
 6. A slow device gets the light version of the page: the same content and colours without blur, endless animations, drawn light and smooth wheel. A device is slow when it asks to save data, has at most 2 GB of memory or 2 processor cores, or draws fewer than about 33 frames a second during the first scroll. The choice is kept until the tab is closed.
+7. A phone gets pictures of its own size. While the page moves, the browser moves the progress line by itself, without a script on every frame.
 
 Alternatives: the browser does not tell the memory (Safari, Firefox): only the measured frames decide.
+
+## SC-DK-10 — A person with low vision applies the usual aids
+
+Marta sees badly. In Windows she uses a contrast theme, on her phone «Increase contrast» and «Reduce transparency». She walks through the page with Tab: every stop has a name, the yellow frame is always in sight and no floating button lies on it. A screen reader pronounces the English words in English and says which section is current. Her brother opens the same page in Firefox and Safari and sees the same.
+
+## UC-DK-10 — Use the page with the aids of the system, by international rules
+
+Based on SC-DK-10. Actor: visitor. The measure is WCAG 2.2, level AA (EN 301 549 in Europe names the same criteria), and level AAA for contrast when the visitor asks for more contrast.
+
+1. Text has a contrast of 4.5 : 1 or more with what is really drawn behind it, large text 3 : 1. Logotypes are an exception of the standard.
+2. When the system asks for more contrast, it is 7 : 1 and 4.5 : 1, and blocks have solid backgrounds and clear borders.
+3. When the system asks for less transparency, nothing is blurred and panels are solid.
+4. In a contrast theme of Windows all text, buttons and links are in the colours of the theme, headings are not cut, decorative light is gone.
+5. Tab stops only at things that do something or scroll; each has a name and a visible frame, is on the screen and is not covered.
+6. The visible words of a button are part of its name, so voice control finds it. The current section is marked for a screen reader.
+7. The page works the same in Chrome, Firefox and Safari.
+
+Alternatives: an old browser does not know such a request: the ordinary look, which meets item 1.
 
 ## SC-DK-03 — Someone tries to run foreign code on the page
 
@@ -210,3 +229,10 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-38 | UC-DK-09, 5–6 | On a phone wait on the first screen; open the page with the light version; open it with slow drawing | No endless animation; in the light version no blur, no drawn light, no Lenis, all text visible; slow drawing switches it on |
 | TC-DK-39 | UC-DK-06, 1 | Send the installation event of Chrome; open the page as an iPhone; open the installed site | The button appears and opens the installation; on the iPhone it shows the steps; installed, there is no button |
 | TC-DK-40 | UC-DK-06, 1, 6 and 7 | Read the manifests; switch the network off and on | Screens for a narrow and a wide window and three shortcuts in the language of the page, all files exist; the note appears and disappears |
+| TC-DK-41 | UC-DK-10, 1–2 | Compare the colour of every text with the pixels behind it, at 1440 and 390 px; repeat with «more contrast» | 4.5 : 1 (large text 3 : 1); with «more contrast» 7 : 1 (large text 4.5 : 1); logotypes are left out |
+| TC-DK-42 | UC-DK-10, 5–6 | Walk through the page with Tab at 1440 and 390 px | Every stop has a name and a frame, is on the screen and is not covered |
+| TC-DK-43 | UC-DK-10, 5–6 | Check the menu, languages, search, a larger screen, open tiles, the installation help and the light version with axe | No violations, including target size and names that contain the visible words |
+| TC-DK-44 | UC-DK-10, 3–4 | Open the page with a contrast theme and with «less transparency» | Text in the colours of the theme, headings keep all lines, buttons have borders; no blur |
+| TC-DK-45 | UC-DK-09, 7 | On a 360 px phone open the page, then scroll to the end | Before scrolling at most 300 KB and 25 files; pictures are at most 720 px wide; scrolling does not recalculate styles on every frame |
+| TC-DK-46 | UC-DK-06, 3 | Save the site, switch the network off, open it on a phone | Pictures appear although only the large ones are saved |
+| TC-DK-47 | UC-DK-10, 7 | Open the page in Firefox and Safari: scroll, search, terminal, tile, larger screen, map | Everything works, nothing leaves the screen, no hidden text |

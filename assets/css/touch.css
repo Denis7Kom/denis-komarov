@@ -51,7 +51,10 @@
 .is-light body::before { position:absolute;height:100vh; }
 .is-light .cursor-glow { display:none; }
 .is-light body::after { display:none; }
-.is-light *,.is-light *::before,.is-light *::after { -webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important; }
+/* named one by one: a rule for every element would make a slow device calculate the whole page again */
+.is-light :is(.floating-chip,.quick-menu-panel,.lang-panel,.tile-more > summary,.shot-larger),
+.is-light :is(.command-dialog,.viewer)::backdrop { -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
+.is-light .reveal { transition:none;transform:none;opacity:1; }
 .is-light :is(.logo-mark,.header-logo-mark,.status-dot,.product-card,.route-line,.floating-chip,.gradient-text,.marquee,.tile-cover),
 .is-light :is(.logo-mark,.header-logo-mark,.status-dot,.product-card,.route-line)::before,
 .is-light :is(.logo-mark,.header-logo-mark,.status-dot,.product-card,.route-line)::after { animation:none!important; }

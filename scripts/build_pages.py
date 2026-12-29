@@ -108,6 +108,7 @@ def translate_page(page, lang, words):
     if (scripts, hashes) != (1, 1):
         raise ValueError("Expected one inline script and one CSP hash in index.html")
     page = re.sub(r'((?:src|href)=")\./', r"\1../", page)
+    page = re.sub(r'srcset="[^"]+"', lambda match: match[0].replace("./", "../"), page)
     return replace_once(page, 'href="../manifest.webmanifest"', 'href="./manifest.webmanifest"')
 
 

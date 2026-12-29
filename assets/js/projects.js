@@ -128,7 +128,7 @@ for (const story of showcase.querySelectorAll('.case')) {
     viewer.setAttribute('aria-label', name);
     viewerRow.replaceChildren(...pictures.map((picture, i) => {
       const copy = new Image(picture.width, picture.height);
-      copy.src = picture.currentSrc || picture.src;
+      copy.src = picture.src;
       copy.alt = `${name}, ${i + 1} / ${pictures.length}`;
       return copy;
     }));

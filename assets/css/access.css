@@ -1,0 +1,48 @@
+/* UC-DK-10: the aids of the system; UC-DK-09, 7: cheap scrolling */
+
+/* a focused element does not stop under the floating buttons */
+html { scroll-padding-bottom:96px; }
+.console-input:focus-visible { outline:2px solid #ffd166;outline-offset:2px;border-radius:8px; }
+.trusted-row { color:var(--muted); }
+.marquee span { color:var(--muted); }
+@media (max-width:720px) { .marquee { opacity:1; } }
+
+/* the browser moves the line without a script; it only follows the reader, so it stays with stopped animations */
+@supports (animation-timeline:scroll()) {
+  .scroll-progress span { animation:ride linear both!important;animation-timeline:scroll(root)!important; }
+  @keyframes ride { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+}
+
+@media (prefers-reduced-transparency:reduce) {
+  .floating-chip,.quick-menu-panel,.lang-panel,.tile-more > summary,.shot-larger { -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#140d07!important; }
+  .command-dialog::backdrop,.viewer::backdrop,.install-help::backdrop { -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#050403!important; }
+  .site-header,.site-header.is-scrolled { background:#070605; }
+}
+
+@media (prefers-contrast:more) {
+  :root { --muted:#f6ecdd;--muted-2:#f6ecdd;--text:#fff; }
+  body { background:#050403; }
+  body::before,body::after,.cursor-glow { display:none; }
+  :is(.card,.lab-card,.creative-card,.profile-card,.bio-card,.education-card,.process-step,.case,.cta,.console,.tile,.stack-group,.dash-card,.terminal,.eyebrow,.trusted-pill,.tag,.mini-tag,.floating-chip) {
+    background-color:#0d0906!important;background-image:none!important;border-color:#ffd166!important;
+  }
+  :is(.card,.education-card,.cta,.profile-card)::before,:is(.card,.education-card,.cta,.profile-card)::after { display:none; }
+  :is(p,li,small,.tag,.mini-tag,.trusted-pill,.marquee span,.browser-url,.project-version,.motion-toggle,.command-hint) { color:#f6ecdd!important;opacity:1!important; }
+  :is(.section-kicker,.education-label,.logo-wordmark span) { color:#ffd166!important; }
+  .tile-text { background:linear-gradient(transparent,#050403 34%)!important; }
+  .hero .gradient-text { background:none!important;-webkit-text-fill-color:#ffd166;color:#ffd166; }
+  :where(a,button,summary,input):focus-visible { outline-width:4px; }
+}
+
+/* a contrast theme of Windows */
+@media (forced-colors:active) {
+  body::before,body::after,.cursor-glow,.header-signature,
+  :is(.card,.education-card,.cta,.profile-card,.hero,.hero-visual)::before,:is(.card,.education-card,.cta,.profile-card,.hero,.hero-visual)::after { display:none!important; }
+  /* the plate behind every line would cut the line above it */
+  h1,h1 *,h2,h2 *,h3 { forced-color-adjust:none;color:CanvasText!important;-webkit-text-fill-color:CanvasText;background:none!important; }
+  .tile :is(h3,strong) { background:Canvas!important; }
+  :is(.btn,.nav-cta,.project-link,.contact-link,.back-top,.motion-toggle,.install-open,.console-keys button,.command-close,.viewer-bar button) { border:1px solid ButtonText!important; }
+  .nav-links .active { text-decoration:underline; }
+  .scroll-progress span { background:Highlight; }
+  .status-dot { background:CanvasText; }
+}

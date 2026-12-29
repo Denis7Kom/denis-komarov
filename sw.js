@@ -1,7 +1,7 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = '56466837781a';
+const VERSION = 'aa98c4d8d079';
 const CORE = [
   './',
   './ru/',
@@ -10,13 +10,14 @@ const CORE = [
   './assets/css/site.css?v=c8107bb5',
   './assets/css/explore.css?v=70214d70',
   './assets/css/effects.css?v=7738a844',
-  './assets/css/touch.css?v=b65d2d24',
-  './assets/js/site.js?v=66afd11a',
-  './assets/js/projects.js?v=87467ffb',
+  './assets/css/touch.css?v=4411ff32',
+  './assets/css/access.css?v=f49567e1',
+  './assets/js/site.js?v=4732c77e',
+  './assets/js/projects.js?v=d9bd056c',
   './assets/js/tech-map.js?v=5af1fe3f',
   './assets/js/terminal.js?v=7081aede',
   './assets/js/hero-light.js?v=63d5dc96',
-  './assets/js/effects.js?v=e4e2d669',
+  './assets/js/effects.js?v=736004d5',
   './version-badge.js',
 ];
 const REST = [
@@ -108,9 +109,16 @@ async function fromCopy(event) {
   const cache = await caches.open(CACHE);
   const saved = await cache.match(event.request);
   if (saved) return saved;
-  const response = await fetch(event.request);
-  event.waitUntil(save(event.request, response.clone()));
-  return response;
+  try {
+    const response = await fetch(event.request);
+    event.waitUntil(save(event.request, response.clone()));
+    return response;
+  } catch (error) {
+    // only the large pictures are saved for reading without a network
+    const large = await cache.match(event.request.url.replace('-720.webp', '.webp'));
+    if (large) return large;
+    throw error;
+  }
 }
 
 self.addEventListener('fetch', (event) => {

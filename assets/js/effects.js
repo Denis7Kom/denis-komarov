@@ -6,7 +6,7 @@ const isStill = () => reduced.matches || root.classList.contains('motion-off');
 const isLight = () => root.classList.contains('is-light');
 
 // the spaces stay ordinary text, so the heading reads and copies as before
-for (const heading of document.querySelectorAll('.section-head h2, .cta h2')) {
+for (const heading of isLight() ? [] : document.querySelectorAll('.section-head h2, .cta h2')) {
   const parts = heading.textContent.trim().split(/\s+/).flatMap((word) => {
     const span = document.createElement('span');
     span.className = 'word';

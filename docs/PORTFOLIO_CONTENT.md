@@ -170,6 +170,24 @@ Based on SC-DK-10. Actor: visitor. The measure is WCAG 2.2, level AA (EN 301 549
 
 Alternatives: an old browser does not know such a request: the ordinary look, which meets item 1.
 
+## SC-DK-11 — A visitor with a powerful computer gets a show
+
+Andrea opens the page on a computer with a good graphics card. Embers rise in the warm light of the first screen and drift away from the mouse, the panel on the right turns after it. Sparks follow the pointer and scatter at every press. The project tiles lean towards the pointer like real cards, and their pictures lie deeper than their titles. The screens of the stories stand up from the page while Andrea scrolls. On the map light runs along the lines of the chosen technology. A friend opens the same address on an old laptop: no embers, but the page is just as quick as before.
+
+## UC-DK-11 — See more effects on a strong computer
+
+Based on SC-DK-11. Actor: visitor.
+
+1. The page decides that the computer is strong. All of these are needed: a mouse, a window of 1000 px or wider, 8 processor cores, 8 GB of memory (where the browser tells it), drawing by a graphics card, and at least 48 frames a second in a short measurement after the page has loaded.
+2. Only then the page downloads the extra files (`assets/strong/`). Everyone else downloads nothing more.
+3. The visitor sees: embers on the first screen, a panel that turns after the mouse, sparks behind the pointer and at a press, leaning project tiles with depth and a glare, screens of the stories that stand up while scrolling, running light on the chosen lines of the map.
+4. The page goes on measuring. When it draws fewer than about 40 frames a second with the effects, it removes them until the tab is closed.
+5. «Stop animations» stops all of it, and «Turn on animations» brings it back.
+
+Alternatives: «reduce motion», «more contrast», «less transparency», a contrast theme, saving of data, the light version, a phone or a tablet: the page without these effects.
+
+Limits: an effect never hides or moves text away, catches no press and is not read by a screen reader. An open project does not lean, so that its text is easy to read.
+
 ## SC-DK-03 — Someone tries to run foreign code on the page
 
 Denis makes a mistake in a later change and text from outside reaches the page as HTML with a script. The browser refuses to run it, because the page allows only its own files.
@@ -236,5 +254,8 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-44 | UC-DK-10, 3–4 | Open the page with a contrast theme and with «less transparency» | Text in the colours of the theme, headings keep all lines, buttons have borders; no blur |
 | TC-DK-45 | UC-DK-09, 7 | On a 360 px phone open the page, then scroll to the end | Before scrolling at most 300 KB and 25 files; pictures are at most 720 px wide; scrolling does not recalculate styles on every frame |
 | TC-DK-46 | UC-DK-06, 3 | Save the site, switch the network off, open it on a phone | Pictures appear although only the large ones are saved |
-| TC-DK-47 | UC-DK-10, 7 | Open the page in Firefox and Safari: scroll, search, terminal, tile, larger screen, map | Everything works, nothing leaves the screen, no hidden text |
+| TC-DK-47 | UC-DK-10, 7 | Open the page in Firefox and Safari, also with the effects of a strong computer: scroll, search, terminal, tile, larger screen, map | Everything works, nothing leaves the screen, no hidden text |
 | TC-DK-48 | UC-DK-09, 8 | On a 360 px phone with a processor slowed 4 times press the menu, the search, a tile, a larger screen | Every answer is drawn within 500 ms (the target of Web Vitals is 200 ms, the rest is a reserve for a busy test machine) |
+| TC-DK-49 | UC-DK-11, 1–2 and alternatives | Open the page as a strong computer, as a computer with 4 cores, as a phone, with «reduce motion», «more contrast» and the light version | Only the strong computer downloads `assets/strong/`; the others look and weigh as before |
+| TC-DK-50 | UC-DK-11, 3 and 5 | On a strong computer move the mouse over the first screen, the tiles, the map; press; open a tile; press «Stop animations» and again | The embers and sparks are drawn, the tile leans and returns, an open tile does not lean, links work under the drawing, nothing moves sideways; the button stops and returns everything; no violations by axe |
+| TC-DK-51 | UC-DK-11, 4 | On a strong computer slow the drawing down | The effects disappear, the canvases are removed, and they do not return in this tab |

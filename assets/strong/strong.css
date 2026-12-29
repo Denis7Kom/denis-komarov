@@ -1,0 +1,39 @@
+/* UC-DK-11: only for a strong computer; strong.js adds this file and the class is-strong */
+@property --turn-x { syntax:"<number>"; inherits:true; initial-value:0; }
+@property --turn-y { syntax:"<number>"; inherits:true; initial-value:0; }
+.embers,.sparks { pointer-events:none;opacity:0;transition:opacity .8s; }
+.embers { position:absolute;inset:0;z-index:-1;width:100%;height:100%; }
+.sparks { position:fixed;inset:0;z-index:90;width:100vw;height:100vh; }
+.is-strong :is(.embers,.sparks) { opacity:1; }
+
+/* the panel of the first screen turns after the mouse */
+.is-strong .hero-visual:not(.reveal-wait) {
+  transform:perspective(1300px) rotateX(calc(var(--turn-x) * -5deg)) rotateY(calc(var(--turn-y) * 8deg));
+  transition:--turn-x .5s var(--fx-ease),--turn-y .5s var(--fx-ease),opacity .7s;
+}
+.is-strong .floating-chip { translate:calc(var(--turn-y) * 20px) calc(var(--turn-x) * 14px); }
+
+/* a project leans like a card in the hand; its picture lies deeper than its title */
+.is-strong .tile:not(.reveal-wait) { transition:--turn-x .3s var(--fx-ease),--turn-y .3s var(--fx-ease),opacity .7s,border-color .22s,box-shadow .3s; }
+.is-strong .tile:not(.reveal-wait):not(:has(> .tile-more[open])) {
+  transform:perspective(1100px) rotateX(calc(var(--turn-x) * -6deg)) rotateY(calc(var(--turn-y) * 8deg));
+}
+.is-strong .tile:hover:not(:has(> .tile-more[open])) { z-index:2;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 60px rgba(255,120,20,.14); }
+.is-strong .tile :is(.shots,.tile-cover) { scale:1.05;translate:calc(var(--turn-y) * -9px) calc(var(--turn-x) * -7px); }
+.is-strong .tile:not(:has(> .tile-more[open])) .tile-text > * { translate:calc(var(--turn-y) * 6px) calc(var(--turn-x) * 4px); }
+.is-strong .tile::before {
+  content:"";display:block;position:absolute;inset:0;z-index:2;width:auto;height:auto;border-radius:inherit;pointer-events:none;opacity:0;filter:none;
+  background:radial-gradient(420px circle at calc(50% + var(--turn-y) * 50%) calc(50% + var(--turn-x) * 50%),rgba(255,226,170,.2),transparent 70%);
+  transition:opacity .3s;
+}
+.is-strong .tile:hover:not(:has(> .tile-more[open]))::before { opacity:1; }
+
+/* the screens of the stories stand up from the page */
+@supports (animation-timeline:view()) {
+  .is-strong .case-media { animation:stand-up linear both;animation-timeline:view();animation-range:entry 0% cover 38%; }
+}
+@keyframes stand-up { from { transform:perspective(1200px) rotateX(24deg) scale(.9);transform-origin:50% 100%; } to { transform:none;transform-origin:50% 100%; } }
+
+/* light runs along the chosen lines of the map */
+.is-strong .tech-map .has-focus path.is-on { stroke:var(--accent-3);stroke-dasharray:.13 .035;animation:run-light .9s linear infinite; }
+@keyframes run-light { to { stroke-dashoffset:-.165; } }

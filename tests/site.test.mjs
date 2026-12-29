@@ -19,10 +19,12 @@ after(async () => {
   site?.close();
 });
 
-async function open(address, width, height = 900, { weak = false, ...options } = {}) {
+async function open(address, width, height = 900, { weak = false, strong = 'off', init, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', ...options });
   // a busy test machine must not get the light version by itself
   if (!weak) await context.addInitScript(() => { try { sessionStorage.setItem('portfolio-light', 'off'); } catch { /* a page without storage */ } });
+  if (strong) await context.addInitScript((value) => { try { sessionStorage.getItem('portfolio-strong') ?? sessionStorage.setItem('portfolio-strong', value); } catch { /* a page without storage */ } }, strong);
+  if (init) await context.addInitScript(...init);
   const page = await context.newPage();
   page.problems = [];
   page.on('pageerror', (error) => page.problems.push(String(error)));
@@ -810,5 +812,99 @@ test('TC-DK-48 a slow phone answers a press at once', async () => {
   await press('.command-close');
   await press('.tile-more > summary');
   await press('.shot-larger');
+  await finish(page);
+});
+
+// software drawing on a test machine is slow; the page is told that every frame came in time
+const powerful = async (page) => page.evaluate(() => {
+  const { sort } = Array.prototype;
+  Array.prototype.sort = function (...rule) { const list = sort.apply(this, rule); return list.length === 120 && list[0] > 0 ? list.fill(16) : list; };
+});
+const extra = (page) => page.evaluate(() => performance.getEntriesByType('resource').filter((file) => file.name.includes('/assets/strong/')).length);
+
+// a computer with these numbers; its graphics card and the time of a frame are pretended too
+const computer = (cores, frame) => [([count, step]) => {
+  Object.defineProperty(navigator, 'hardwareConcurrency', { value: count });
+  Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
+  const { getContext } = HTMLCanvasElement.prototype;
+  HTMLCanvasElement.prototype.getContext = function (kind, rules) { return getContext.call(this, kind, { ...rules, failIfMajorPerformanceCaveat: false }); };
+  const next = window.requestAnimationFrame.bind(window);
+  let time = 0;
+  let seen = 0;
+  window.requestAnimationFrame = (act) => next((now) => {
+    if (now !== seen) time += step;
+    seen = now;
+    act(time);
+  });
+}, [cores, frame]];
+
+test('TC-DK-49 only a strong computer downloads the extra effects', async () => {
+  const cases = [
+    [2, { strong: '', init: computer(8, 16) }],
+    [0, { strong: '', init: computer(4, 16) }],
+    [0, { strong: '', init: computer(8, 33) }],
+    [0, { width: 390, ...touch }],
+    [0, { reducedMotion: 'reduce' }],
+    [0, { contrast: 'more' }],
+    [0, { weak: true, init: [() => sessionStorage.setItem('portfolio-light', 'on')] }],
+  ];
+  await Promise.all(cases.map(async ([files, { width = 1440, strong = 'on', ...options }], i) => {
+    const page = await open('ru/', width, 900, { strong, ...options });
+    if (files) await page.waitForSelector('.sparks', { state: 'attached', timeout: 20000 });
+    else await page.waitForTimeout(5000);
+    assert.equal(await extra(page), files, `case ${i + 1}`);
+    assert.equal(await page.locator('.embers, .sparks').count(), files, `case ${i + 1}`);
+    await finish(page);
+  }));
+});
+
+test('TC-DK-50 the effects of a strong computer answer to the mouse and stop', async () => {
+  const page = await open('ru/', 1440, 900, { strong: 'on', bypassCSP: true });
+  await powerful(page);
+  await page.waitForFunction(() => document.documentElement.classList.contains('is-strong'));
+  const turn = (selector) => page.locator(selector).evaluate((part) => Number(getComputedStyle(part).getPropertyValue('--turn-y')));
+  await page.mouse.move(500, 300);
+  await page.mouse.move(1300, 500, { steps: 8 });
+  await page.waitForTimeout(700);
+  assert.ok(await turn('.hero-visual') > 0.5, 'the panel does not turn');
+  const tile = page.locator('#project-binario');
+  await tile.evaluate((part) => scrollTo({ top: part.getBoundingClientRect().top + scrollY - 150, behavior: 'instant' }));
+  await page.waitForTimeout(900);
+  const box = await tile.boundingBox();
+  await page.mouse.move(box.x + 20, box.y + 40, { steps: 4 });
+  await page.waitForTimeout(500);
+  assert.ok(await turn('#project-binario') < -0.5, 'the tile does not lean');
+  // the sparks lie over the page and catch no press
+  await tile.locator('summary').click();
+  await page.waitForTimeout(600);
+  assert.equal(await tile.evaluate((part) => getComputedStyle(part).transform), 'none', 'an open tile leans');
+  assert.ok(await tile.locator('details').evaluate((part) => part.open));
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(500);
+  assert.equal(await turn('#project-binario'), 0, 'the tile does not return');
+  await page.addScriptTag({ path: axe });
+  assert.deepEqual(await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((rule) => rule.id)), []);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  const button = page.locator('.motion-toggle');
+  const isStrong = () => page.evaluate(() => document.documentElement.classList.contains('is-strong'));
+  await button.click();
+  assert.ok(!await isStrong());
+  await button.click();
+  assert.ok(await isStrong());
+  await finish(page);
+});
+
+test('TC-DK-51 a computer that became slow loses the extra effects', async () => {
+  const page = await open('ru/', 1440, 900, { strong: 'on' });
+  await page.waitForFunction(() => document.documentElement.classList.contains('is-strong'));
+  await page.evaluate(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (act) => next((now) => { const end = performance.now() + 32; while (performance.now() < end); act(now); });
+  });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('is-strong'), null, { timeout: 30000 });
+  assert.equal(await page.locator('.embers, .sparks').count(), 0);
+  await page.reload();
+  await page.waitForTimeout(1500);
+  assert.equal(await page.locator('.embers, .sparks').count(), 0);
   await finish(page);
 });

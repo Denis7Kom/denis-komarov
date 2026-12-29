@@ -97,3 +97,38 @@ for (const list of [reduced, mouse]) list.addEventListener('change', smooth);
 document.addEventListener('motionchange', smooth);
 if (document.readyState === 'complete') smooth();
 else window.addEventListener('load', smooth);
+
+// UC-DK-11: more effects, downloaded only by a strong computer; 'on' and 'off' in the storage of the tab skip the measurement
+const wide = matchMedia('(min-width: 1000px)');
+const plain = matchMedia('(prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)');
+const choice = () => { try { return sessionStorage.getItem('portfolio-strong'); } catch { return null; } };
+const canShow = () => mouse.matches && wide.matches && !plain.matches && !isStill() && !isLight();
+function hasCard() {
+  const gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return Boolean(gl);
+}
+const frameTime = () => new Promise((resolve) => {
+  const times = [];
+  requestAnimationFrame(function next(now) {
+    times.push(now);
+    if (times.length < 50) requestAnimationFrame(next);
+    else resolve(times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b)[24]);
+  });
+});
+let asked = false;
+async function strong() {
+  if (asked || choice() === 'off' || !canShow()) return;
+  asked = true;
+  if (choice() !== 'on') {
+    if (navigator.connection?.saveData || navigator.hardwareConcurrency < 8 || (navigator.deviceMemory ?? 8) < 8 || !hasCard()) return;
+    // the page must be at rest, otherwise its own start is measured
+    await new Promise((resolve) => { setTimeout(resolve, 1200); });
+    if (await frameTime() > 21) return;
+  }
+  const { start } = await import('../strong/strong.js');
+  start(canShow, [reduced, mouse, wide, plain]);
+}
+document.addEventListener('motionchange', strong);
+if (document.readyState === 'complete') strong();
+else window.addEventListener('load', strong);

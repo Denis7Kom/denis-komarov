@@ -36,10 +36,10 @@ async function look() {
 
   const tile = one('.tile-more');
   const next = () => tile.closest('.tile').nextElementSibling.offsetTop;
-  const before = next();
+  const place = next();
   tile.querySelector('summary').click();
   expect(await until(() => tile.open && tile.querySelector('.tile-panel').getBoundingClientRect().height > 40), 'a tile does not open');
-  expect(next() === before, 'an open tile moves the next one');
+  expect(next() === place, 'an open tile moves the next one');
   tile.open = false;
 
   one('.command-open').click();

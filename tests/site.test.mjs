@@ -42,6 +42,17 @@ const openAllTiles = (page) => page.evaluate(async () => {
   await null;
   all.forEach((more) => { more.closest('.tile').style.marginBottom = ''; });
 });
+// waits until every large picture is saved; the small ones that the page itself has shown do not count
+const saveSite = (page) => page.evaluate(async () => {
+  (await navigator.serviceWorker.ready).active.postMessage('save-all');
+  const saved = async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys())
+    .filter(({ url }) => url.includes('/projects/') && !url.includes('-720')).length))).reduce((a, b) => a + b, 0);
+  for (let i = 0; i < 100; i += 1) {
+    if (await saved() === 17) return;
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+  }
+  throw new Error('the site is not saved');
+});
 const walk = (page) => page.evaluate(async () => {
   document.documentElement.style.scrollBehavior = 'auto';
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
@@ -305,11 +316,7 @@ test('TC-DK-07: accessibility rules', { concurrency: 2 }, async (t) => {
 
 test('TC-DK-17: the pages open without a network', async () => {
   const page = await open('ru/', 390, 844, { serviceWorkers: 'allow' });
-  await page.evaluate(async () => {
-    (await navigator.serviceWorker.ready).active.postMessage('save-all');
-    const saved = async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).length))).reduce((a, b) => a + b, 0);
-    for (let i = 0; i < 50 && await saved() < 30; i += 1) await new Promise((resolve) => { setTimeout(resolve, 100); });
-  });
+  await saveSite(page);
   await page.context().setOffline(true);
   for (const language of LANGUAGES) {
     await page.goto(site.url + language);
@@ -765,11 +772,7 @@ test('TC-DK-45 a small phone loads little and scrolls without extra work', async
 
 test('TC-DK-46 a phone without a network shows the saved large pictures', async () => {
   const page = await open('ru/', 360, 740, { ...touch, deviceScaleFactor: 2, serviceWorkers: 'allow' });
-  await page.evaluate(async () => {
-    (await navigator.serviceWorker.ready).active.postMessage('save-all');
-    const saved = async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).filter((file) => file.url.includes('/projects/')).length))).reduce((a, b) => a + b, 0);
-    for (let i = 0; i < 80 && await saved() < 17; i += 1) await new Promise((resolve) => { setTimeout(resolve, 100); });
-  });
+  await saveSite(page);
   await page.context().setOffline(true);
   await page.goto(`${site.url}it/`);
   const missing = await page.evaluate(async () => {

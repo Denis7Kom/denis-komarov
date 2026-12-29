@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.12.1 — 2026-12-29
+
+- fix: large project tiles stay straight under the mouse (#62) (82156a6)
+
 ## 2.12.0 — 2026-12-29
 
 - feat: embers, sparks and depth for a strong computer (#60) (16c329a)

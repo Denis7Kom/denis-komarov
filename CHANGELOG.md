@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.12.2 — 2026-12-29
+
+- fix: correct errors in the Russian, Italian and German texts (#64) (70e78dc)
+
 ## 2.12.1 — 2026-12-29
 
 - fix: large project tiles stay straight under the mouse (#62) (82156a6)

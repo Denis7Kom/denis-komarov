@@ -35,6 +35,13 @@ const finish = async (page) => {
   assert.deepEqual(page.problems, []);
   await page.context().close();
 };
+// all at once and one under another, so that no open tile covers the next one
+const openAllTiles = (page) => page.evaluate(async () => {
+  const all = [...document.querySelectorAll('.tile-more')];
+  all.forEach((more) => { more.open = true; });
+  await null;
+  all.forEach((more) => { more.closest('.tile').style.marginBottom = ''; });
+});
 const walk = (page) => page.evaluate(async () => {
   document.documentElement.style.scrollBehavior = 'auto';
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
@@ -319,25 +326,40 @@ test('TC-DK-11: an open project has no scroll bar', { concurrency: 2 }, async (t
     parts.push(t.test(String(width), async () => {
       for (const language of LANGUAGES) {
         const page = await open(language, width, 900, { reducedMotion: 'reduce' });
-        const found = await page.evaluate(() => {
+        const found = await page.evaluate(async () => {
           const grid = document.querySelector('.bento');
-          const before = grid.offsetHeight;
+          const places = (except) => [...grid.children, grid, document.querySelector('footer')].filter((other) => other !== except)
+            .map((other) => { const box = other.getBoundingClientRect(); return [box.left, box.top + scrollY, box.height].map(Math.round).join(); }).join(' ');
+          const whole = places();
           const wrong = [];
           for (const more of document.querySelectorAll('.tile-more')) {
-            more.open = true;
             const tile = more.closest('.tile');
+            const before = places(tile);
+            more.open = true;
+            await null;
             const panel = more.querySelector('.tile-panel');
             const last = panel.lastElementChild.getBoundingClientRect();
             const button = more.querySelector('summary').getBoundingClientRect();
-            const row = [...grid.children].filter((other) => other.offsetTop === tile.offsetTop);
             if (tile.scrollHeight > tile.clientHeight + 1 || panel.scrollHeight > panel.clientHeight + 1) wrong.push(`${tile.id}: scrolls`);
             if (last.bottom > button.top && last.right > button.left) wrong.push(`${tile.id}: the button covers the text`);
-            if (new Set(row.map((other) => other.offsetHeight)).size > 1) wrong.push(`${tile.id}: uneven row`);
+            if (places(tile) !== before) wrong.push(`${tile.id}: moves the others`);
             more.open = false;
+            await null;
+            if (places() !== whole) wrong.push(`${tile.id}: another size after closing`);
           }
-          return { wrong, change: grid.offsetHeight - before };
+          return wrong;
         });
-        assert.deepEqual(found, { wrong: [], change: 0 }, language || 'en');
+        assert.deepEqual(found, [], language || 'en');
+        const more = page.locator('.tile-more').nth(1);
+        const isOpen = () => more.evaluate((element) => element.open);
+        await more.locator('summary').press('Enter');
+        assert.ok(await isOpen());
+        await page.keyboard.press('Escape');
+        assert.ok(!await isOpen());
+        assert.ok(await more.evaluate((element) => document.activeElement === element.querySelector('summary')));
+        await page.keyboard.press('Enter');
+        for (let i = 0; i < 4 && await more.evaluate((element) => element.contains(document.activeElement)); i += 1) await page.keyboard.press('Tab');
+        assert.ok(!await isOpen(), 'open after Tab went on');
         await finish(page);
       }
     }));
@@ -633,7 +655,7 @@ for (const contrast of ['no-preference', 'more']) {
   test(`TC-DK-41 contrast of every text with its background, contrast: ${contrast}`, async () => {
     await Promise.all([[1440, 900, {}], [390, 844, touch]].map(async ([width, height, options]) => {
       const page = await open('ru/', width, height, { contrast, reducedMotion: 'reduce', ...options });
-      await page.evaluate(() => document.querySelectorAll('.tile-more').forEach((more) => { more.open = true; }));
+      await openAllTiles(page);
       await walk(page);
       const bad = new Set();
       const end = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -686,7 +708,7 @@ test('TC-DK-43 open windows and the light version pass the accessibility rules',
     languages: (page) => page.locator('.lang-menu > summary').click(),
     search: (page) => page.locator('.command-open').click(),
     screen: (page) => page.locator('.shot-larger').first().click(),
-    tiles: (page) => page.evaluate(() => document.querySelectorAll('.tile-more').forEach((more) => { more.open = true; })),
+    tiles: (page) => openAllTiles(page),
     installation: (page) => page.evaluate(() => document.querySelector('.install-help').showModal()),
     light: (page) => page.evaluate(() => document.documentElement.classList.add('is-light')),
   };

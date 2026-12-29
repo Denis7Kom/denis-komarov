@@ -35,8 +35,11 @@ async function look() {
   expect(new DOMMatrix(getComputedStyle(one('.scroll-progress span')).transform).a > 0.9, 'the progress line stands');
 
   const tile = one('.tile-more');
+  const next = () => tile.closest('.tile').nextElementSibling.offsetTop;
+  const before = next();
   tile.querySelector('summary').click();
   expect(await until(() => tile.open && tile.querySelector('.tile-panel').getBoundingClientRect().height > 40), 'a tile does not open');
+  expect(next() === before, 'an open tile moves the next one');
   tile.open = false;
 
   one('.command-open').click();

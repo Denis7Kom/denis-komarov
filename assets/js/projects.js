@@ -58,8 +58,41 @@ for (const tile of document.querySelectorAll('.tile-big')) {
   });
 }
 
+// an open tile lies over the tiles below: it keeps its place in the grid, so nothing around it moves
+function settle(details) {
+  const tile = details.closest('.tile');
+  tile.style.minHeight = tile.style.marginBottom = '';
+  if (details.open) {
+    details.open = false;
+    const closed = parseFloat(getComputedStyle(tile).height);
+    details.open = true;
+    tile.style.minHeight = `${closed}px`;
+    tile.style.marginBottom = `${closed - parseFloat(getComputedStyle(tile).height)}px`;
+  }
+  watcher.takeRecords();
+}
+const watcher = new MutationObserver((changes) => new Set(changes.map((change) => change.target)).forEach(settle));
+const openTiles = () => document.querySelectorAll('.tile-more[open]');
+let pageWidth = innerWidth;
+window.addEventListener('resize', () => {
+  if (innerWidth === pageWidth) return;
+  pageWidth = innerWidth;
+  openTiles().forEach(settle);
+});
+// it must not cover what the visitor turns to next
+const leave = (event) => openTiles().forEach((details) => { if (!details.closest('.tile').contains(event.target)) details.open = false; });
+document.addEventListener('focusin', leave);
+document.addEventListener('click', leave, true);
+document.addEventListener('keydown', (event) => {
+  const details = event.key === 'Escape' && event.target.closest?.('.tile-more[open]');
+  if (!details) return;
+  details.open = false;
+  details.querySelector('summary').focus();
+});
+
 for (const details of document.querySelectorAll('.tile-more')) {
   const tile = details.closest('.tile');
+  watcher.observe(details, { attributeFilter: ['open'] });
   details.querySelector('summary').addEventListener('click', (event) => {
     if (!document.startViewTransition || isStill()) return;
     event.preventDefault();
@@ -128,7 +161,7 @@ for (const story of showcase.querySelectorAll('.case')) {
     viewer.setAttribute('aria-label', name);
     viewerRow.replaceChildren(...pictures.map((picture, i) => {
       const copy = new Image(picture.width, picture.height);
-      copy.src = picture.currentSrc || picture.src;
+      copy.src = picture.src;
       copy.alt = `${name}, ${i + 1} / ${pictures.length}`;
       return copy;
     }));

@@ -178,7 +178,6 @@
   "Email me": "Написать email",
   "Denis Komarov. Web development with aviation-grade precision.": "Denis Komarov. Веб-разработка с авиационной точностью.",
   "Let's build something together!": "Давайте создадим что-нибудь вместе!",
-  "Close": "Закрыть",
   "Details": "Подробнее",
   "Four projects in detail": "Четыре проекта подробно",
   "Show as a list": "Показать списком",
@@ -210,5 +209,6 @@
   "Press «Share» in the browser.": "Нажми «Поделиться» в браузере.",
   "Choose «Add to Home Screen».": "Выбери «На экран „Домой“».",
   "Got it": "Понятно",
-  "No network: this is the saved copy.": "Нет сети: показана сохранённая копия."
+  "No network: this is the saved copy.": "Нет сети: показана сохранённая копия.",
+  "Esc: close": "Esc: закрыть"
 }

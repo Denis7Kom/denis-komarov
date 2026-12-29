@@ -25,9 +25,9 @@
 html { color-scheme:dark;scrollbar-color:#7a5427 #120b06; }
 .console-log,.command-results,.tile-panel { scrollbar-width:thin;scrollbar-color:#7a5427 transparent; }
 
-/* an open project grows to its text, so it needs no scroll bar */
+/* an open project grows to its text over the tiles below, so it needs no scroll bar and moves nothing */
 .tile-small { height:auto;min-height:300px;container-type:inline-size; }
-.tile-small:has(> .tile-more[open]) { display:grid;grid-template-rows:auto 1fr;background:#110b07; }
+.tile-small:has(> .tile-more[open]) { display:grid;grid-template-rows:auto 1fr;align-self:start;z-index:6;background:#110b07;box-shadow:0 26px 60px rgba(0,0,0,.62); }
 .tile-small:has(> .tile-more[open]) > .tile-cover { visibility:hidden; }
 .tile-small:has(> .tile-more[open]) > .tile-text { position:static;padding:22px 22px 0;background:none; }
 .tile-small:has(> .tile-more[open]) .project-tags { display:none; }

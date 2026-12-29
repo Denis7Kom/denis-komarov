@@ -35,6 +35,24 @@ const finish = async (page) => {
   assert.deepEqual(page.problems, []);
   await page.context().close();
 };
+// all at once and one under another, so that no open tile covers the next one
+const openAllTiles = (page) => page.evaluate(async () => {
+  const all = [...document.querySelectorAll('.tile-more')];
+  all.forEach((more) => { more.open = true; });
+  await null;
+  all.forEach((more) => { more.closest('.tile').style.marginBottom = ''; });
+});
+// waits until every large picture is saved; the small ones that the page itself has shown do not count
+const saveSite = (page) => page.evaluate(async () => {
+  (await navigator.serviceWorker.ready).active.postMessage('save-all');
+  const saved = async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys())
+    .filter(({ url }) => url.includes('/projects/') && !url.includes('-720')).length))).reduce((a, b) => a + b, 0);
+  for (let i = 0; i < 100; i += 1) {
+    if (await saved() === 17) return;
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+  }
+  throw new Error('the site is not saved');
+});
 const walk = (page) => page.evaluate(async () => {
   document.documentElement.style.scrollBehavior = 'auto';
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
@@ -298,11 +316,7 @@ test('TC-DK-07: accessibility rules', { concurrency: 2 }, async (t) => {
 
 test('TC-DK-17: the pages open without a network', async () => {
   const page = await open('ru/', 390, 844, { serviceWorkers: 'allow' });
-  await page.evaluate(async () => {
-    (await navigator.serviceWorker.ready).active.postMessage('save-all');
-    const saved = async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).length))).reduce((a, b) => a + b, 0);
-    for (let i = 0; i < 50 && await saved() < 30; i += 1) await new Promise((resolve) => { setTimeout(resolve, 100); });
-  });
+  await saveSite(page);
   await page.context().setOffline(true);
   for (const language of LANGUAGES) {
     await page.goto(site.url + language);
@@ -319,25 +333,42 @@ test('TC-DK-11: an open project has no scroll bar', { concurrency: 2 }, async (t
     parts.push(t.test(String(width), async () => {
       for (const language of LANGUAGES) {
         const page = await open(language, width, 900, { reducedMotion: 'reduce' });
-        const found = await page.evaluate(() => {
+        const found = await page.evaluate(async () => {
           const grid = document.querySelector('.bento');
-          const before = grid.offsetHeight;
+          const places = (except) => [...grid.children, grid, document.querySelector('footer')].filter((other) => other !== except)
+            .flatMap((other) => { const box = other.getBoundingClientRect(); return [box.left, box.top + scrollY, box.height]; });
+          // the browser counts in 1/64 of a pixel
+          const moved = (one, two) => one.some((value, i) => Math.abs(value - two[i]) > 0.1);
+          const whole = places();
           const wrong = [];
           for (const more of document.querySelectorAll('.tile-more')) {
-            more.open = true;
             const tile = more.closest('.tile');
+            const before = places(tile);
+            more.open = true;
+            await null;
             const panel = more.querySelector('.tile-panel');
             const last = panel.lastElementChild.getBoundingClientRect();
             const button = more.querySelector('summary').getBoundingClientRect();
-            const row = [...grid.children].filter((other) => other.offsetTop === tile.offsetTop);
             if (tile.scrollHeight > tile.clientHeight + 1 || panel.scrollHeight > panel.clientHeight + 1) wrong.push(`${tile.id}: scrolls`);
             if (last.bottom > button.top && last.right > button.left) wrong.push(`${tile.id}: the button covers the text`);
-            if (new Set(row.map((other) => other.offsetHeight)).size > 1) wrong.push(`${tile.id}: uneven row`);
+            if (moved(places(tile), before)) wrong.push(`${tile.id}: moves the others`);
             more.open = false;
+            await null;
+            if (moved(places(), whole)) wrong.push(`${tile.id}: another size after closing`);
           }
-          return { wrong, change: grid.offsetHeight - before };
+          return wrong;
         });
-        assert.deepEqual(found, { wrong: [], change: 0 }, language || 'en');
+        assert.deepEqual(found, [], language || 'en');
+        const more = page.locator('.tile-more').nth(1);
+        const isOpen = () => more.evaluate((element) => element.open);
+        await more.locator('summary').press('Enter');
+        assert.ok(await isOpen());
+        await page.keyboard.press('Escape');
+        assert.ok(!await isOpen());
+        assert.ok(await more.evaluate((element) => document.activeElement === element.querySelector('summary')));
+        await page.keyboard.press('Enter');
+        for (let i = 0; i < 4 && await more.evaluate((element) => element.contains(document.activeElement)); i += 1) await page.keyboard.press('Tab');
+        assert.ok(!await isOpen(), 'open after Tab went on');
         await finish(page);
       }
     }));
@@ -571,5 +602,213 @@ test('TC-DK-40 the installation window, the shortcuts and the note about the net
   await note.waitFor({ state: 'visible' });
   await page.context().setOffline(false);
   await note.waitFor({ state: 'hidden' });
+  await finish(page);
+});
+
+// the glyph colour against the pixels that are really behind the text; logotypes are left out as in WCAG
+const readContrast = (page, strict) => page.evaluate(() => {
+  const found = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const element = walker.currentNode.parentElement;
+    if (!walker.currentNode.data.trim() || element.closest('dialog, script, .header-brand, .logo-mark, .back-top, [aria-hidden="true"]') || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const style = getComputedStyle(element);
+    if (style.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
+    let opacity = 1;
+    for (let part = element; part; part = part.parentElement) opacity *= getComputedStyle(part).opacity;
+    const range = document.createRange();
+    range.selectNodeContents(walker.currentNode);
+    for (const line of range.getClientRects()) {
+      // the line of reading progress is drawn over the first 3 px
+      const over = document.elementFromPoint(line.left + line.width / 2, line.top + line.height / 2);
+      if (line.width < 4 || line.top < 4 || line.bottom > innerHeight || !over || !(over.contains(element) || element.contains(over))) continue;
+      const size = parseFloat(style.fontSize);
+      found.push({ box: [line.left, line.top, line.width, line.height], color: element.namespaceURI.includes('svg') ? style.fill : style.color, opacity, large: size >= 24 || (size >= 18.66 && style.fontWeight >= 700), text: walker.currentNode.data.trim().slice(0, 30) });
+    }
+  }
+  return found;
+}).then(async (lines) => {
+  await page.evaluate(() => {
+    const hidden = new CSSStyleSheet();
+    hidden.replaceSync('* { color:transparent!important;-webkit-text-fill-color:transparent!important;transition:none!important } svg text { fill:transparent!important }');
+    document.adoptedStyleSheets = [hidden];
+    document.querySelectorAll('.back-top').forEach((button) => { button.style.visibility = 'hidden'; });
+  });
+  const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
+  await page.evaluate(() => { document.adoptedStyleSheets = []; });
+  return page.evaluate(async ({ picture: data, lines: all, strict: more }) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const light = (rgb) => rgb.map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, part, i) => sum + part * [0.2126, 0.7152, 0.0722][i], 0);
+    return all.map(({ box, color, opacity, large, text }) => {
+      const [red, green, blue, alpha = 1] = color.match(/[\d.]+/g).map(Number);
+      const pixels = context.getImageData(box[0], box[1], Math.max(1, box[2]), Math.max(1, box[3])).data;
+      const ratios = [];
+      for (let i = 0; i < pixels.length; i += 28) {
+        const back = [pixels[i], pixels[i + 1], pixels[i + 2]];
+        const pair = [light(back), light([red, green, blue].map((part, j) => part * alpha * opacity + back[j] * (1 - alpha * opacity)))].sort((a, b) => b - a);
+        ratios.push((pair[0] + 0.05) / (pair[1] + 0.05));
+      }
+      // a few pixels of a border or a picture under a line do not make it unreadable
+      const ratio = ratios.sort((a, b) => a - b)[Math.floor(ratios.length * 0.05)];
+      return ratio < (more ? [7, 4.5] : [4.5, 3])[Number(large)] ? `${ratio.toFixed(2)}: ${text}` : '';
+    }).filter(Boolean);
+  }, { picture, lines, strict });
+});
+
+for (const contrast of ['no-preference', 'more']) {
+  test(`TC-DK-41 contrast of every text with its background, contrast: ${contrast}`, async () => {
+    await Promise.all([[1440, 900, {}], [390, 844, touch]].map(async ([width, height, options]) => {
+      const page = await open('ru/', width, height, { contrast, reducedMotion: 'reduce', ...options });
+      await openAllTiles(page);
+      await walk(page);
+      const bad = new Set();
+      const end = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < end; y += height - 80) {
+        await page.evaluate((top) => scrollTo(0, top), y);
+        await page.waitForTimeout(120);
+        for (const line of await readContrast(page, contrast === 'more')) bad.add(line);
+      }
+      assert.deepEqual([...bad], [], `${width} px`);
+      await page.context().close();
+    }));
+  });
+}
+
+test('TC-DK-42 every stop of Tab has a name, a frame and is not covered', async () => {
+  await Promise.all([[1440, 900, {}], [390, 844, touch]].map(async ([width, height, options]) => {
+    const page = await open('ru/', width, height, { reducedMotion: 'reduce', ...options });
+    const bad = [];
+    let stops = 0;
+    for (; stops < 160; stops += 1) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(70);
+      const state = await page.evaluate(() => {
+        const element = document.activeElement;
+        if (!element || element === document.body) return null;
+        // the map above can be drawn just now, the browser moves the page on the next stop
+        if (element.closest('.tech-map, .tech-list, .tech-used')) element.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        const box = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const seen = [0.1, 0.5, 0.9].filter((part) => {
+          const over = document.elementFromPoint(box.left + box.width * part, box.top + box.height / 2);
+          return over && (element.contains(over) || over.contains(element));
+        }).length;
+        const name = element.getAttribute('aria-label') || element.textContent.trim();
+        const ring = style.outlineStyle !== 'none' || element.matches('.tech-map g');
+        return name && ring && seen === 3 ? '' : `${element.tagName}.${element.className} «${name.slice(0, 30)}» frame ${ring}, seen ${seen} of 3`;
+      });
+      if (state === null) break;
+      if (state) bad.push(state);
+    }
+    assert.deepEqual(bad, [], `${width} px`);
+    assert.ok(stops > 40 && stops < 160, `${stops} stops`);
+    await finish(page);
+  }));
+});
+
+test('TC-DK-43 open windows and the light version pass the accessibility rules', async () => {
+  const states = {
+    menu: (page) => page.locator('.quick-menu > summary').click(),
+    languages: (page) => page.locator('.lang-menu > summary').click(),
+    search: (page) => page.locator('.command-open').click(),
+    screen: (page) => page.locator('.shot-larger').first().click(),
+    tiles: (page) => openAllTiles(page),
+    installation: (page) => page.evaluate(() => document.querySelector('.install-help').showModal()),
+    light: (page) => page.evaluate(() => document.documentElement.classList.add('is-light')),
+  };
+  await Promise.all(Object.entries(states).map(async ([state, act], i) => {
+    const page = await open(LANGUAGES[i % LANGUAGES.length], 390, 844, { ...touch, bypassCSP: true, reducedMotion: 'reduce' });
+    await walk(page);
+    await page.evaluate(() => scrollTo(0, 0));
+    await act(page);
+    await page.waitForTimeout(500);
+    await page.addScriptTag({ path: axe });
+    const found = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'], rules: { 'target-size': { enabled: true } } })).violations.map((v) => `${v.id}: ${v.nodes[0].target}`));
+    assert.deepEqual(found, [], state);
+    await finish(page);
+  }));
+});
+
+test('TC-DK-44 a contrast theme and less transparency', async () => {
+  const page = await open('ru/', 1280, 860, { forcedColors: 'active' });
+  await walk(page);
+  const state = await page.evaluate(() => {
+    const probe = document.createElement('p');
+    probe.className = 'theme-probe';
+    document.body.append(probe);
+    const text = getComputedStyle(probe).color;
+    return {
+      titles: [...document.querySelectorAll('h1, h2, h3, .word')].filter((part) => getComputedStyle(part).color !== text).length,
+      plates: [...document.querySelectorAll('h1, h2, .word')].filter((part) => getComputedStyle(part).forcedColorAdjust !== 'none').length,
+      buttons: [...document.querySelectorAll('.btn, .project-link, .contact-link, .back-top')].filter((part) => getComputedStyle(part).borderTopStyle !== 'solid').length,
+    };
+  });
+  assert.deepEqual(state, { titles: 0, plates: 0, buttons: 0 });
+  await finish(page);
+  const solid = await open('ru/', 1280, 860);
+  await (await solid.context().newCDPSession(solid)).send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
+  assert.equal(await solid.evaluate(() => [...document.querySelectorAll('body *')].filter((part) => getComputedStyle(part).backdropFilter !== 'none').length), 0);
+  await finish(solid);
+});
+
+test('TC-DK-45 a small phone loads little and scrolls without extra work', async () => {
+  const page = await open('ru/', 360, 740, { ...touch, deviceScaleFactor: 2 });
+  await page.waitForTimeout(1500);
+  const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map((file) => [file.name.split('/').pop(), file.encodedBodySize]));
+  const total = loaded.reduce((sum, file) => sum + file[1], 0) / 1000;
+  assert.ok(total <= 300 && loaded.length <= 25, `${Math.round(total)} KB in ${loaded.length} files`);
+  await walk(page);
+  assert.deepEqual(await page.evaluate(() => {
+    const line = document.querySelector('.scroll-progress span');
+    return [line.getAnimations().map((animation) => animation.timeline.constructor.name), line.getAttribute('style'), new DOMMatrix(getComputedStyle(line).transform).a > 0.98];
+  }), [['ScrollTimeline'], null, true]);
+  const wide = await page.evaluate(() => [...document.images].filter((image) => /-?projects/.test(image.currentSrc) && !image.currentSrc.includes('-720')).map((image) => image.currentSrc));
+  assert.deepEqual(wide, []);
+  await finish(page);
+});
+
+test('TC-DK-46 a phone without a network shows the saved large pictures', async () => {
+  const page = await open('ru/', 360, 740, { ...touch, deviceScaleFactor: 2, serviceWorkers: 'allow' });
+  await saveSite(page);
+  await page.context().setOffline(true);
+  await page.goto(`${site.url}it/`);
+  const missing = await page.evaluate(async () => {
+    await Promise.allSettled([...document.images].map((image) => { image.loading = 'eager'; return image.decode(); }));
+    return [...document.images].filter((image) => !image.naturalWidth).map((image) => image.currentSrc);
+  });
+  assert.deepEqual(missing, []);
+  await page.context().close();
+});
+
+test('TC-DK-48 a slow phone answers a press at once', async () => {
+  const page = await open('ru/', 360, 740, { ...touch, deviceScaleFactor: 2 });
+  await page.evaluate(() => {
+    window.answers = [];
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => entry.interactionId && window.answers.push(entry.duration)))
+      .observe({ type: 'event', durationThreshold: 16 });
+  });
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const press = async (selector) => {
+    const target = page.locator(selector).first();
+    await target.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { window.answers.length = 0; });
+    await target.tap();
+    await page.waitForFunction(() => window.answers.length);
+    await page.waitForTimeout(200);
+    const time = await page.evaluate(() => Math.max(...window.answers));
+    assert.ok(time <= 500, `${selector}: ${time} ms`);
+  };
+  await press('.quick-menu > summary');
+  await press('.quick-menu > summary');
+  await press('.command-open');
+  await press('.command-close');
+  await press('.tile-more > summary');
+  await press('.shot-larger');
   await finish(page);
 });

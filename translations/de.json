@@ -178,7 +178,6 @@
   "Email me": "E-Mail schreiben",
   "Denis Komarov. Web development with aviation-grade precision.": "Denis Komarov. Webentwicklung mit der Präzision der Luftfahrt.",
   "Let's build something together!": "Lass uns etwas gemeinsam bauen!",
-  "Close": "Schließen",
   "Details": "Details",
   "Four projects in detail": "Vier Projekte im Detail",
   "Show as a list": "Als Liste anzeigen",
@@ -210,5 +209,6 @@
   "Press «Share» in the browser.": "Tippe im Browser auf «Teilen».",
   "Choose «Add to Home Screen».": "Wähle «Zum Home-Bildschirm».",
   "Got it": "Verstanden",
-  "No network: this is the saved copy.": "Kein Netz: Das ist die gespeicherte Kopie."
+  "No network: this is the saved copy.": "Kein Netz: Das ist die gespeicherte Kopie.",
+  "Esc: close": "Esc: schließen"
 }

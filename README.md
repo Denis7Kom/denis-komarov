@@ -11,6 +11,9 @@ Personal website of Denis Komarov.
 - After editing the page, a translation, a style or a script run `python3 scripts/check_assets.py --write`.
 - `tests/`: the browser check, also run on every pull request: `cd tests && npm ci && npm test && npm run speed` (set `CHROME_PATH` if Chrome is not installed in the usual place).
 - `assets/css/touch.css`: phones, tablets, the light version for slow devices (class `is-light`) and the installation button.
+- `assets/css/access.css`: more contrast, less transparency, Windows contrast themes, the reading line; keep it the last stylesheet.
+- `assets/projects/*-720.webp`: the small copy of every picture for phones (720 px wide). A new picture needs one too.
+- `tests/other-browsers.mjs`: the page in Firefox and Safari (`node tests/other-browsers.mjs firefox`); GitHub runs both.
 - `assets/screens/`: pictures for the installation window, made by `scripts/make_screens.mjs`; run it again when the look of the page changes.
 - `docs/EXPLORER_RESEARCH.md`: ideas that were studied, with decisions.
 - Font: the system font of the device. Only the terminal has its own, the variable JetBrains Mono (OFL) in `assets/fonts/`, loaded near the terminal.

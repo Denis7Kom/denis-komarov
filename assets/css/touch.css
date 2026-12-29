@@ -35,6 +35,10 @@
   /* the net of lines stays at the top of the page, so a movement of the finger does not draw it again */
   body::before { position:absolute;height:100vh;height:100svh; }
   body::after,.cursor-glow { display:none; }
+  /* blur behind a window makes a press answer late */
+  :is(.command-dialog,.viewer)::backdrop { -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(5,4,3,.86); }
+  :is(.quick-menu-panel,.lang-panel,.tile-more > summary,.shot-larger,.floating-chip) { -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
+  :is(.tile-more > summary,.shot-larger,.floating-chip) { background:rgba(18,11,6,.94); }
 }
 @media (pointer:coarse) and (min-width:700px) {
   /* columns give way to larger text */

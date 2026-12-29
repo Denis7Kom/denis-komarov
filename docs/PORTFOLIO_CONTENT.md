@@ -148,6 +148,7 @@ Based on SC-DK-09. Actor: visitor.
 5. On a touch screen the decorative animations run a few times and stop. The background does not have to be drawn again while the page moves.
 6. A slow device gets the light version of the page: the same content and colours without blur, endless animations, drawn light and smooth wheel. A device is slow when it asks to save data, has at most 2 GB of memory or 2 processor cores, or draws fewer than about 33 frames a second during the first scroll. The choice is kept until the tab is closed.
 7. A phone gets pictures of its own size. While the page moves, the browser moves the progress line by itself, without a script on every frame.
+8. The page answers a press at once, also on a phone with a slow processor: the menu, the search, a tile and a larger screen. The light version draws no blur behind windows.
 
 Alternatives: the browser does not tell the memory (Safari, Firefox): only the measured frames decide.
 
@@ -236,3 +237,4 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-45 | UC-DK-09, 7 | On a 360 px phone open the page, then scroll to the end | Before scrolling at most 300 KB and 25 files; pictures are at most 720 px wide; scrolling does not recalculate styles on every frame |
 | TC-DK-46 | UC-DK-06, 3 | Save the site, switch the network off, open it on a phone | Pictures appear although only the large ones are saved |
 | TC-DK-47 | UC-DK-10, 7 | Open the page in Firefox and Safari: scroll, search, terminal, tile, larger screen, map | Everything works, nothing leaves the screen, no hidden text |
+| TC-DK-48 | UC-DK-09, 8 | On a 360 px phone with a processor slowed 4 times press the menu, the search, a tile, a larger screen | Every answer is drawn within 500 ms (the target of Web Vitals is 200 ms, the rest is a reserve for a busy test machine) |

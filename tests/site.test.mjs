@@ -757,3 +757,31 @@ test('TC-DK-46 a phone without a network shows the saved large pictures', async 
   assert.deepEqual(missing, []);
   await page.context().close();
 });
+
+test('TC-DK-48 a slow phone answers a press at once', async () => {
+  const page = await open('ru/', 360, 740, { ...touch, deviceScaleFactor: 2 });
+  await page.evaluate(() => {
+    window.answers = [];
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => entry.interactionId && window.answers.push(entry.duration)))
+      .observe({ type: 'event', durationThreshold: 16 });
+  });
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const press = async (selector) => {
+    const target = page.locator(selector).first();
+    await target.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { window.answers.length = 0; });
+    await target.tap();
+    await page.waitForFunction(() => window.answers.length);
+    await page.waitForTimeout(200);
+    const time = await page.evaluate(() => Math.max(...window.answers));
+    assert.ok(time <= 500, `${selector}: ${time} ms`);
+  };
+  await press('.quick-menu > summary');
+  await press('.quick-menu > summary');
+  await press('.command-open');
+  await press('.command-close');
+  await press('.tile-more > summary');
+  await press('.shot-larger');
+  await finish(page);
+});

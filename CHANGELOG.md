@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.11.0 — 2026-12-29
+
+- feat: open projects move nothing, aids for low vision, lighter phone version (#58) (5956753)
+
 ## 2.10.0 — 2026-12-28
 
 - feat: phones, tablets and slow devices, installation button, no frame around icons (#56) (a02af6c)

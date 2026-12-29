@@ -1,7 +1,7 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = 'a0b18a0aad20';
+const VERSION = '3df4069d9606';
 const CORE = [
   './',
   './ru/',
@@ -17,7 +17,7 @@ const CORE = [
   './assets/js/tech-map.js?v=5af1fe3f',
   './assets/js/terminal.js?v=7081aede',
   './assets/js/hero-light.js?v=63d5dc96',
-  './assets/js/effects.js?v=736004d5',
+  './assets/js/effects.js?v=d91cb759',
   './version-badge.js',
 ];
 const REST = [
@@ -44,6 +44,8 @@ const REST = [
   './assets/projects/taxilux-3.webp',
   './assets/projects/taxilux.webp',
   './assets/projects/vibeshop.webp',
+  './assets/strong/strong.css',
+  './assets/strong/strong.js',
   './assets/vendor/d3/d3-dispatch.min.js',
   './assets/vendor/d3/d3-force.min.js',
   './assets/vendor/d3/d3-quadtree.min.js',

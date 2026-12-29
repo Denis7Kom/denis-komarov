@@ -36,15 +36,15 @@ def worker_lists(html, pages):
     core += ["./version-badge.js"]
     rest = sorted(
         f"./{path.relative_to(ROOT).as_posix()}"
-        for folder in ("projects", "vendor", "icons", "fonts")
+        for folder in ("projects", "vendor", "strong", "icons", "fonts")
         for path in (ROOT / "assets" / folder).rglob("*")
         # a small picture is replaced by the large one without a network
-        if path.suffix in {".webp", ".png", ".js", ".woff2"} and not path.stem.endswith("-720")
+        if path.suffix in {".webp", ".png", ".js", ".css", ".woff2"} and not path.stem.endswith("-720")
     )
     digest = hashlib.sha256("".join([html, *pages.values()]).replace("\r\n", "\n").encode())
     for path in rest:
         data = (ROOT / path).read_bytes()
-        digest.update(data.replace(b"\r\n", b"\n") if path.endswith(".js") else data)
+        digest.update(data.replace(b"\r\n", b"\n") if path.endswith((".js", ".css")) else data)
     lines = [f"const VERSION = '{digest.hexdigest()[:12]}';"]
     for name, files in (("CORE", core), ("REST", rest)):
         lines += [f"const {name} = [", *(f"  '{path}'," for path in files), "];"]
@@ -98,7 +98,7 @@ def main():
     for picture in (ROOT / "assets").rglob("*"):
         if picture.suffix in {".webp", ".jpg", ".png"} and picture.stat().st_size > MAX_IMAGE:
             errors.append(f"picture is larger than {MAX_IMAGE} bytes: {picture.name}")
-    for script in (ROOT / "assets/js").glob("*.js"):
+    for script in [*(ROOT / "assets/js").glob("*.js"), *(ROOT / "assets/strong").glob("*.js")]:
         if re.search(r"\.(?:inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|\beval\(", script.read_text(encoding="utf-8")):
             errors.append(f"unsafe way to write HTML in {script.name}")
 

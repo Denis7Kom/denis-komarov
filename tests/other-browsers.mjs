@@ -12,7 +12,7 @@ const kind = kinds[process.argv[2]];
 if (!kind) throw new Error('Name the browser: firefox, safari or webkit');
 
 // runs in the page
-async function look() {
+async function look(strong) {
   const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
   const until = async (check) => { for (let i = 0; i < 40 && !check(); i += 1) await wait(100); return Boolean(check()); };
   const one = (selector) => document.querySelector(selector);
@@ -65,6 +65,7 @@ async function look() {
   }
   one('a[href="#contact"]').click();
   expect(await until(() => Math.abs(one('#contact').getBoundingClientRect().top) < innerHeight), 'the link to «Contact» does not work');
+  if (strong) expect(await until(() => performance.getEntriesByType('resource').some((file) => file.name.endsWith('strong.css'))), 'no effects');
   return problems;
 }
 
@@ -85,14 +86,19 @@ try {
   session = `/session/${sessionId}`;
   console.log(capabilities.browserName, capabilities.browserVersion);
   await call('POST', `${session}/timeouts`, { script: 60000 });
-  for (const [width, language] of [[1280, ''], [1280, 'ru/'], [1280, 'it/'], [1280, 'de/'], [600, 'ru/']]) {
+  for (const [width, language, strong] of [[1280, ''], [1280, 'ru/'], [1280, 'it/'], [1280, 'de/'], [600, 'ru/'], [1280, 'ru/', 'effects']]) {
     await call('POST', `${session}/window/rect`, { width, height: 860 });
     await call('POST', `${session}/url`, { url: site.url + language });
+    if (strong) {
+      // the effects of a strong computer, without the measurement (UC-DK-11)
+      await call('POST', `${session}/execute/sync`, { script: "sessionStorage.setItem('portfolio-strong', 'on')", args: [] });
+      await call('POST', `${session}/refresh`, {});
+    }
     const problems = await call('POST', `${session}/execute/async`, {
-      script: `const done = arguments[arguments.length - 1]; (${look})().then(done, (error) => done([String(error)]));`, args: [],
+      script: `const done = arguments[arguments.length - 1]; (${look})(${Boolean(strong)}).then(done, (error) => done([String(error)]));`, args: [],
     });
     failed ||= problems.length > 0;
-    console.log(problems.length ? 'FAILED' : 'ok', width, language || 'en', problems.join('; '));
+    console.log(problems.length ? 'FAILED' : 'ok', width, language || 'en', strong || '', problems.join('; '));
   }
 } catch (error) {
   failed = true;

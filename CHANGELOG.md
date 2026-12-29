@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.12.0 — 2026-12-29
+
+- feat: embers, sparks and depth for a strong computer (#60) (16c329a)
+
 ## 2.11.0 — 2026-12-29
 
 - feat: open projects move nothing, aids for low vision, lighter phone version (#58) (5956753)

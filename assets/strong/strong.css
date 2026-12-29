@@ -13,14 +13,15 @@
 }
 .is-strong .floating-chip { translate:calc(var(--turn-y) * 20px) calc(var(--turn-x) * 14px); }
 
-/* a project leans like a card in the hand; its picture lies deeper than its title */
+/* a small project leans like a card in the hand; its picture lies deeper than its title.
+   The large ones stay straight: there the mouse turns over the screens */
 .is-strong .tile:not(.reveal-wait) { transition:--turn-x .3s var(--fx-ease),--turn-y .3s var(--fx-ease),opacity .7s,border-color .22s,box-shadow .3s; }
-.is-strong .tile:not(.reveal-wait):not(:has(> .tile-more[open])) {
+.is-strong .tile-small:not(.reveal-wait):not(:has(> .tile-more[open])) {
   transform:perspective(1100px) rotateX(calc(var(--turn-x) * -6deg)) rotateY(calc(var(--turn-y) * 8deg));
 }
 .is-strong .tile:hover:not(:has(> .tile-more[open])) { z-index:2;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 60px rgba(255,120,20,.14); }
-.is-strong .tile :is(.shots,.tile-cover) { scale:1.05;translate:calc(var(--turn-y) * -9px) calc(var(--turn-x) * -7px); }
-.is-strong .tile:not(:has(> .tile-more[open])) .tile-text > * { translate:calc(var(--turn-y) * 6px) calc(var(--turn-x) * 4px); }
+.is-strong .tile-small .tile-cover { scale:1.05;translate:calc(var(--turn-y) * -9px) calc(var(--turn-x) * -7px); }
+.is-strong .tile-small:not(:has(> .tile-more[open])) .tile-text > * { translate:calc(var(--turn-y) * 6px) calc(var(--turn-x) * 4px); }
 .is-strong .tile::before {
   content:"";display:block;position:absolute;inset:0;z-index:2;width:auto;height:auto;border-radius:inherit;pointer-events:none;opacity:0;filter:none;
   background:radial-gradient(420px circle at calc(50% + var(--turn-y) * 50%) calc(50% + var(--turn-x) * 50%),rgba(255,226,170,.2),transparent 70%);

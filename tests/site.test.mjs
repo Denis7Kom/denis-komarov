@@ -867,13 +867,21 @@ test('TC-DK-50 the effects of a strong computer answer to the mouse and stop', a
   await page.mouse.move(1300, 500, { steps: 8 });
   await page.waitForTimeout(700);
   assert.ok(await turn('.hero-visual') > 0.5, 'the panel does not turn');
+  // the mouse turns over the screens of a large tile, so it stays straight
+  const large = page.locator('.tile-a');
+  await large.evaluate((part) => scrollTo({ top: part.getBoundingClientRect().top + scrollY - 150, behavior: 'instant' }));
+  await page.waitForTimeout(900);
+  const area = await large.boundingBox();
+  await page.mouse.move(area.x + area.width * 0.9, area.y + 60, { steps: 6 });
+  await page.waitForTimeout(500);
+  assert.ok(await large.evaluate((part) => new DOMMatrix(getComputedStyle(part).transform).is2D && getComputedStyle(part.querySelector('.shots')).translate === 'none'), 'a large tile leans');
   const tile = page.locator('#project-binario');
   await tile.evaluate((part) => scrollTo({ top: part.getBoundingClientRect().top + scrollY - 150, behavior: 'instant' }));
   await page.waitForTimeout(900);
   const box = await tile.boundingBox();
   await page.mouse.move(box.x + 20, box.y + 40, { steps: 4 });
   await page.waitForTimeout(500);
-  assert.ok(await turn('#project-binario') < -0.5, 'the tile does not lean');
+  assert.ok(await turn('#project-binario') < -0.5 && !await tile.evaluate((part) => new DOMMatrix(getComputedStyle(part).transform).is2D), 'the tile does not lean');
   // the sparks lie over the page and catch no press
   await tile.locator('summary').click();
   await page.waitForTimeout(600);

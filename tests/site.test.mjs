@@ -336,7 +336,9 @@ test('TC-DK-11: an open project has no scroll bar', { concurrency: 2 }, async (t
         const found = await page.evaluate(async () => {
           const grid = document.querySelector('.bento');
           const places = (except) => [...grid.children, grid, document.querySelector('footer')].filter((other) => other !== except)
-            .map((other) => { const box = other.getBoundingClientRect(); return [box.left, box.top + scrollY, box.height].map(Math.round).join(); }).join(' ');
+            .flatMap((other) => { const box = other.getBoundingClientRect(); return [box.left, box.top + scrollY, box.height]; });
+          // the browser counts in 1/64 of a pixel
+          const moved = (one, two) => one.some((value, i) => Math.abs(value - two[i]) > 0.1);
           const whole = places();
           const wrong = [];
           for (const more of document.querySelectorAll('.tile-more')) {
@@ -349,10 +351,10 @@ test('TC-DK-11: an open project has no scroll bar', { concurrency: 2 }, async (t
             const button = more.querySelector('summary').getBoundingClientRect();
             if (tile.scrollHeight > tile.clientHeight + 1 || panel.scrollHeight > panel.clientHeight + 1) wrong.push(`${tile.id}: scrolls`);
             if (last.bottom > button.top && last.right > button.left) wrong.push(`${tile.id}: the button covers the text`);
-            if (places(tile) !== before) wrong.push(`${tile.id}: moves the others`);
+            if (moved(places(tile), before)) wrong.push(`${tile.id}: moves the others`);
             more.open = false;
             await null;
-            if (places() !== whole) wrong.push(`${tile.id}: another size after closing`);
+            if (moved(places(), whole)) wrong.push(`${tile.id}: another size after closing`);
           }
           return wrong;
         });

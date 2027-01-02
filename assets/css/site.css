@@ -1624,6 +1624,30 @@ h2 {
   border-top: 1px solid rgba(255,184,77,0.1);
 }
 
+.footer-author { min-width: 0; }
+.footer-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 6px;
+  font-size: .8125rem;
+}
+.footer-profiles a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.footer-profiles a:hover,
+.footer-profiles a:focus-visible { text-decoration-color: currentColor; }
+.footer-profiles img { flex: none; }
+
 .footer-inner {
   display: flex;
   align-items: center;

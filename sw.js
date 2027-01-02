@@ -1,16 +1,16 @@
 // Saved copy of the site (docs/PORTFOLIO_CONTENT.md, UC-DK-06).
 // scripts/check_assets.py --write fills the lists between the marks.
 // <files>
-const VERSION = 'ce55bb32d7d8';
+const VERSION = 'ecfe74b3359b';
 const CORE = [
   './',
   './ru/',
   './it/',
   './de/',
-  './assets/css/site.css?v=c8107bb5',
+  './assets/css/site.css?v=02f98d5d',
   './assets/css/explore.css?v=70214d70',
   './assets/css/effects.css?v=87d5ee86',
-  './assets/css/touch.css?v=573d577a',
+  './assets/css/touch.css?v=0a7f7a0a',
   './assets/css/access.css?v=f49567e1',
   './assets/js/site.js?v=4732c77e',
   './assets/js/projects.js?v=6ca68b46',
@@ -27,6 +27,7 @@ const REST = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
+  './assets/icons/orcid.png',
   './assets/projects/airline-manager.webp',
   './assets/projects/battleship.webp',
   './assets/projects/best-sound-2.webp',

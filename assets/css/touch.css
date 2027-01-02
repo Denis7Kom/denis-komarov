@@ -4,6 +4,8 @@
 .card p,.bio-card p,.profile-card p,.beat,.cta p,.contact-meta,.learning-applied,.tech-map-line { max-width:60ch; }
 
 @media (pointer:coarse) {
+  .footer-profiles { font-size:.9rem; }
+  .footer-profiles a { min-height:48px; }
   :is(.mini-tag,.tile-small .mini-tag,.tag,.section-kicker,.education-label,.project-link,.tile-more > summary,.shot-larger,
     .motion-toggle,.install-open,.project-version,.tile-panel,.tile-panel p,.tile-panel .project-role,.command-hint,
     .command-result span:last-child,.stack-group li,.learning-item,.console-keys button,.trusted-row,.nav-cta,.lang-current,.hero-logo .logo-wordmark span) { font-size:.9rem!important; }

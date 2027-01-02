@@ -1132,3 +1132,63 @@ test('TC-DK-56 strong particle lifecycle stops hidden, offscreen and ineligible 
   await stops();
   await finish(page);
 });
+
+test('TC-DK-57 cinema triggers run only near the showcase; returning and hiding do not collapse layout', async () => {
+  const page = await open('ru/', 1440, 900);
+  await page.waitForFunction(() => window.lenis);
+  const measure = () => page.evaluate(async () => {
+    const { ScrollTrigger } = await import('../assets/vendor/gsap-3.15.1/gsap-scrolltrigger.js');
+    const stories = [...document.querySelectorAll('.showcase .case')];
+    return { enabled: ScrollTrigger.getAll().filter(t => t.enabled).map(t => stories.indexOf(t.trigger.closest('.case'))),
+      total: ScrollTrigger.getAll().length, cinema: document.querySelector('.showcase').classList.contains('is-cinema'),
+      height: document.querySelector('.showcase').offsetHeight, y: scrollY };
+  });
+  const scripts = await page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.includes('/gsap-')).length);
+  assert.equal(scripts, 0, 'cinema must remain lazy');
+  await page.locator('.showcase .case').first().evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('.showcase').classList.contains('is-cinema'));
+  await page.waitForTimeout(300);
+  const active = await measure();
+  assert.ok(active.total > 0 && active.enabled.length > 0 && active.enabled.length === active.total, JSON.stringify(active));
+  await page.evaluate(() => scrollTo({ top: document.querySelector('#stack').offsetTop + 500, behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  const far = await measure();
+  assert.ok(far.cinema);
+  assert.equal(far.height, active.height, 'pausing must not collapse story layout');
+  assert.equal(far.enabled.length, 0, JSON.stringify(far));
+  await page.locator('.showcase .case').last().evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  assert.ok((await measure()).enabled.length > 0);
+  // Simulate the visibility event without changing the browser real display surface.
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(200);
+  assert.equal((await measure()).enabled.length, 0);
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('lenis')), false);
+  await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction(() => document.documentElement.classList.contains('lenis'));
+  assert.ok((await measure()).enabled.length > 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => !document.querySelector('.showcase').classList.contains('is-cinema'));
+  assert.equal((await measure()).total, 0);
+  assert.ok(await page.locator('.showcase .case .shots').first().isVisible());
+  await finish(page);
+});
+
+test('TC-DK-58 pointer bursts coalesce and still mode abandons queued decoration', async () => {
+  const page = await open('it/', 1440, 900);
+  const burst = () => page.evaluate(() => new Promise(resolve => {
+    const glow = document.querySelector('.cursor-glow');
+    let writes = 0;
+    const watch = new MutationObserver(list => { writes += list.length; });
+    watch.observe(glow, { attributes: true, attributeFilter: ['style'] });
+    for (let i = 0; i < 100; i++) window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 400 + i, clientY: 300 + i }));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      watch.disconnect(); resolve({ writes, x: glow.style.getPropertyValue('--x'), y: glow.style.getPropertyValue('--y') });
+    }));
+  }));
+  const normal = await burst();
+  assert.ok(normal.writes <= 2 && normal.x === '499px' && normal.y === '399px', JSON.stringify(normal));
+  await page.evaluate(() => { document.documentElement.classList.add('motion-off'); document.dispatchEvent(new Event('motionchange')); });
+  assert.equal((await burst()).writes, 0);
+  await finish(page);
+});

@@ -821,11 +821,18 @@ test('TC-DK-48 a slow phone answers a press at once', async () => {
   await finish(page);
 });
 
-// software drawing on a test machine is slow; the page is told that every frame came in time
-const powerful = async (page) => page.evaluate(() => {
-  const { sort } = Array.prototype;
-  Array.prototype.sort = function (...rule) { const list = sort.apply(this, rule); return list.length === 120 && list[0] > 0 ? list.fill(16) : list; };
-});
+// Synthetic frame timestamps exercise animation policy independent of CI rendering hardware.
+const strongClock = () => {
+  const next = window.requestAnimationFrame.bind(window);
+  let stamp = 0;
+  let seen = -1;
+  window.strongStep = 16;
+  window.requestAnimationFrame = (act) => next((now) => {
+    if (now !== seen) stamp += window.strongStep;
+    seen = now;
+    act(stamp);
+  });
+};
 const extra = (page) => page.evaluate(() => performance.getEntriesByType('resource').filter((file) => file.name.includes('/assets/strong/')).length);
 
 // a computer with these numbers; its graphics card and the time of a frame are pretended too
@@ -833,12 +840,24 @@ const computer = (cores, frame) => [([count, step]) => {
   Object.defineProperty(navigator, 'hardwareConcurrency', { value: count });
   Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
   const { getContext } = HTMLCanvasElement.prototype;
-  HTMLCanvasElement.prototype.getContext = function (kind, rules) { return getContext.call(this, kind, { ...rules, failIfMajorPerformanceCaveat: false }); };
+  HTMLCanvasElement.prototype.getContext = function (kind, rules) {
+    if (kind !== 'webgl') return getContext.call(this, kind, rules);
+    if (this.className === 'hero-light') return null;
+    return new Proxy({}, { get: (_, key) => {
+      if (key === 'getProgramParameter') return () => true;
+      if (key === 'getAttribLocation') return () => 0;
+      if (key === 'getExtension') return () => null;
+      if (key === 'isContextLost') return () => false;
+      if (String(key).startsWith('create')) return () => ({});
+      return () => {};
+    } });
+  };
   const next = window.requestAnimationFrame.bind(window);
   let time = 0;
   let seen = 0;
+  let frameNumber = 0;
   window.requestAnimationFrame = (act) => next((now) => {
-    if (now !== seen) time += step;
+    if (now !== seen) time += Array.isArray(step) ? step[frameNumber++ % step.length] : step;
     seen = now;
     act(time);
   });
@@ -849,24 +868,25 @@ test('TC-DK-49 only a strong computer downloads the extra effects', async () => 
     [2, { strong: '', init: computer(8, 16) }],
     [0, { strong: '', init: computer(4, 16) }],
     [0, { strong: '', init: computer(8, 33) }],
+    [0, { strong: '', init: computer(8, [16, 16, 16, 16, 70]) }],
     [0, { width: 390, ...touch }],
     [0, { reducedMotion: 'reduce' }],
     [0, { contrast: 'more' }],
     [0, { weak: true, init: [() => sessionStorage.setItem('portfolio-light', 'on')] }],
   ];
-  await Promise.all(cases.map(async ([files, { width = 1440, strong = 'on', ...options }], i) => {
+  // Run eligibility fixtures separately: a group of simultaneous tabs would test the CI host, not the policy.
+  for (const [i, [files, { width = 1440, strong = 'on', ...options }]] of cases.entries()) {
     const page = await open('ru/', width, 900, { strong, ...options });
     if (files) await page.waitForSelector('.sparks', { state: 'attached', timeout: 20000 });
     else await page.waitForTimeout(5000);
     assert.equal(await extra(page), files, `case ${i + 1}`);
     assert.equal(await page.locator('.embers, .sparks').count(), files, `case ${i + 1}`);
     await finish(page);
-  }));
+  }
 });
 
 test('TC-DK-50 the effects of a strong computer answer to the mouse and stop', async () => {
-  const page = await open('ru/', 1440, 900, { strong: 'on', bypassCSP: true });
-  await powerful(page);
+  const page = await open('ru/', 1440, 900, { strong: 'on', bypassCSP: true, init: [strongClock] });
   await page.waitForFunction(() => document.documentElement.classList.contains('is-strong'));
   const turn = (selector) => page.locator(selector).evaluate((part) => Number(getComputedStyle(part).getPropertyValue('--turn-y')));
   await page.mouse.move(500, 300);
@@ -909,12 +929,9 @@ test('TC-DK-50 the effects of a strong computer answer to the mouse and stop', a
 });
 
 test('TC-DK-51 a computer that became slow loses the extra effects', async () => {
-  const page = await open('ru/', 1440, 900, { strong: 'on' });
+  const page = await open('ru/', 1440, 900, { strong: 'on', init: [strongClock] });
   await page.waitForFunction(() => document.documentElement.classList.contains('is-strong'));
-  await page.evaluate(() => {
-    const next = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (act) => next((now) => { const end = performance.now() + 32; while (performance.now() < end); act(now); });
-  });
+  await page.evaluate(() => { window.strongStep = 45; });
   await page.waitForFunction(() => !document.documentElement.classList.contains('is-strong'), null, { timeout: 30000 });
   assert.equal(await page.locator('.embers, .sparks').count(), 0);
   await page.reload();
@@ -1028,4 +1045,90 @@ test('TC-DK-54 hero starts only for eligible desktop, static gradient remains in
     if (options.contrast !== 'more') assert.notEqual(await page.locator('body').evaluate(e => getComputedStyle(e).backgroundImage), 'none');
     await finish(page);
   }
+});
+
+// Track actual canvas submissions in a deterministic browser fixture instead of comparing GPU speed in CI.
+const particleComputer = () => {
+  const next = window.requestAnimationFrame.bind(window);
+  let stamp = 0, seen = -1;
+  window.strongStep = 16;
+  window.particleOps = { sparks: { draw: 0, clear: 0 }, embers: { draw: 0, clear: 0 } };
+  window.particleHidden = false;
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.particleHidden });
+  window.requestAnimationFrame = (act) => next((now) => {
+    if (now !== seen) stamp += window.strongStep;
+    seen = now;
+    act(stamp);
+  });
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, rules) {
+    if (this.className === 'hero-light') return null;
+    const ops = window.particleOps[this.className];
+    if (!ops) return getContext.call(this, kind, rules);
+    return new Proxy({}, { get: (_, key) => {
+      if (key === 'getProgramParameter') return () => true;
+      if (key === 'getAttribLocation') return () => 0;
+      if (key === 'getExtension') return () => null;
+      if (key === 'isContextLost') return () => false;
+      if (key === 'drawArrays') return () => { ops.draw++; };
+      if (key === 'clear') return () => { ops.clear++; };
+      if (String(key).startsWith('create')) return () => ({});
+      return () => {};
+    } });
+  };
+};
+
+test('TC-DK-55 particle canvas budgets, empty frames and active quality tails', async () => {
+  const page = await open('ru/', 1920, 1080, { strong: 'on', init: [particleComputer], deviceScaleFactor: 2 });
+  const sizes = () => page.evaluate(() => [...document.querySelectorAll('.embers,.sparks')].map(c => c.width * c.height));
+  await page.waitForFunction(() => window.particleOps.embers.draw > 2);
+  assert.ok((await sizes()).every(n => n > 160000 && n <= 450000));
+  assert.deepEqual(await page.evaluate(() => window.particleOps.sparks), { draw: 0, clear: 0 }, 'empty sparks never clear the full canvas');
+  await page.mouse.click(100, 333);
+  await page.waitForFunction(() => window.particleOps.sparks.draw > 1);
+  await page.waitForFunction(() => window.particleOps.sparks.clear > window.particleOps.sparks.draw);
+  const sparksBefore = await page.evaluate(() => window.particleOps.sparks);
+  await page.waitForTimeout(400);
+  assert.deepEqual(await page.evaluate(() => window.particleOps.sparks), sparksBefore, 'expired sparks need no more submissions');
+  await page.evaluate(() => { window.strongStep = 45; });
+  await page.waitForFunction(() => { const c = document.querySelector('.embers'); return c && c.width * c.height <= 160000; });
+  await page.evaluate(() => { window.strongStep = 16; });
+  assert.equal((await sizes()).length, 2);
+  assert.ok((await sizes()).every(n => n <= 160000));
+  await page.evaluate(() => { window.strongStep = 160; });
+  await page.waitForFunction(() => !document.querySelector('.embers,.sparks'));
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('portfolio-strong')), 'off');
+  assert.ok(await page.locator('.hero h1').isVisible());
+  await finish(page);
+});
+
+test('TC-DK-56 strong particle lifecycle stops hidden, offscreen and ineligible rendering', async () => {
+  const page = await open('de/', 1440, 900, { strong: 'on', init: [particleComputer] });
+  const draws = () => page.evaluate(() => window.particleOps.embers.draw + window.particleOps.sparks.draw);
+  const stops = async () => { await page.waitForTimeout(150); const before = await draws(); await page.waitForTimeout(300); assert.equal(await draws(), before); };
+  await page.waitForFunction(() => window.particleOps.embers.draw > 2);
+  await page.evaluate(() => scrollTo({ top: document.querySelector('#stack').offsetTop, behavior: 'instant' }));
+  await stops();
+  let before = await draws();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction((n) => window.particleOps.embers.draw + window.particleOps.sparks.draw > n, before);
+  await page.evaluate(() => { window.particleHidden = true; document.dispatchEvent(new Event('visibilitychange')); });
+  await stops();
+  before = await draws();
+  await page.evaluate(() => { window.particleHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction((n) => window.particleOps.embers.draw + window.particleOps.sparks.draw > n, before);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForFunction(() => !document.querySelector('.embers,.sparks'));
+  await stops();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForSelector('.embers', { state: 'attached' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => !document.querySelector('.embers,.sparks'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForSelector('.embers', { state: 'attached' });
+  await page.locator('.embers').evaluate(c => c.dispatchEvent(new Event('webglcontextlost')));
+  await page.waitForFunction(() => !document.querySelector('.embers,.sparks'));
+  await stops();
+  await finish(page);
 });

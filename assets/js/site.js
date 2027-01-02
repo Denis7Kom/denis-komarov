@@ -100,10 +100,27 @@ document.addEventListener('click', (event) => {
   if (target) prepareJump(target);
 });
 
+const glowMouse = matchMedia('(hover: hover) and (pointer: fine)');
+const glowPlain = matchMedia('(prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)');
+const glowOn = () => glowMouse.matches && !glowPlain.matches && !isStill() && !root.classList.contains('is-light') && !document.hidden;
+let glowFrame = 0;
+let glowPoint = null;
+const stopGlow = () => { cancelAnimationFrame(glowFrame); glowFrame = 0; glowPoint = null; };
 window.addEventListener('pointermove', (event) => {
-  glow.style.setProperty('--x', event.clientX + 'px');
-  glow.style.setProperty('--y', event.clientY + 'px');
+  if (!glowOn() || event.pointerType !== 'mouse') return;
+  glowPoint = { x: event.clientX, y: event.clientY };
+  if (glowFrame) return;
+  glowFrame = requestAnimationFrame(() => {
+    glowFrame = 0;
+    if (!glowPoint || !glowOn()) { stopGlow(); return; }
+    glow.style.setProperty('--x', glowPoint.x + 'px');
+    glow.style.setProperty('--y', glowPoint.y + 'px');
+    glowPoint = null;
+  });
 }, { passive: true });
+for (const list of [glowMouse, glowPlain, reducedMotion]) list.addEventListener('change', stopGlow);
+for (const type of ['motionchange', 'visibilitychange']) document.addEventListener(type, stopGlow);
+window.addEventListener('pagehide', stopGlow);
 
 const blocks = [...document.querySelectorAll('.reveal')];
 const observer = new IntersectionObserver((entries) => {

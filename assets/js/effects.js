@@ -16,12 +16,23 @@ for (const heading of isLight() ? [] : document.querySelectorAll('.section-head 
   heading.replaceChildren(...parts.slice(1));
 }
 
-// one reading of sizes and one change of styles per frame
+// Pointer effects share a frame budget; never queue reads for touch, hidden or still/light pages.
+const pointerOn = () => mouse.matches && !isStill() && !isLight() && !document.hidden;
+const clearPointer = [];
 for (const group of document.querySelectorAll('.bento, .grid-3, .process-grid, .education-grid, .creative-grid')) {
   group.classList.add('spot-group');
   const cards = [...group.children];
   let last = null;
+  let frame = 0;
+  const reset = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = null;
+    group.classList.remove('is-lit');
+  };
   const light = () => {
+    frame = 0;
+    if (!last || !pointerOn()) { reset(); return; }
     const { clientX, clientY } = last;
     last = null;
     const boxes = cards.map((card) => card.getBoundingClientRect());
@@ -29,26 +40,48 @@ for (const group of document.querySelectorAll('.bento, .grid-3, .process-grid, .
       card.style.setProperty('--spot-x', `${clientX - boxes[i].left}px`);
       card.style.setProperty('--spot-y', `${clientY - boxes[i].top}px`);
     });
+    group.classList.add('is-lit');
   };
   group.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || isStill()) return;
-    if (!last) requestAnimationFrame(light);
-    last = event;
-    group.classList.add('is-lit');
+    if (event.pointerType !== 'mouse' || !pointerOn()) return;
+    last = { clientX: event.clientX, clientY: event.clientY };
+    if (!frame) frame = requestAnimationFrame(light);
   }, { passive: true });
-  group.addEventListener('pointerleave', () => group.classList.remove('is-lit'));
+  group.addEventListener('pointerleave', reset);
+  clearPointer.push(reset);
 }
 
 for (const button of document.querySelectorAll('.magnetic, .contact-link')) {
-  button.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || isStill()) return;
+  let last = null;
+  let frame = 0;
+  const reset = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = null;
+    button.style.translate = '';
+  };
+  const lean = () => {
+    frame = 0;
+    if (!last || !pointerOn()) { reset(); return; }
     const box = button.getBoundingClientRect();
-    const x = (event.clientX - box.left - box.width / 2) / box.width;
-    const y = (event.clientY - box.top - box.height / 2) / box.height;
+    if (!box.width || !box.height) { reset(); return; }
+    const x = (last.clientX - box.left - box.width / 2) / box.width;
+    const y = (last.clientY - box.top - box.height / 2) / box.height;
+    last = null;
     button.style.translate = `${(x * 12).toFixed(1)}px ${(y * 8).toFixed(1)}px`;
+  };
+  button.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !pointerOn()) return;
+    last = { clientX: event.clientX, clientY: event.clientY };
+    if (!frame) frame = requestAnimationFrame(lean);
   }, { passive: true });
-  button.addEventListener('pointerleave', () => { button.style.translate = ''; });
+  button.addEventListener('pointerleave', reset);
+  clearPointer.push(reset);
 }
+const stopPointer = () => { if (!pointerOn()) clearPointer.forEach((reset) => reset()); };
+for (const list of [reduced, mouse]) list.addEventListener('change', stopPointer);
+for (const type of ['motionchange', 'visibilitychange']) document.addEventListener(type, stopPointer);
+window.addEventListener('pagehide', () => clearPointer.forEach((reset) => reset()));
 
 // the font of the terminal is loaded on the way to it
 new IntersectionObserver(([entry], observer) => {
@@ -57,46 +90,63 @@ new IntersectionObserver(([entry], observer) => {
   observer.disconnect();
 }, { rootMargin: '600px 0px' }).observe(document.querySelector('.console'));
 
-// the wheel moves the page smoothly; everything else scrolls as the browser does
+// The wheel moves smoothly; keyboard, touch and native scrolling do not need a permanent ticker.
 let lenis = null;
 let loading = false;
 let frame = 0;
+let idle = 0;
+let away = false;
+const wheelOn = () => mouse.matches && !isStill() && !isLight() && !document.hidden && !away;
+const idleRequest = window.requestIdleCallback ? (act) => requestIdleCallback(act, { timeout: 600 }) : (act) => setTimeout(act, 0);
+const idleCancel = window.cancelIdleCallback ? (id) => cancelIdleCallback(id) : (id) => clearTimeout(id);
 const run = (time) => {
+  frame = 0;
+  if (!lenis || !wheelOn()) return;
   lenis.raf(time);
-  frame = lenis.isScrolling === 'smooth' ? requestAnimationFrame(run) : 0;
+  if (lenis.isScrolling === 'smooth') frame = requestAnimationFrame(run);
 };
 const wake = () => {
-  if (frame || lenis?.isScrolling !== 'smooth') return;
+  if (frame || !wheelOn() || lenis?.isScrolling !== 'smooth') return;
   lenis.time = performance.now();
   frame = requestAnimationFrame(run);
 };
 const ownScroll = (node) => node.matches?.('.console-log, dialog') && (node.tagName === 'DIALOG' || node.scrollHeight > node.clientHeight);
-async function smooth() {
-  if (!mouse.matches || isStill() || isLight()) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    window.removeEventListener('wheel', wake);
-    lenis?.destroy();
-    lenis = null;
-    return;
-  }
-  if (lenis || loading) return;
+function stopWheel() {
+  idleCancel(idle);
+  cancelAnimationFrame(frame);
+  idle = frame = 0;
+  window.removeEventListener('wheel', wake);
+  if (lenis?.isScrolling === 'smooth') lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+  lenis?.destroy();
+  lenis = null;
+}
+async function startWheel() {
+  idle = 0;
+  if (!wheelOn() || loading || lenis) return;
   loading = true;
-  const { default: Lenis } = await import('../vendor/lenis-1.3.32/lenis.js');
-  loading = false;
-  if (!mouse.matches || isStill() || isLight()) return;
-  lenis = new Lenis({ lerp: 0.14, prevent: ownScroll });
-  // after the listener of Lenis, which marks the start of a movement
-  window.addEventListener('wheel', wake, { passive: true });
+  try {
+    const { default: Lenis } = await import('../vendor/lenis-1.3.32/lenis.js');
+    if (!wheelOn() || lenis) return;
+    lenis = new Lenis({ lerp: 0.14, prevent: ownScroll });
+    // after the listener of Lenis, which marks the start of a movement
+    window.addEventListener('wheel', wake, { passive: true });
+  } catch { /* native scroll remains available */ }
+  finally { loading = false; }
+}
+function smooth() {
+  if (!wheelOn()) { stopWheel(); return; }
+  if (!lenis && !loading && !idle) idle = idleRequest(startWheel);
 }
 // a jump wins over a wheel that is still turning
 document.addEventListener('pagejump', () => {
   if (lenis?.isScrolling === 'smooth') lenis.scrollTo(window.scrollY, { immediate: true, force: true });
 });
 for (const list of [reduced, mouse]) list.addEventListener('change', smooth);
-document.addEventListener('motionchange', smooth);
+for (const type of ['motionchange', 'visibilitychange']) document.addEventListener(type, smooth);
+window.addEventListener('pagehide', () => { away = true; stopWheel(); });
+window.addEventListener('pageshow', () => { away = false; smooth(); });
 if (document.readyState === 'complete') smooth();
-else window.addEventListener('load', smooth);
+else window.addEventListener('load', smooth, { once: true });
 
 // UC-DK-11: more effects, downloaded only by a strong computer; 'on' and 'off' in the storage of the tab skip the measurement
 const wide = matchMedia('(min-width: 1000px)');

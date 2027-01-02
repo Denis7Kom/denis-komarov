@@ -266,3 +266,5 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-54 | UC-DK-05, alternatives | Open all locales on narrow, touch, reduced-motion, contrast and light modes | No optional hero WebGL in these modes, text and gradient remain |
 | TC-DK-55 | UC-DK-11, 3–4 | Open at 1920 px, DPR 2, simulate active frame tails and click sparks | Both canvas budgets hold, empty/expired sparks submit nothing, quality lowers then stops and keeps other content |
 | TC-DK-56 | UC-DK-11, 4–5 | Scroll away and return, hide and resume, change reduced motion/viewport, lose context | Particle drawing stops when ineligible, resumes when eligible, then static fallback on context loss |
+| TC-DK-57 | UC-DK-05, 3; UC-DK-08 | Enter, leave and return to cinema stories; hide and restore tab; choose reduced motion | Cinema triggers active only near the showcase, no collapse/scroll jump on pause, hidden wheel and triggers stop, native still layout remains |
+| TC-DK-58 | UC-DK-08, 2 | Send a burst of pointer events, then stop animations | Cursor uses latest position with at most one update per frame; still mode writes nothing |

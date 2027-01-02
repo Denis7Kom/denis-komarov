@@ -89,7 +89,7 @@ Alternatives:
 - Animations stopped or «reduce motion»: nothing moves with the scroll; the screens of a story are a row that the visitor swipes.
 - Screens narrower than 1000 px: the same row instead of the screen that stays; below 900 px the technologies are a list, because labels of a map would not be readable.
 - No scripts: tiles, stories and the technology list work; the map and the terminal are not shown.
-- No WebGL: the light on the first screen stays a still gradient.
+- No WebGL, narrow/touch, reduced motion or contrast preferences: the light on the first screen stays a still gradient. On a suitable desktop the optional light has a 72,000-pixel maximum at 20 updates/s; repeated slow frame tails lower it to 24,000 pixels at 12 updates/s, then fall back to the existing gradient if still slow. No rendering while offscreen or the tab is hidden.
 
 Limits: a link on the map means that the technology is used in the code of that project. Libraries load only when the visitor gets near the block that needs them.
 
@@ -261,3 +261,6 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-49 | UC-DK-11, 1–2 and alternatives | Open the page as a strong computer, as a computer with 4 cores, as a phone, with «reduce motion», «more contrast» and the light version | Only the strong computer downloads `assets/strong/`; the others look and weigh as before |
 | TC-DK-50 | UC-DK-11, 3 and 5 | On a strong computer move the mouse over the first screen, the tiles, the map; press; open a tile; press «Stop animations» and again | The embers and sparks are drawn, a small tile leans and returns, an open tile and a large one do not lean, links work under the drawing, nothing moves sideways; the button stops and returns everything; no violations by axe |
 | TC-DK-51 | UC-DK-11, 4 | On a strong computer slow the drawing down | The effects disappear, the canvases are removed, and they do not return in this tab |
+| TC-DK-52 | UC-DK-05, alternatives | Simulate a capable GPU, then repeated slow frame tails | Optional light renders within 72,000 pixels, lowers to 24,000, then disappears without disabling other effects or content |
+| TC-DK-53 | UC-DK-05, alternatives | Scroll away and return, hide tab, restore page, change viewport and motion, lose context | No active drawing while away or hidden; eligible return resumes; lost context leaves the gradient |
+| TC-DK-54 | UC-DK-05, alternatives | Open all locales on narrow, touch, reduced-motion, contrast and light modes | No optional hero WebGL in these modes, text and gradient remain |

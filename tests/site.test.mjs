@@ -922,3 +922,109 @@ test('TC-DK-51 a computer that became slow loses the extra effects', async () =>
   assert.equal(await page.locator('.embers, .sparks').count(), 0);
   await finish(page);
 });
+
+// Hero-only simulated GPU and frame timestamps keep the policy test independent of CI hardware.
+const heroComputer = () => {
+  window.heroDraws = 0;
+  window.heroContexts = 0;
+  window.heroStep = 16;
+  window.heroHidden = false;
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.heroHidden });
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, rules) {
+    if (this.className !== 'hero-light') return getContext.call(this, kind, rules);
+    window.heroContexts++;
+    return new Proxy({}, { get: (_, key) => {
+      if (key === 'getShaderParameter' || key === 'getProgramParameter') return () => true;
+      if (key === 'getAttribLocation') return () => 0;
+      if (key === 'isContextLost') return () => false;
+      if (key === 'getExtension') return () => null;
+      if (key === 'drawArrays') return () => { window.heroDraws++; };
+      if (String(key).startsWith('create')) return () => ({});
+      return () => {};
+    } });
+  };
+  const next = window.requestAnimationFrame.bind(window);
+  let stamp = 0;
+  let seen = -1;
+  window.requestAnimationFrame = (act) => next((now) => {
+    if (now !== seen) stamp += window.heroStep;
+    seen = now;
+    act(stamp);
+  });
+};
+
+test('TC-DK-52 hero quality adapts to frame tails and safely falls back', async () => {
+  const page = await open('ru/', 1440, 900, { init: [heroComputer] });
+  const size = () => page.evaluate(() => { const canvas = document.querySelector('.hero-light'); return canvas ? canvas.width * canvas.height : 0; });
+  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
+  assert.ok(await size() > 24000 && await size() <= 72000);
+  await page.waitForFunction(() => window.heroDraws > 2);
+  await page.evaluate(() => { window.heroStep = 45; });
+  await page.waitForFunction(() => { const c = document.querySelector('.hero-light'); return c && c.width * c.height <= 24000; });
+  await page.evaluate(() => { window.heroStep = 16; });
+  assert.ok(await size() > 0);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForTimeout(100);
+  assert.ok(await size() > 0 && await size() <= 24000);
+  await page.evaluate(() => { window.heroStep = 160; });
+  await page.waitForFunction(() => !document.querySelector('.hero-light'));
+  const draws = await page.evaluate(() => window.heroDraws);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.heroDraws), draws);
+  assert.ok(await page.locator('.hero h1').isVisible());
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('is-light')), false);
+  await finish(page);
+});
+
+test('TC-DK-53 hero lifecycle stops offscreen/hidden and respects motion, resize and context loss', async () => {
+  const page = await open('it/', 1440, 900, { init: [heroComputer] });
+  const count = () => page.evaluate(() => window.heroDraws);
+  const stops = async () => { await page.waitForTimeout(150); const before = await count(); await page.waitForTimeout(250); assert.equal(await count(), before); };
+  await page.waitForFunction(() => window.heroDraws > 2);
+  await page.evaluate(() => scrollTo({ top: document.querySelector('#stack').offsetTop, behavior: 'instant' }));
+  await stops();
+  let before = await count();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction((n) => window.heroDraws > n, before);
+  await page.evaluate(() => { window.heroHidden = true; document.dispatchEvent(new Event('visibilitychange')); });
+  await stops();
+  before = await count();
+  await page.evaluate(() => { window.heroHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction((n) => window.heroDraws > n, before);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await stops();
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => !document.querySelector('.hero-light'));
+  await stops();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => !document.querySelector('.hero-light'));
+  await stops();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
+  await page.evaluate(() => { document.documentElement.classList.add('motion-off'); document.dispatchEvent(new Event('motionchange')); });
+  await page.waitForFunction(() => !document.querySelector('.hero-light'));
+  await page.evaluate(() => { document.documentElement.classList.remove('motion-off'); document.dispatchEvent(new Event('motionchange')); });
+  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
+  await page.locator('.hero-light').evaluate(c => c.dispatchEvent(new Event('webglcontextlost')));
+  await page.waitForFunction(() => !document.querySelector('.hero-light'));
+  await stops();
+  await finish(page);
+});
+
+test('TC-DK-54 hero starts only for eligible desktop, static gradient remains in every locale', async () => {
+  for (const [locale, width, options] of [['', 320, touch], ['ru/', 390, touch], ['it/', 1180, touch], ['de/', 1440, { reducedMotion: 'reduce' }], ['', 1440, { contrast: 'more' }], ['ru/', 1440, { weak: true }]]) {
+    const page = await open(locale, width, 900, { ...options, init: [heroComputer] });
+    if (options.weak) await page.evaluate(() => { document.documentElement.classList.add('is-light'); document.dispatchEvent(new Event('motionchange')); });
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('.hero-light').count(), 0);
+    if (!options.weak) assert.equal(await page.evaluate(() => window.heroContexts), 0);
+    assert.ok(await page.locator('.hero h1').isVisible());
+    if (options.contrast !== 'more') assert.notEqual(await page.locator('body').evaluate(e => getComputedStyle(e).backgroundImage), 'none');
+    await finish(page);
+  }
+});

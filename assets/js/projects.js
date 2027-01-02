@@ -171,49 +171,82 @@ for (const story of showcase.querySelectorAll('.case')) {
 }
 const rows = showcase.querySelectorAll('.shots');
 let scene = null;
+let loading = false;
 let near = false;
+let away = false;
+let enabled = false;
+let suspendedAt = '';
+let triggers = [];
+const cinemaOn = () => wide.matches && !isStill() && !root.classList.contains('is-light');
+const wantsScene = () => cinemaOn() && near && !document.hidden && !away;
+const layoutKey = () => {
+  const box = showcase.getBoundingClientRect();
+  return [innerWidth, innerHeight, Math.round(box.top + scrollY), Math.round(box.height)].join('/');
+};
 
-async function direct() {
-  const wanted = near && wide.matches && !isStill() && !root.classList.contains('is-light');
-  if (!wanted) {
-    scene?.revert();
-    scene = null;
-    showcase.classList.remove('is-cinema');
-    rows.forEach((row) => { row.tabIndex = 0; });
-    return;
+// Keep the cinema layout in place when the showcase leaves the screen. Pause only as a group:
+// toggling and refreshing individual stories while scrolling through them would add layout work.
+function syncScene() {
+  const wanted = wantsScene();
+  if (wanted === enabled) return;
+  enabled = wanted;
+  if (wanted) {
+    const refresh = suspendedAt !== layoutKey();
+    triggers.forEach((trigger) => { trigger.enable(false, refresh); trigger.update(); });
+  } else {
+    suspendedAt = layoutKey();
+    triggers.forEach((trigger) => trigger.disable(false));
   }
-  if (scene) return;
-  const { gsap, ScrollTrigger } = await import('../vendor/gsap-3.15.1/gsap-scrolltrigger.js');
-  if (scene || !wide.matches || isStill()) return;
-  gsap.registerPlugin(ScrollTrigger);
-  showcase.classList.add('is-cinema');
-  rows.forEach((row) => { row.scrollLeft = 0; row.tabIndex = -1; });
-  scene = gsap.context(() => {
-    for (const story of showcase.querySelectorAll('.case')) {
-      const screens = [...story.querySelectorAll('.shots img')];
-      const beats = [...story.querySelectorAll('.beat')];
-      beats.forEach((beat) => ScrollTrigger.create({
-        trigger: beat, start: 'top 62%', end: 'bottom 38%', toggleClass: 'is-read',
-      }));
-      screens.slice(1).forEach((screen, i) => {
-        gsap.timeline({ scrollTrigger: { trigger: beats[i + 1], start: 'top 62%', end: 'top 36%', scrub: 0.5 } })
-          .fromTo(screen, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.1 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none' })
-          .to(screens[i], { scale: 0.94, ease: 'none' }, 0);
-      });
-      gsap.from(story.querySelectorAll('.case-media .mini-tag'), {
-        y: 14, autoAlpha: 0, duration: 0.45, stagger: 0.07, ease: 'power2.out',
-        scrollTrigger: { trigger: story, start: 'top 60%' },
-      });
-    }
-  }, showcase);
+}
+function ordinaryStories() {
+  scene?.revert();
+  scene = null;
+  enabled = false;
+  suspendedAt = '';
+  triggers = [];
+  if (showcase.classList.contains('is-cinema')) showcase.classList.remove('is-cinema');
+  rows.forEach((row) => { if (row.tabIndex !== 0) row.tabIndex = 0; });
+}
+async function direct() {
+  if (!cinemaOn()) { ordinaryStories(); return; }
+  if (scene) { syncScene(); return; }
+  if (loading || !wantsScene()) return;
+  loading = true;
+  try {
+    const { gsap, ScrollTrigger } = await import('../vendor/gsap-3.15.1/gsap-scrolltrigger.js');
+    if (scene || !wantsScene()) return;
+    gsap.registerPlugin(ScrollTrigger);
+    showcase.classList.add('is-cinema');
+    rows.forEach((row) => { row.scrollLeft = 0; row.tabIndex = -1; });
+    scene = gsap.context(() => {
+      for (const story of showcase.querySelectorAll('.case')) {
+        const screens = [...story.querySelectorAll('.shots img')];
+        const beats = [...story.querySelectorAll('.beat')];
+        beats.forEach((beat) => triggers.push(ScrollTrigger.create({
+          trigger: beat, start: 'top 62%', end: 'bottom 38%', toggleClass: 'is-read',
+        })));
+        screens.slice(1).forEach((screen, i) => {
+          const timeline = gsap.timeline({ scrollTrigger: { trigger: beats[i + 1], start: 'top 62%', end: 'top 36%', scrub: 0.5 } })
+            .fromTo(screen, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.1 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none' })
+            .to(screens[i], { scale: 0.94, ease: 'none' }, 0);
+          triggers.push(timeline.scrollTrigger);
+        });
+        const animation = gsap.from(story.querySelectorAll('.case-media .mini-tag'), {
+          y: 14, autoAlpha: 0, duration: 0.45, stagger: 0.07, ease: 'power2.out',
+          scrollTrigger: { trigger: story, start: 'top 60%' },
+        });
+        triggers.push(animation.scrollTrigger);
+      }
+    }, showcase);
+    enabled = true;
+    syncScene();
+  } catch { ordinaryStories(); }
+  finally { loading = false; }
 }
 
-new IntersectionObserver(([entry], observer) => {
-  if (!entry.isIntersecting) return;
-  near = true;
-  observer.disconnect();
-  direct();
-}, { rootMargin: '900px 0px' }).observe(showcase);
+new IntersectionObserver(([entry]) => { near = entry.isIntersecting; direct(); }, { rootMargin: '900px 0px' }).observe(showcase);
 wide.addEventListener('change', direct);
 reduced.addEventListener('change', direct);
-document.addEventListener('motionchange', direct);
+for (const type of ['motionchange', 'visibilitychange']) document.addEventListener(type, direct);
+window.addEventListener('pagehide', () => { away = true; direct(); });
+window.addEventListener('pageshow', () => { away = false; direct(); });

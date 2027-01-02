@@ -104,31 +104,50 @@ const plain = matchMedia('(prefers-contrast: more), (prefers-reduced-transparenc
 const choice = () => { try { return sessionStorage.getItem('portfolio-strong'); } catch { return null; } };
 const canShow = () => mouse.matches && wide.matches && !plain.matches && !isStill() && !isLight();
 function hasCard() {
-  const gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return Boolean(gl);
+  try {
+    const gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
+  } catch { return false; }
 }
-const frameTime = () => new Promise((resolve) => {
+const qualify = () => new Promise((resolve) => {
   const times = [];
-  requestAnimationFrame(function next(now) {
-    times.push(now);
-    if (times.length < 50) requestAnimationFrame(next);
-    else resolve(times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b)[24]);
-  });
+  let last = 0;
+  let request = 0;
+  const finish = (good) => { cancelAnimationFrame(request); clearTimeout(timeout); resolve(good); };
+  // Slow or hidden tabs must never keep measuring indefinitely.
+  const timeout = setTimeout(() => finish(false), 3500);
+  const next = (now) => {
+    if (!canShow() || document.hidden) { finish(false); return; }
+    if (last && now > last) times.push(now - last);
+    last = now;
+    if (times.some((gap) => gap > 125) || times.filter((gap) => gap > 25).length > 4) { finish(false); return; }
+    if (times.length >= 49) {
+      finish(times.slice().sort((a, b) => a - b)[24] <= 21);
+      return;
+    }
+    request = requestAnimationFrame(next);
+  };
+  request = requestAnimationFrame(next);
 });
 let asked = false;
 async function strong() {
-  if (asked || choice() === 'off' || !canShow()) return;
+  if (asked || choice() === 'off' || !canShow() || document.hidden) return;
   asked = true;
   if (choice() !== 'on') {
     if (navigator.connection?.saveData || navigator.hardwareConcurrency < 8 || (navigator.deviceMemory ?? 8) < 8 || !hasCard()) return;
-    // the page must be at rest, otherwise its own start is measured
+    // Qualification checks both median and tails before downloading additional effects.
     await new Promise((resolve) => { setTimeout(resolve, 1200); });
-    if (await frameTime() > 21) return;
+    if (!canShow() || document.hidden || !await qualify()) return;
   }
-  const { start } = await import('../strong/strong.js');
-  start(canShow, [reduced, mouse, wide, plain]);
+  if (!canShow() || document.hidden) { asked = false; return; }
+  try {
+    const { start } = await import('../strong/strong.js');
+    if (!canShow() || document.hidden) { asked = false; return; }
+    start(canShow, [reduced, mouse, wide, plain]);
+  } catch { /* the ordinary effects remain */ }
 }
 document.addEventListener('motionchange', strong);
+document.addEventListener('visibilitychange', strong);
 if (document.readyState === 'complete') strong();
 else window.addEventListener('load', strong);

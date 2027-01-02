@@ -180,10 +180,10 @@ Andrea opens the page on a computer with a good graphics card. Embers rise in th
 
 Based on SC-DK-11. Actor: visitor.
 
-1. The page decides that the computer is strong. All of these are needed: a mouse, a window of 1000 px or wider, 8 processor cores, 8 GB of memory (where the browser tells it), drawing by a graphics card, and at least 48 frames a second in a short measurement after the page has loaded.
+1. The page decides that the computer is strong. All of these are needed: a mouse, a window of 1000 px or wider, 8 processor cores, 8 GB of memory (where the browser tells it), drawing by a graphics card, and at least 48 frames a second in a short measurement after the page has loaded, with no severe frame stalls or repeated slow tails. A hidden tab does not qualify.
 2. Only then the page downloads the extra files (`assets/strong/`). Everyone else downloads nothing more.
 3. The visitor sees: embers on the first screen, a panel that turns after the mouse, sparks behind the pointer and at a press, small project tiles that lean, with depth and a glare (the large tiles stay straight, because there the mouse turns over the screens), screens of the stories that stand up while scrolling, running light on the chosen lines of the map.
-4. The page goes on measuring. When it draws fewer than about 40 frames a second with the effects, it removes them until the tab is closed.
+4. The particle canvases use at most 450,000 backing pixels each and at most 30 updates per second. Repeated slow frame tails or a severe stall reduce this to 160,000 pixels and 20 updates per second, then remove the extra effects until the tab is closed if rendering is still slow. Empty canvases do no GPU work; hidden tabs and offscreen embers stop drawing.
 5. «Stop animations» stops all of it, and «Turn on animations» brings it back.
 
 Alternatives: «reduce motion», «more contrast», «less transparency», a contrast theme, saving of data, the light version, a phone or a tablet: the page without these effects.
@@ -264,3 +264,5 @@ Limit: GitHub Pages does not let the site set response headers, so protection fr
 | TC-DK-52 | UC-DK-05, alternatives | Simulate a capable GPU, then repeated slow frame tails | Optional light renders within 72,000 pixels, lowers to 24,000, then disappears without disabling other effects or content |
 | TC-DK-53 | UC-DK-05, alternatives | Scroll away and return, hide tab, restore page, change viewport and motion, lose context | No active drawing while away or hidden; eligible return resumes; lost context leaves the gradient |
 | TC-DK-54 | UC-DK-05, alternatives | Open all locales on narrow, touch, reduced-motion, contrast and light modes | No optional hero WebGL in these modes, text and gradient remain |
+| TC-DK-55 | UC-DK-11, 3–4 | Open at 1920 px, DPR 2, simulate active frame tails and click sparks | Both canvas budgets hold, empty/expired sparks submit nothing, quality lowers then stops and keeps other content |
+| TC-DK-56 | UC-DK-11, 4–5 | Scroll away and return, hide and resume, change reduced motion/viewport, lose context | Particle drawing stops when ineligible, resumes when eligible, then static fallback on context loss |

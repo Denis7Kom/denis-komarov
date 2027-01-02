@@ -992,11 +992,8 @@ test('TC-DK-53 hero lifecycle stops offscreen/hidden and respects motion, resize
   before = await count();
   await page.evaluate(() => { window.heroHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
   await page.waitForFunction((n) => window.heroDraws > n, before);
-  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-  await stops();
-  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
-  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   await page.waitForFunction(() => !document.querySelector('.hero-light'));
   await stops();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -1009,6 +1006,10 @@ test('TC-DK-53 hero lifecycle stops offscreen/hidden and respects motion, resize
   await page.evaluate(() => { document.documentElement.classList.add('motion-off'); document.dispatchEvent(new Event('motionchange')); });
   await page.waitForFunction(() => !document.querySelector('.hero-light'));
   await page.evaluate(() => { document.documentElement.classList.remove('motion-off'); document.dispatchEvent(new Event('motionchange')); });
+  await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await stops();
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
   await page.waitForSelector('.hero-light.is-on', { state: 'attached' });
   await page.locator('.hero-light').evaluate(c => c.dispatchEvent(new Event('webglcontextlost')));
   await page.waitForFunction(() => !document.querySelector('.hero-light'));

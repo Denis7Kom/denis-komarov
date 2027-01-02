@@ -138,6 +138,7 @@ function downgrade() {
 
 function draw(now) {
   request = 0;
+  if (!eligible()) { dispose(); return; }
   if (!active() || !layer) { stop(); return; }
   lastActive = performance.now();
   if (lastFrame && now > lastFrame) {
@@ -172,6 +173,7 @@ function update() {
   lastActive = performance.now();
   request = requestAnimationFrame(draw);
   watchdog = setInterval(() => {
+    if (!eligible()) { dispose(); return; }
     if (!active()) { stop(); return; }
     if (performance.now() - lastActive > STALL) downgrade();
   }, STALL);

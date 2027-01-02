@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.13.0 — 2027-01-02
+
+- feat: add ORCID and GitHub Developer Program membership to the footer (#66) (465aac3)
+- fix: adapt hero light to rendering capacity (#68) (e710e90)
+- fix: bound strong-mode particle rendering (#70) (c955ede)
+
 ## 2.12.2 — 2026-12-29
 
 - fix: correct errors in the Russian, Italian and German texts (#64) (70e78dc)

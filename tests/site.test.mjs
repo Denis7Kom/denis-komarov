@@ -72,6 +72,12 @@ test('TC-DK-03: layout in four languages', { concurrency: 3 }, async (t) => {
       for (const language of LANGUAGES) {
         const page = await open(language, width, height, { hasTouch: width < 1000 });
         await walk(page);
+        const profiles = page.locator('.site-footer .footer-profiles a');
+        assert.deepEqual(await profiles.evaluateAll(links => links.map(a => [a.href, a.tabIndex])), [
+          ['https://orcid.org/0009-0004-2263-7915', 0],
+          ['https://github.com/Denis7Kom', 0]
+        ]);
+        assert.equal(await profiles.first().locator('img').evaluate(img => img.naturalWidth), 16);
         const found = await page.evaluate(() => {
           const W = document.documentElement.clientWidth;
           const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
